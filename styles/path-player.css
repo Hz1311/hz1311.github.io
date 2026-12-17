@@ -185,7 +185,7 @@ body.pp-open #mobile-tabbar { display: none !important; }
 .pp-foot .pp-btn.out { margin-top: 12px; background: transparent; color: #3F9F00; border: 2px solid #3F9F00; box-shadow: none; } .pp-foot.bad .pp-btn.out { color: #D1213F; border-color: #D1213F; }
 .pp-foot .pp-btn:last-child { margin-top: 10px; }
 .pp-link { display: block; width: 100%; margin: 0 0 12px; padding: 8px; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: .06em; color: #8A8798; cursor: pointer; }
-.pp-combo { position: absolute; left: 6px; top: -1px; font-size: 9px; font-style: normal; font-weight: 900; letter-spacing: .05em; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.pp-combo { flex: none; font-style: normal; font-size: 12px; font-weight: 900; line-height: 1; padding: 5px 8px; border-radius: 99px; background: #FFB800; color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,.25); box-shadow: 0 2px 0 #D99A00; }
 .pp-bar { position: relative; }
 /* explanation screen */
 .pp-extitle { flex: 1; text-align: center; font-size: 16px; color: var(--ink); } .pp-top .pp-x { font-size: 20px; }
