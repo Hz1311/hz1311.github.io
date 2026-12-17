@@ -142,13 +142,13 @@
   // ---------------------------------------------------------------- nodes of a lesson
   // Each node = a recipe: the kinds of items in order, chosen so the four skills alternate. A kind with no items falls back to the next kind of FALLBACK.
   const NODES = [
-    { id: 1, key: 'words', en: 'Words', vi: 'Từ vựng', zh: '词语', n: 10,
+    { id: 1, key: 'words', en: 'Words', vi: 'Từ vựng', zh: '词语', n: 10, stages: 3,
       plan: ['wmeaning', 'wlisten', 'pairs', 'speakw', 'wwrite', 'spairs', 'wmeaning', 'wlisten', 'speakw', 'wwrite'] },
-    { id: 2, key: 'sentences', en: 'Sentences', vi: 'Câu', zh: '句子', n: 10,
+    { id: 2, key: 'sentences', en: 'Sentences', vi: 'Câu', zh: '句子', n: 10, stages: 2,
       plan: ['llisten', 'rchoose', 'ltype', 'speaks', 'tran', 'ttype', 'rchoose', 'llisten', 'speaks', 'ttrans'] },
-    { id: 3, key: 'mix', en: 'Listen & Speak', vi: 'Nghe & nói', zh: '听说', n: 10,
+    { id: 3, key: 'mix', en: 'Listen & Speak', vi: 'Nghe & nói', zh: '听说', n: 10, stages: 2,
       plan: ['wlisten', 'dlg', 'speaks', 'spairs', 'ttype', 'passage', 'speakw', 'llisten', 'tran', 'speaks'] },
-    { id: 4, key: 'grammar', en: 'Grammar', vi: 'Ngữ pháp', zh: '语法', n: 10,
+    { id: 4, key: 'grammar', en: 'Grammar', vi: 'Ngữ pháp', zh: '语法', n: 10, stages: 2,
       plan: ['gfill', 'gbuild', 'dlg', 'tmiss', 'ltype', 'gbuild', 'gfill', 'tran', 'tmiss', 'speaks'] },
     { id: 5, key: 'review', en: 'Lesson test', vi: 'Kiểm tra bài', zh: '测验', n: 12, crown: true,
       plan: ['wmeaning', 'llisten', 'gfill', 'pairs', 'passage', 'gbuild', 'ttype', 'dlg', 'tmiss', 'speaks', 'ttrans', 'llisten'] },
@@ -192,6 +192,8 @@
     const rnd = o.rnd || seeded(seedOf(lesson, nodeId));
     return build(pools(lesson, o.lang || 'EN', rnd), nd, o.n || nd.n, o.part || 0);
   }
+  // a node is shown on the path as `stages` small stops; stop k covers the parts [from, to) of the node (never empty: with few parts the stops repeat the last ones)
+  function stageRange(parts, stages, k) { const P = Math.max(1, parts); const S = Math.max(1, stages); const from = Math.min(P - 1, Math.floor((k * P) / S)); const to = Math.min(P, Math.max(from + 1, Math.floor(((k + 1) * P) / S))); return { from, to }; }
   // how many sessions the node has: the ring around a node is split in this many parts (20 words, 5 per session -> 4 parts)
   function partsOf(lesson, nodeId, opts) {
     const o = opts || {}; const nd = NODES.find((x) => x.id === nodeId); if (!nd || nd.crown) return 1;
@@ -209,7 +211,7 @@
     return dp[a.length][b.length] / a.length;
   };
 
-  const api = { NODES, CHEST_AFTER, buildNode, partsOf, seeded, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
+  const api = { NODES, CHEST_AFTER, buildNode, partsOf, stageRange, seeded, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PathGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);

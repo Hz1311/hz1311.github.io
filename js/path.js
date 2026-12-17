@@ -19,7 +19,11 @@
   const entry = (st, lid, n) => (st.done[lid] && st.done[lid][n]) || null;
   // a node is finished when all its parts (sessions) are played; entries from before the parts existed count as finished
   const nodeDone = (st, lid, n) => { const e = entry(st, lid, n); return !!e && (e.total == null || (e.part || 0) >= e.total); };
-  const partsFor = (st, lid, n) => { const e = entry(st, lid, n); return { part: (e && e.part) || 0, total: (e && e.total) || (S.parts[lid] && S.parts[lid][n]) || 0 }; };
+  const keyOf = (n, k) => (k ? `${n}.${k}` : `${n}`);
+  const stagesOf = (n) => (PG.NODES.find((x) => x.id === n) || {}).stages || 1;
+  // the parts (sessions) a stop covers: { from, to } once the lesson's number of parts for this node is known
+  const rangeOf = (lid, n, k) => { const P = S.parts[lid] && S.parts[lid][n]; return P ? PG.stageRange(P, stagesOf(n), k) : null; };
+  const partsFor = (st, lid, n, k) => { const e = entry(st, lid, keyOf(n, k)); const r = rangeOf(lid, n, k); return { part: (e && e.part) || 0, total: (e && e.total) || (r ? r.to - r.from : 0) }; };
 
   function lessons() {
     const out = [];
@@ -30,7 +34,7 @@
   // The flat order of every step on the path: [{ lesson, kind:'node'|'chest', n }]
   function steps(ls) {
     const out = [];
-    ls.forEach((l) => PG.NODES.forEach((nd) => { out.push({ lesson: l, kind: 'node', n: nd.id, nd }); if (nd.id === PG.CHEST_AFTER) out.push({ lesson: l, kind: 'chest', n: 0 }); }));
+    ls.forEach((l) => PG.NODES.forEach((nd) => { for (let k = 0; k < (nd.stages || 1); k++) out.push({ lesson: l, kind: 'node', n: nd.id, k, key: keyOf(nd.id, k), nd }); if (nd.id === PG.CHEST_AFTER) out.push({ lesson: l, kind: 'chest', n: 0 }); }));
     return out;
   }
   // state of each step: done | current | open (already unlocked, replayable) | locked | ready / opened for chests
@@ -38,11 +42,11 @@
     let current = true; let prevDone = true;
     return list.map((s) => {
       if (s.kind === 'chest') { const ready = prevDone; const opened = !!st.chest[s.lesson.id]; return { ...s, state: opened ? 'opened' : ready ? 'ready' : 'locked' }; }
-      const done = nodeDone(st, s.lesson.id, s.n); const unlocked = prevDone;
+      const done = nodeDone(st, s.lesson.id, s.key); const unlocked = prevDone;
       const state = done ? 'done' : unlocked && current ? 'current' : 'locked';
       if (state === 'current') current = false;
       prevDone = done;
-      return { ...s, state, stars: done ? st.done[s.lesson.id][s.n].stars || 1 : 0, ...partsFor(st, s.lesson.id, s.n) };
+      return { ...s, state, stars: done ? st.done[s.lesson.id][s.key].stars || 1 : 0, ...partsFor(st, s.lesson.id, s.n, s.k) };
     });
   }
 
@@ -53,7 +57,7 @@
   };
   const svg = (d, cls) => `<svg class="${cls || 'pa-svg'}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
   const CHEST = '<svg class="pa-chest" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="21" width="36" height="19" rx="3" fill="#A24B9B"/><path d="M6 23a18 13 0 0 1 36 0z" fill="#C45BA3"/><rect x="4" y="21" width="40" height="5" rx="2" fill="#FACC15"/><rect x="4" y="34" width="40" height="3" fill="#F5B800"/><rect x="20" y="22" width="8" height="11" rx="2.5" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/><circle cx="24" cy="27" r="1.6" fill="#92400E"/></svg>';
-  const STEP_H = 190; const NODE_CY = 73; const PAD = 10;
+  const STEP_H = 150; const NODE_CY = 73; const PAD = 10;
   const CUBE = '<svg class="pa-cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 6.9v10.2L12 22l8.5-4.9V6.9z" fill="#38B6FF"/><path d="M12 2 3.5 6.9 12 12l8.5-5.1z" fill="#8AD8FF"/><path d="M12 12v10l8.5-4.9V6.9z" fill="#1B8EE6"/></svg>';
   const chip = (icon, v, cls) => `<span class="pa-chip ${cls || ''}"><i>${icon}</i><b>${v}</b></span>`;
   function topbar() {
@@ -85,7 +89,7 @@
     const stars = s.state === 'done' ? `<div class="pa-stars">${[1, 2, 3].map((n) => `<i class="${n <= s.stars ? 'on' : ''}">★</i>`).join('')}</div>` : '';
     const ring = s.state === 'current' ? ringSvg(s.part, s.total || 1) : '';
     const sub = '';
-    return `<div class="pa-step" style="--x:${off}px">${bubble}<button type="button" class="pa-node img ${s.state} ${crown ? 'crown' : ''}" data-a="node" data-l="${s.lesson.id}" data-n="${s.n}" aria-label="${esc(label)}">${ring}${face}</button>${stars}${sub}<div class="pa-lab">${esc(label)}</div></div>`;
+    return `<div class="pa-step" style="--x:${off}px">${bubble}<button type="button" class="pa-node img ${s.state} ${crown ? 'crown' : ''}" data-a="node" data-l="${s.lesson.id}" data-n="${s.n}" data-k="${s.k}" aria-label="${esc(label)}">${ring}${face}</button>${stars}</div>`;
   }
   // the soft winding ribbon behind the nodes of one lesson
   function ribbon(count, w) {
@@ -105,8 +109,8 @@
   function sheetHtml() {
     if (!S.sheet) return '';
     return `<div class="pa-sheet" data-a="sheetclose"><div class="pa-sheet-in"><h3>${T('Chọn bài', 'Choose a lesson')}</h3>${S.lessons.map((l) => {
-      const n = PG.NODES.filter((nd) => nodeDone(S.st, l.id, nd.id)).length;
-      return `<button type="button" class="pa-row" data-a="goto" data-l="${l.id}"><b>${l.no}</b><span>${esc(title(l))}<small>${esc((App.lang === 'VI' ? l.vi : l.en) || '')}</small></span><em>${n}/${PG.NODES.length}</em></button>`;
+      const all = steps([l]).filter((x) => x.kind === 'node'); const n = all.filter((x) => nodeDone(S.st, l.id, x.key)).length;
+      return `<button type="button" class="pa-row" data-a="goto" data-l="${l.id}"><b>${l.no}</b><span>${esc(title(l))}<small>${esc((App.lang === 'VI' ? l.vi : l.en) || '')}</small></span><em>${n}/${all.length}</em></button>`;
     }).join('')}</div></div>`;
   }
   function paint(scroll) {
@@ -133,20 +137,23 @@
     if (S.parts[lid] || S.pending === lid) return; S.pending = lid;
     try { const les = await lessonData(lid); S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(les, nd.id, { lang: langNow() }); }); paint(); } catch (e) { /* the ring stays whole until the lesson loads */ } finally { S.pending = null; }
   }
-  function markAll(lid, r) { const st = store(); st.done[lid] = st.done[lid] || {}; PG.NODES.forEach((nd) => { const old = st.done[lid][nd.id] || {}; st.done[lid][nd.id] = { stars: Math.max(r.stars || 1, old.stars || 0), best: Math.max(r.accuracy || 0, old.best || 0), at: Date.now(), part: 1, total: 1 }; }); lsSet(KEY, st); }
-  async function startNode(lid, n, skip) {
+  function markAll(lid, r) { const st = store(); st.done[lid] = st.done[lid] || {}; steps([{ id: lid }]).filter((x) => x.kind === 'node').forEach((x) => { const old = st.done[lid][x.key] || {}; st.done[lid][x.key] = { stars: Math.max(r.stars || 1, old.stars || 0), best: Math.max(r.accuracy || 0, old.best || 0), at: Date.now(), part: 1, total: 1 }; }); lsSet(KEY, st); }
+  // one stop of the path = a few parts (sessions) of a node; a session = the next unplayed part of the stop
+  async function startNode(lid, n, k, skip) {
     if (S.busy) return; S.busy = true;
     try {
-      const data = await lessonData(lid); const lang = langNow();
-      const st0 = store(); const done0 = nodeDone(st0, lid, n); const total = PG.partsOf(data, n, { lang });
-      const part = skip || done0 ? 0 : Math.min(partsFor(st0, lid, n).part, total - 1);
-      const make = () => PG.buildNode(data, n, { lang, part });
+      const data = await lessonData(lid); const lang = langNow(); const key = keyOf(n, k);
+      if (!S.parts[lid]) { S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(data, nd.id, { lang }); }); }
+      const range = PG.stageRange(S.parts[lid][n], stagesOf(n), k); const total = range.to - range.from;
+      const st0 = store(); const done0 = nodeDone(st0, lid, key);
+      const played = skip || done0 ? 0 : Math.min(partsFor(st0, lid, n, k).part, total - 1);
+      const make = () => PG.buildNode(data, n, { lang, part: range.from + played });
       const items = make();
       if (items.length < 4) { toast(T('Bài này chưa đủ câu hỏi.', 'Not enough questions for this step yet.')); return; }
       const save = (r) => {
         if (skip) { if (r.accuracy >= 0.8) { markAll(lid, r); toast(T('Giỏi lắm! Bạn đã học vượt bài này.', 'Great! You skipped ahead past this lesson.')); } else toast(T('Cần đúng từ 80% để học vượt. Thử lại nhé!', 'You need 80% to skip ahead. Try again!')); return; }
-        const st = store(); st.done[lid] = st.done[lid] || {}; const old = st.done[lid][n] || {}; const wasDone = nodeDone(st, lid, n);
-        st.done[lid][n] = { stars: Math.max(r.stars, old.stars || 0), best: Math.max(r.accuracy, old.best || 0), at: Date.now(), total, part: wasDone ? total : Math.min(total, (old.part || 0) + 1) }; lsSet(KEY, st);
+        const st = store(); st.done[lid] = st.done[lid] || {}; const old = st.done[lid][key] || {}; const wasDone = nodeDone(st, lid, key);
+        st.done[lid][key] = { stars: Math.max(r.stars, old.stars || 0), best: Math.max(r.accuracy, old.best || 0), at: Date.now(), total, part: wasDone ? total : Math.min(total, (old.part || 0) + 1) }; lsSet(KEY, st);
       };
       const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(make()) });
       open(items);
@@ -159,10 +166,10 @@
     if (a === 'sheetclose') { if (e.target === b) { S.sheet = false; paint(); } return; }
     if (a === 'menu') { S.sheet = true; paint(); return; }
     if (a === 'goto') { S.sheet = false; paint(); const el = document.getElementById('pa-' + b.dataset.l); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); return; }
-    if (a === 'skip') return startNode(b.dataset.l, PG.NODES[PG.NODES.length - 1].id, true);
+    if (a === 'skip') return startNode(b.dataset.l, PG.NODES[PG.NODES.length - 1].id, 0, true);
     if (a === 'node') {
       if (b.classList.contains('locked')) return toast(T('Hoàn thành bước trước để mở khóa.', 'Finish the previous step to unlock this one.'));
-      return startNode(b.dataset.l, Number(b.dataset.n));
+      return startNode(b.dataset.l, Number(b.dataset.n), Number(b.dataset.k) || 0);
     }
     if (a === 'chest') {
       if (b.classList.contains('locked')) return toast(T('Hoàn thành 3 bước đầu để mở rương.', 'Finish the first 3 steps to open the chest.'));
