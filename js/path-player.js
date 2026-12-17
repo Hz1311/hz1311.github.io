@@ -24,13 +24,14 @@
   let S = null; let root = null;
 
   // ---------------------------------------------------------------- session
-  function fresh() { return { sel: null, tiles: [], typed: '', hint: false, checked: false, ok: false, pairs: { sel: null, done: new Set(), bad: null, mistakes: 0 }, mic: { supported: Mic ? Mic.supported() : false, state: 'idle', heard: '', tries: 0 } }; }
+  function fresh() { return { sel: null, multi: [], tiles: [], typed: '', hint: false, checked: false, ok: false, pairs: { sel: null, done: new Set(), bad: null, mistakes: 0 }, mic: { supported: Mic ? Mic.supported() : false, state: 'idle', heard: '', tries: 0 } }; }
   function open(cfg) {
     close();
     const items = cfg.items.slice();
-    // XP is paid with the LAST answer of a set, so the last item must be one that is always sent (not a skippable speaking item)
-    const k = items.length - 1; if (items[k] && items[k].type === 'speak') { const j = items.map((i) => i.type).findLastIndex((t) => t !== 'speak'); if (j >= 0) [items[k], items[j]] = [items[j], items[k]]; }
-    S = { ...cfg, ...fresh(), qs: items, total: items.length, i: 0, hearts: XP.HEARTS, xp: 0, redo: new Set(), right: 0, bySkill: {}, view: 'q', pinyin: pyOn(), T, loc };
+    // XP is paid with the LAST answer of a set, so the last item must be one that is always sent (not a skippable speaking / listening item)
+    const skippable = (q) => q.type === 'speak' || !!(q.prompt && q.prompt.audio) || (q.type === 'pairs' && q.audioLeft);
+    const k = items.length - 1; if (items[k] && skippable(items[k])) { const j = items.map(skippable).findLastIndex((v) => !v); if (j >= 0) [items[k], items[j]] = [items[j], items[k]]; }
+    S = { ...cfg, ...fresh(), qs: items, total: items.length, i: 0, hearts: XP.HEARTS, xp: 0, redo: new Set(), right: 0, bySkill: {}, view: 'q', pinyin: pyOn(), T, loc, combo: 0, best: 0, t0: Date.now(), exp: false, vi: vi(), pyOf: (t) => { const w = cfg.dict && cfg.dict.w && cfg.dict.w[PG.han(t)]; return w ? w.py : ''; } };
     XP.begin(S);
     root = document.createElement('div'); root.id = 'pp-root'; root.className = 'pp'; root.setAttribute('data-no-i18n', '');
     document.body.appendChild(root); document.body.classList.add('pp-open');
@@ -46,7 +47,7 @@
     root.remove(); root = null; document.body.classList.remove('pp-open'); S = null;
   }
   const cur = () => S.qs[S.i];
-  const progressPct = () => Math.min(100, Math.round((S.right / S.total) * 100));
+  const progressPct = () => Math.min(100, Math.round(((S.i + (S.checked ? 1 : 0)) / S.total) * 100));
   const hasAudio = (q) => (q.prompt && q.prompt.audio) || q.type === 'speak';
 
   function autoplay() { const q = cur(); if (q && hasAudio(q) && q.type !== 'pairs') setTimeout(() => { if (S && cur() === q && !S.checked) say(q.say); }, 350); }
@@ -66,11 +67,13 @@
     const q = cur(); if (!q || S.checked) return;
     let ok = false; let answerText = ''; let user = '';
     if (q.type === 'choice') { if (S.sel == null) return; ok = S.sel === q.answer; answerText = q.options[q.answer].text; user = q.options[S.sel].text; }
+    else if (q.type === 'multi') { if (S.multi.length !== q.k) return; ok = S.multi.every((i) => q.answers.includes(i)); answerText = q.good; user = S.multi.map((i) => q.options[i].text).join(' '); }
     else if (q.type === 'tiles') { if (!S.tiles.length) return; const chosen = S.tiles.map((t) => t.t); ok = PG.tilesOk(q, chosen); answerText = q.parts.join(q.en ? ' ' : ''); user = chosen.join(' '); }
     else if (q.type === 'type') { if (!PG.han(S.typed)) return; ok = PG.typedOk(q, S.typed); answerText = q.shown || q.good; user = S.typed; }
     else if (q.type === 'speak') { ok = true; answerText = q.good; }
     else return;
     S.checked = true; S.ok = ok; sfx(ok);
+    if (q.type !== 'speak') { S.combo = ok ? S.combo + 1 : 0; S.best = Math.max(S.best, S.combo); }
     if (!ok && q.type !== 'speak') lose();
     record(q, ok, answerText, user);
     if (ok) S.right++; else if (!S.redo.has(q.key)) { S.redo.add(q.key); S.qs.push({ ...q }); }
@@ -109,7 +112,7 @@
     if (S.hearts <= 0) { S.view = 'fail'; paint(); return; }
     if (S.i >= S.qs.length - 1) { finish(); return; }
     if (Mic) Mic.stop();
-    S.i++; Object.assign(S, fresh()); paint(); autoplay();
+    S.i++; Object.assign(S, fresh()); S.exp = false; paint(); autoplay();
   }
   function finish() {
     const n = Object.values(S.bySkill).reduce((a, b) => a + b.n, 0); const ok = Object.values(S.bySkill).reduce((a, b) => a + b.ok, 0);
@@ -119,36 +122,39 @@
 
   // ---------------------------------------------------------------- views
   const heart = () => `<span class="pp-heart">${svg('M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2 0 3.4 1.1 4.1 2.3h.2C11 6.1 12.4 5 14.4 5c3.4 0 5.1 3.4 3.6 6.8C16.5 16.4 12 21 12 21z', 'pp-hi')}<b>${S.hearts}</b></span>`;
-  function feedbackHtml(q) {
-    const right = q.type === 'choice' ? q.options[q.answer].text : q.type === 'tiles' ? q.parts.join(q.en ? ' ' : '') : q.type === 'type' ? (q.shown || q.good) : '';
-    const good = q.good && q.good !== right ? esc(loc(q.good)) : '';
-    return `<div class="pp-fb ${S.ok ? 'ok' : 'bad'}">${mascot(S.ok ? 'cheer' : 'wrong', 54)}<div class="pp-fb-t"><b>${S.ok ? T('Chính xác!', 'Correct!') : T('Đáp án đúng', 'Correct answer')}</b>${!S.ok && right ? `<div class="pp-fb-a">${esc(right)}</div>` : ''}${good ? `<div class="pp-fb-g">${good}</div>` : ''}</div></div>`;
+  // result sheet data: the right answer, the meaning of the sentence / word, and whether there is something to explain
+  function sheetInfo(q) {
+    const right = q.type === 'choice' ? q.options[q.answer].text : q.type === 'multi' ? q.good : q.type === 'tiles' ? q.parts.join(q.en ? ' ' : '') : q.type === 'type' ? (q.shown || q.good) : q.type === 'pairs' ? q.good : '';
+    const x = PG.explainOf(S.dict, q); const gd = q.good && q.good !== right && q.type !== 'pairs' ? loc(q.good) : '';
+    return { right, mean: (x && x.m) || (q.type === 'pairs' ? '' : gd), hasExplain: !!x };
   }
+  const skipLabel = (q) => (q.type === 'speak' ? T('TẠM THỜI KHÔNG NÓI ĐƯỢC', "CAN'T SPEAK NOW") : hasAudio(q) || (q.type === 'pairs' && q.audioLeft) ? T('HIỆN KHÔNG NGHE ĐƯỢC', "CAN'T LISTEN NOW") : '');
   function footer(q) {
-    if (q.type === 'pairs') {
-      if (!S.checked) return `<button type="button" class="pp-btn arrow" disabled>→</button>`;
-      return `${S.ok ? '' : `<div class="pp-fb bad">${mascot('wrong', 54)}<div class="pp-fb-t"><b>${T('Hãy chú ý hơn nhé', 'Watch out for the pairs')}</b><div class="pp-fb-g">${esc(q.good)}</div></div></div>`}<button type="button" class="pp-btn arrow ${S.ok ? '' : 'bad'}" data-a="next">→</button>`;
-    }
-    if (S.checked) return `${feedbackHtml(q)}<button type="button" class="pp-btn ${S.ok ? '' : 'bad'}" data-a="next">${T('TIẾP TỤC', 'CONTINUE')}</button>`;
+    if (S.checked) return PV.sheet(S, q, sheetInfo(q));
+    const link = skipLabel(q); const skip = link ? `<button type="button" class="pp-link" data-a="skip">${link}</button>` : '';
+    if (q.type === 'pairs') return `${skip}<button type="button" class="pp-btn arrow" disabled>→</button>`;
     if (q.type === 'speak') {
       const ready = !S.mic.supported || S.mic.state === 'ok';
-      return `<div class="pp-row"><button type="button" class="pp-btn ghost" data-a="skip">${T('Bỏ qua', 'Skip')}</button><button type="button" class="pp-btn" data-a="check" ${ready ? '' : 'disabled'}>${S.mic.supported ? T('KIỂM TRA', 'CHECK') : T('TÔI ĐÃ ĐỌC ✓', 'I SAID IT ✓')}</button></div>`;
+      return `${skip}<button type="button" class="pp-btn" data-a="check" ${ready ? '' : 'disabled'}>${S.mic.supported ? T('KIỂM TRA', 'CHECK') : T('TÔI ĐÃ ĐỌC ✓', 'I SAID IT ✓')}</button>`;
     }
-    const ready = q.type === 'choice' ? S.sel != null : q.type === 'tiles' ? S.tiles.length > 0 : !!PG.han(S.typed);
-    return `<button type="button" class="pp-btn" data-a="check" ${ready ? '' : 'disabled'}>${T('KIỂM TRA', 'CHECK')}</button>`;
+    const ready = q.type === 'choice' ? S.sel != null : q.type === 'multi' ? S.multi.length === q.k : q.type === 'tiles' ? S.tiles.length > 0 : !!PG.han(S.typed);
+    return `${skip}<button type="button" class="pp-btn" data-a="check" ${ready ? '' : 'disabled'}>${T('KIỂM TRA', 'CHECK')}</button>`;
   }
   // pinyin is only offered where it helps reading; listening, dictation and "write the character" questions never show it
   const needsPy = (q) => !(q.skill === 'listen' || q.type === 'type' || (q.type === 'tiles' && q.prompt && q.prompt.audio) || (q.skill === 'write' && q.type === 'choice') || (q.type === 'pairs' && q.audioLeft));
   function questionView() {
     const q = cur(); const th = THEME(q); const pyShow = needsPy(q); const V = pyShow ? S : { ...S, pinyin: false };
-    return `<div class="pp-in ${th}"><header class="pp-top"><button type="button" class="pp-x" data-a="close" aria-label="${T('Đóng', 'Close')}">✕</button><div class="pp-bar"><i style="width:${progressPct()}%"></i></div><span class="pp-count">${Math.min(S.i + 1, S.total)}/${S.total}</span>${heart()}${pyShow ? `<button type="button" class="pp-pyt ${S.pinyin ? 'on' : ''}" data-a="py" aria-label="Pinyin">拼</button>` : '<span class="pp-pyt off" aria-hidden="true"></span>'}</header>
-      ${PV.hero(q, T, loc)}<main class="pp-main">${PV.body(V, q)}</main><footer class="pp-foot ${S.checked && q.type !== 'pairs' ? (S.ok ? 'ok' : 'bad') : ''}">${footer(q)}</footer></div>`;
+    return `<div class="pp-in ${th}"><header class="pp-top"><button type="button" class="pp-x" data-a="close" aria-label="${T('Đóng', 'Close')}">✕</button><div class="pp-bar"><i style="width:${progressPct()}%"></i>${S.combo >= 3 ? `<em class="pp-combo">COMBO x${S.combo}</em>` : ''}</div><span class="pp-count">${Math.min(S.i + 1, S.total)}/${S.total}</span>${heart()}${pyShow ? `<button type="button" class="pp-pyt ${S.pinyin ? 'on' : ''}" data-a="py" aria-label="Pinyin">拼</button>` : '<span class="pp-pyt off" aria-hidden="true"></span>'}</header>
+      ${PV.hero(q, T, loc)}<main class="pp-main">${PV.body(V, q)}</main><footer class="pp-foot ${S.checked ? (S.ok ? 'ok' : 'bad') : ''}">${footer(q)}</footer></div>`;
   }
+  const clock = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
   function doneView() {
     const chips = Object.keys(S.bySkill).map((k) => `<span class="pp-chip">${vi() ? SKILL[k][1] : SKILL[k][0]} <b>${S.bySkill[k].ok}/${S.bySkill[k].n}</b></span>`).join('');
-    return `<div class="pp-in green"><main class="pp-end">${mascot('success', 150)}<h1>${T('Hoàn thành!', 'Node complete!')}</h1><div class="pp-stars">${[1, 2, 3].map((n) => `<span class="${n <= S.stars ? 'on' : ''}">★</span>`).join('')}</div>
-      <div class="pp-stats"><div><b>${XP.clamp(S.xp)}</b><small>XP</small></div><div><b>${Math.round(S.acc * 100)}%</b><small>${T('Chính xác', 'Accuracy')}</small></div><div><b>${S.hearts}</b><small>❤</small></div></div><div class="pp-chips">${chips}</div></main>
-      <footer class="pp-foot"><button type="button" class="pp-btn" data-a="finish">${T('TIẾP TỤC', 'CONTINUE')}</button></footer></div>`;
+    const perfect = S.acc >= 0.9;
+    return `<div class="pp-in green"><main class="pp-end">${mascot(perfect ? 'success' : 'done', 150)}<h1>${perfect ? T('Hoàn hảo!', 'Perfect!') : T('Hoàn thành!', 'Lesson complete!')}</h1><div class="pp-stars">${[1, 2, 3].map((n) => `<span class="${n <= S.stars ? 'on' : ''}">★</span>`).join('')}</div>
+      <p class="pp-endsub">${perfect ? T('Bạn làm rất tốt phần này!', 'You nailed this part!') : T('Phần này vẫn còn vài câu cần ôn lại.', 'A few questions here are worth another look.')}</p>
+      <div class="pp-cards"><div class="pp-card gold"><small>${T('TỔNG XP', 'TOTAL XP')}</small><b>⚡ ${XP.clamp(S.xp)}</b></div><div class="pp-card blue"><small>COMBO</small><b>◎ x${S.best}</b></div><div class="pp-card green"><small>${T('TỐC ĐỘ', 'SPEED')}</small><b>✔ ${clock(Date.now() - S.t0)}</b></div></div><div class="pp-chips">${chips}</div></main>
+      <footer class="pp-foot"><button type="button" class="pp-btn" data-a="finish">${T('NHẬN XP', 'CLAIM XP')}</button></footer></div>`;
   }
   function failView() {
     return `<div class="pp-in purple"><main class="pp-end">${mascot('too_hard', 150)}<h1>${T('Hết tim rồi!', 'Out of hearts!')}</h1><p>${T('Đừng lo, thử lại nhé. Lần này sẽ tốt hơn.', 'No worries. Give it another go.')}</p></main>
@@ -157,7 +163,7 @@
   function paint() {
     if (!root || !S) return;
     const keep = root.querySelector('.pv-input'); const had = keep && document.activeElement === keep;
-    root.innerHTML = S.view === 'done' ? doneView() : S.view === 'fail' ? failView() : questionView();
+    root.innerHTML = S.view === 'done' ? doneView() : S.view === 'fail' ? failView() : S.exp ? PV.explain(S, PG.explainOf(S.dict, cur())) : questionView();
     const inp = root.querySelector('.pv-input'); if (inp && had && !S.checked) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   }
 
@@ -171,12 +177,15 @@
     if (a === 'close') { if (S.view !== 'q' || confirm(T('Thoát bài? Tiến độ của lượt này sẽ mất.', 'Quit? Progress of this round is lost.'))) { const f = S.onClose; close(); if (f) f(); } return; }
     if (a === 'finish') { const f = S.onExit; close(); if (f) f(); return; }
     if (a === 'retry') { const f = S.onRetry; close(); if (f) f(); return; }
+    if (a === 'explain') { S.exp = true; return paint(); }
+    if (a === 'unexplain') { S.exp = false; return paint(); }
     if (a === 'py') { S.pinyin = !S.pinyin; setPy(S.pinyin); return paint(); }
     if (S.view !== 'q') return;
     if (a === 'play') return say(q.say);
     if (a === 'slow') return say(q.say, true);
     if (a === 'sayline') return say(b.dataset.t);
     if (a === 'opt' && !S.checked) { S.sel = Number(b.dataset.i); return paint(); }
+    if (a === 'mopt' && !S.checked) { const i = Number(b.dataset.i); S.multi = S.multi.includes(i) ? S.multi.filter((x) => x !== i) : S.multi.length < q.k ? [...S.multi, i] : S.multi; return paint(); }
     if (a === 'tile' && !S.checked) { S.tiles.push({ t: q.bank[Number(b.dataset.i)], i: Number(b.dataset.i) }); return paint(); }
     if (a === 'untile' && !S.checked) { S.tiles.splice(Number(b.dataset.k), 1); return paint(); }
     if (a === 'reset' && !S.checked) { S.tiles = []; return paint(); }

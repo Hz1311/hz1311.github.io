@@ -28240,10 +28240,97 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     return out;
   }
 
+  // ---------------------------------------------------------------- dictionary of a lesson (explanations: word / sentence meanings, grammar notes)
+  // The lesson data is already in the learner's language (en / vi copies), so meaningEn / exampleEn / line.en are the learner's own words.
+  function dictOf(lesson) {
+    const w = {}; const s = {}; const gr = []; const t = (x) => String(x == null ? '' : x).trim(); const L = lesson || {};
+    (L.vocabList || []).forEach((v) => {
+      const h = han(v.hanzi); if (h && !w[h]) w[h] = { zh: v.hanzi, py: t(v.pinyin), m: t(v.meaningEn || v.meaningVi), pos: t(v.pos) };
+      const e = han(v.exampleZh); if (e && !s[e]) s[e] = { zh: v.exampleZh, py: t(v.examplePinyin), m: t(v.exampleEn || v.exampleVi) };
+    });
+    (L.conversationsList || []).forEach((c) => (c.lines || []).forEach((l) => { const k = han(l && l.hanzi); if (k && !s[k]) s[k] = { zh: l.hanzi, py: t(l.pinyin), m: t(l.en || l.vi) }; }));
+    (L.grammarList || []).forEach((g, gi) => {
+      gr.push({ name: t(g.name), pattern: t(g.pattern || g.pointZh), text: t(g.explanationVi || g.equivalentEn) });
+      (g.examples || []).forEach((e) => { const k = han(e && e.zh); if (!k) return; s[k] = s[k] || { zh: e.zh, py: t(e.pinyin), m: t(e.en || e.vi) }; if (s[k].g == null) s[k].g = gi; });
+    });
+    return { w, s, gr };
+  }
+  // split a Chinese sentence into the lesson's words (longest match first); anything else stays a single character
+  function segment(d, zh) {
+    const text = han(zh); const out = []; const keys = Object.keys((d && d.w) || {}).sort((a, b) => b.length - a.length); let i = 0;
+    while (i < text.length) { const k = keys.find((x) => text.startsWith(x, i)); if (k) { out.push({ t: k, w: d.w[k] }); i += k.length; } else { out.push({ t: text[i], w: d && d.w && d.w[text[i]] }); i++; } }
+    return out;
+  }
+  // what to explain for an item: its Chinese text, the meaning, the words in it and the grammar point it uses
+  function explainOf(d, q) {
+    if (q.explain) return { radical: q.explain };
+    const zh = q.say || (q.type === 'tiles' && !q.en ? (q.parts || []).join('') : '') || (q.type === 'type' ? q.good : '') || (q.good && han(q.good) ? q.good : '');
+    const key = han(zh); if (!key || !d) return null;
+    const sen = d.s[key]; const word = d.w[key];
+    const tokens = key.length > 1 || sen ? segment(d, key) : [{ t: key, w: word }];
+    const words = tokens.filter((x) => x.w).map((x) => x.w).filter((x, i, a) => a.findIndex((y) => y.zh === x.zh) === i);
+    return { zh: (sen && sen.zh) || (word && word.zh) || zh, py: (sen && sen.py) || (word && word.py) || '', m: (sen && sen.m) || (word && word.m) || '', tokens, words, grammar: sen && sen.g != null ? d.gr[sen.g] : null, isSentence: !!sen || key.length > 3 };
+  }
+
+  // ---------------------------------------------------------------- characters & radicals (data: assets/path/radical-data.json, see tools/make-path-radicals.js)
+  // rad = { chars: [[char, pinyin, meaning EN, meaning VI, radical number]], radicals: { number: [glyph, pinyin, Han-Viet, meaning VI] } }
+  function radicalPools(lesson, rad, lang, rnd) {
+    const P = { rdwhich: [], rdguess: [], rdmean: [], rdchars: [], rdpairs: [] };
+    if (!rad || !rad.chars || !rad.radicals) return P;
+    const vi = lang === 'VI'; const idx = new Map(rad.chars.map((c) => [c[0], c])); const R = (n) => rad.radicals[n];
+    const seen = new Set(); const lc = [];
+    ((lesson && lesson.vocabList) || []).forEach((v) => Array.from(v.hanzi || '').forEach((ch) => { if (!seen.has(ch) && idx.has(ch) && R(idx.get(ch)[4])) { seen.add(ch); lc.push(idx.get(ch)); } }));
+    const short = (t) => String(t || '').split(/[;；,，(（]/)[0].trim();
+    const meaning = (c) => short(vi ? c[3] : c[2]);
+    const pickOther = (list, not, n) => shuffle(list.filter((x) => !not.includes(x)), rnd).slice(0, n);
+    const allRad = Object.keys(rad.radicals).map(Number);
+    const title = (en, zh, viText) => ({ title: [en, zh], titleVi: viText });
+    const lessonRads = [...new Set(lc.map((c) => c[4]))];
+    // which radical is in this character? (3 radicals)
+    shuffle(lc, rnd).forEach((c) => {
+      const r = R(c[4]); if (r[0] === c[0]) return;
+      const dist = pickOther(lessonRads, [c[4]], 2); const more = pickOther(allRad, [c[4], ...dist], 2 - dist.length); const ids = shuffle([c[4], ...dist, ...more], rnd);
+      if (ids.length < 3) return;
+      P.rdwhich.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rw:' + c[0], unit: r[0], ...title('Which radical is in this character?', '这个字的部首是什么？', 'Chữ này có bộ thủ nào?'), prompt: { big: c[0], py: c[1] }, say: c[0],
+        options: ids.map((n) => opt(R(n)[0], `${R(n)[1]}`)), answer: ids.indexOf(c[4]), good: `${r[0]} (${r[1]}${vi && r[3] ? ' · ' + r[3] : ''})`, explain: { char: c, rad: r } });
+    });
+    // guess the meaning of the character
+    shuffle(lc, rnd).forEach((c) => {
+      const m = meaning(c); if (!m || m.length > 24) return;
+      const dist = pickOther(lc.filter((x) => meaning(x) && meaning(x).length <= 24 && meaning(x) !== m && !(vi ? false : false)), [c], 6).map(meaning); const uniq = [...new Set(dist)].filter((x) => x !== m).slice(0, 2);
+      if (uniq.length < 2) return; const opts = shuffle([m, ...uniq], rnd);
+      P.rdguess.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rg:' + c[0], unit: R(c[4])[0], ...title('Guess the meaning of the character', '猜字义', 'Đoán nghĩa của chữ'), prompt: { big: c[0], py: c[1] }, say: c[0], options: opts.map((o) => opt(o)), answer: opts.indexOf(m), good: `${c[0]} — ${vi ? c[3] : c[2]}`, explain: { char: c, rad: R(c[4]) } });
+    });
+    if (vi) {
+      // what does this radical mean? / pick the 3 characters that contain the radical / match radicals with their meaning
+      const glossOf = (n) => short(R(n)[3]);
+      shuffle(lessonRads, rnd).forEach((n) => {
+        const r = R(n); const g = glossOf(n); if (!g) return;
+        const dist = [...new Set(pickOther([...lessonRads, ...shuffle(allRad, rnd).slice(0, 8)], [n], 8).map(glossOf).filter((x) => x && x !== g))].slice(0, 2); if (dist.length < 2) return;
+        const opts = shuffle([g, ...dist], rnd);
+        P.rdmean.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rm:' + r[0], unit: r[0], ...title('What does this radical mean?', '这个部首是什么意思？', 'Bộ này nghĩa là gì?'), prompt: { big: r[0], py: r[1] }, say: r[0], options: opts.map((o) => opt(o)), answer: opts.indexOf(g), good: `${r[0]} — ${r[3]} (${r[2]})`, explain: { rad: r, radOnly: true } });
+        const withIt = rad.chars.filter((c) => c[4] === n && c[0] !== r[0]); const lessonWith = withIt.filter((c) => seen.has(c[0]));
+        const pool3 = [...shuffle(lessonWith, rnd), ...shuffle(withIt.filter((c) => !seen.has(c[0])), rnd)].slice(0, 3);
+        const without = shuffle(lc.filter((c) => c[4] !== n && c[0] !== r[0]), rnd).slice(0, 3); const fill = shuffle(rad.chars.filter((c) => c[4] !== n), rnd).slice(0, 3 - without.length);
+        const six = [...without, ...fill].slice(0, 3);
+        if (pool3.length === 3 && six.length === 3) {
+          const all = shuffle([...pool3, ...six], rnd);
+          P.rdchars.push({ type: 'multi', skill: 'read', focus: 'word', key: 'rc:' + r[0], unit: r[0], ...title(`Choose the 3 characters that contain the radical meaning "${g}"`, `选出含有“${g}”部首的3个字`, `Chọn 3 chữ có chứa bộ mang nghĩa "${g.toLowerCase()}"`), prompt: {},
+            options: all.map((c) => opt(c[0], c[1])), answers: all.map((c, i) => (c[4] === n ? i : -1)).filter((i) => i >= 0), k: 3, good: pool3.map((c) => c[0]).join(' '), explain: { rad: r, radOnly: true, chars: pool3 } });
+        }
+      });
+      for (let i = 0; i + 3 < lessonRads.length + 1 && i < 3; i++) {
+        const ids = shuffle(lessonRads, rnd).slice(0, 4); if (ids.length < 3) break; const gl = ids.map(glossOf); if (gl.some((x) => !x) || new Set(gl).size < gl.length) continue;
+        const q = { pairs: ids.map((n) => ({ h: R(n)[0], p: R(n)[1], m: glossOf(n) })) }; const it = pairsItem(q, false, rnd); if (it) { it.unit = R(ids[0])[0]; it.key = 'rp:' + ids.join('-') + ':' + i; P.rdpairs.push(it); }
+      }
+    }
+    return P;
+  }
+
   // ---------------------------------------------------------------- pools: every kind of item the lesson can give
   const valid = (it) => !!it && (it.type === 'tiles' ? it.parts && it.parts.length >= 2 && it.parts.length <= 9 && (() => { const b = it.bank.slice(); return it.parts.every((p) => { const k = b.indexOf(p); if (k < 0) return false; b.splice(k, 1); return true; }); })()
     : it.type === 'choice' ? okChoice(it) : true);
-  function pools(lesson, lang, rnd) {
+  function pools(lesson, lang, rnd, rad) {
     const V = VG(); const L = LG(); const R = RG(); const Gm = GG(); const P = {};
     const ws = V && V.words ? V.words(lesson) : []; const vocab = (lesson && lesson.vocabList) || [];
     const safe = (fn) => { try { return fn() || []; } catch (e) { return []; } };
@@ -28267,6 +28354,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     P.dlg = dialogueItems(lesson, rnd).filter(valid);
     P.speakw = shuffle(ws, rnd).map((w) => speakItem(w.h, w.p, w.m, 'word'));
     P.speaks = shuffle(clips.sents, rnd).map((s) => speakItem(s.zh, s.py, s.tr, 'sentence'));
+    Object.assign(P, radicalPools(lesson, rad, lang, rnd));
     return P;
   }
 
@@ -28281,6 +28369,8 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
       plan: ['wlisten', 'dlg', 'speaks', 'spairs', 'ttype', 'passage', 'speakw', 'llisten', 'tran', 'speaks'] },
     { id: 4, key: 'grammar', en: 'Grammar', vi: 'Ngữ pháp', zh: '语法', n: 20, stages: 2,
       plan: ['gfill', 'gbuild', 'dlg', 'tmiss', 'ltype', 'gbuild', 'gfill', 'tran', 'tmiss', 'speaks'] },
+    { id: 6, key: 'radicals', en: 'Characters', vi: 'Chữ & bộ thủ', zh: '汉字', n: 20, stages: 1,
+      plan: ['rdwhich', 'rdguess', 'rdmean', 'rdchars', 'rdpairs', 'rdguess', 'rdwhich', 'rdchars', 'rdmean', 'rdguess'] },
     { id: 5, key: 'review', en: 'Lesson test', vi: 'Kiểm tra bài', zh: '测验', n: 20, crown: true,
       plan: ['wmeaning', 'llisten', 'gfill', 'pairs', 'passage', 'gbuild', 'ttype', 'dlg', 'tmiss', 'speaks', 'ttrans', 'llisten'] },
   ];
@@ -28294,9 +28384,9 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   // seeded random: the pools of a node are the same on every visit, so the sessions of a node cover its items one after the other
   function seeded(str) { let h = 1779033703 ^ String(str).length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } let a = h >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const MIN_SESSION = 6; const MAX_PARTS = 6;
-  const UNITS = { 1: 5, 2: 4, 3: 4, 4: 3 }; // how many words / sentences / grammar examples a session teaches, per node
+  const UNITS = { 1: 5, 2: 4, 3: 4, 4: 3, 6: 3 }; // how many words / sentences / grammar examples a session teaches, per node
   // the word or sentence an item is about: items of one unit go into the same session
-  const unitOf = (it) => han(it.say || (it.left && it.left[0] && it.left[0].say) || (it.prompt && it.prompt.zh) || '') || it.key;
+  const unitOf = (it) => it.unit || han(it.say || (it.left && it.left[0] && it.left[0].say) || (it.prompt && it.prompt.zh) || '') || it.key;
   const dedupe = (it) => `${it.key}|${it.type}|${(it.title && it.title[0]) || ''}`;
   function unitsOf(P, nd) { const out = []; nd.plan.forEach((k) => (P[k] || []).forEach((it) => { const u = unitOf(it); if (u && !out.includes(u)) out.push(u); })); return out; }
   // one session of a node from ready pools: the questions about the units of part `part` (0-based); a short last part is filled up with other questions of the node
@@ -28322,14 +28412,14 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   function buildNode(lesson, nodeId, opts) {
     const o = opts || {}; const nd = NODES.find((x) => x.id === nodeId); if (!nd) return [];
     const rnd = o.rnd || seeded(seedOf(lesson, nodeId));
-    return build(pools(lesson, o.lang || 'EN', rnd), nd, o.n || nd.n, o.part || 0);
+    return build(pools(lesson, o.lang || 'EN', rnd, o.rad), nd, o.n || nd.n, o.part || 0);
   }
   // a node is shown on the path as `stages` small stops; stop k covers the parts [from, to) of the node (never empty: with few parts the stops repeat the last ones)
   function stageRange(parts, stages, k) { const P = Math.max(1, parts); const S = Math.max(1, stages); const from = Math.min(P - 1, Math.floor((k * P) / S)); const to = Math.min(P, Math.max(from + 1, Math.floor(((k + 1) * P) / S))); return { from, to }; }
   // how many sessions the node has: the ring around a node is split in this many parts (20 words, 5 per session -> 4 parts)
   function partsOf(lesson, nodeId, opts) {
     const o = opts || {}; const nd = NODES.find((x) => x.id === nodeId); if (!nd || nd.crown) return 1;
-    const P = pools(lesson, o.lang || 'EN', seeded(seedOf(lesson, nodeId)));
+    const P = pools(lesson, o.lang || 'EN', seeded(seedOf(lesson, nodeId)), o.rad);
     return Math.max(1, Math.min(MAX_PARTS, Math.ceil(unitsOf(P, nd).length / UNITS[nd.id])));
   }
   const skillsOf = (items) => items.reduce((m, i) => { m[i.skill] = (m[i.skill] || 0) + 1; return m; }, {});
@@ -28343,7 +28433,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     return dp[a.length][b.length] / a.length;
   };
 
-  const api = { NODES, CHEST_AFTER, buildNode, partsOf, stageRange, seeded, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
+  const api = { NODES, CHEST_AFTER, buildNode, partsOf, stageRange, seeded, dictOf, segment, explainOf, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PathGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -28372,18 +28462,19 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   const POSE = { listen: 'listening', speak: 'hello', read: 'learning', write: 'practice' };
   const speakerBtn = (cls, a) => `<button type="button" class="${cls}" data-a="${a || 'play'}" aria-label="Listen">${svg(ICON.spk)}</button>`;
 
+  // title of the task (left aligned, like the reference); the mascot now sits next to the sentence in `stage`
   function hero(q, T, loc) {
-    const ic = q.type === 'choice' && q.prompt && q.prompt.bubbles ? 'chat' : SKILL_ICON[q.skill];
-    return `<section class="pv-hero"><div class="pv-hills"><i class="pv-pagoda"></i></div>
-      <img class="pv-mascot" src="/assets/mascot/${POSE[q.skill] || 'hello'}.png" alt="">
-      <div class="pv-bubble">${svg(ICON[ic], 'pv-bi')}<span>${esc(loc(q.title[0]))}</span></div></section>`;
+    return `<h2 class="pq-title">${esc(q.titleVi && T('v', 'e') === 'v' ? q.titleVi : loc(q.title[0]))}</h2>`;
   }
+  // mascot + speech bubble that carries the sentence / sound to work with
+  const stage = (q, inner, cls) => `<div class="pq-stage ${cls || ''}"><img class="pq-mascot" src="/assets/mascot/${POSE[q.skill] || 'hello'}.png" alt=""><div class="pq-bubble">${inner}</div></div>`;
   const py = (S, t) => (S.pinyin && t ? `<div class="pv-py">${esc(t)}</div>` : '');
   const blankify = (zh) => esc(zh).replace(/＿＿＿/g, '<span class="pv-blank"></span>');
 
   // ---------------------------------------------------------------- prompts
   function prompt(S, q) {
     const p = q.prompt || {};
+    if (p.big) return `<div class="pv-bigcard"><div class="pv-bigchar">${esc(p.big)}</div>${py(S, p.py)}</div>`;
     if (p.bubbles) {
       return `<div class="pv-chat">${p.bubbles.map((b) => `<div class="pv-msg ${b.right ? 'me' : ''}"><span class="pv-av">${esc(Array.from(b.who || '?')[0])}</span><button type="button" class="pv-say" data-a="sayline" data-t="${esc(b.zh)}"><span class="pv-sp">${svg(ICON.spk)}</span><span>${esc(b.zh)}${py(S, b.py)}</span></button></div>`).join('')}<div class="pv-msg me pv-ask"><span class="pv-av">?</span><div class="pv-say pv-empty">＿＿＿</div></div></div>`;
     }
@@ -28393,10 +28484,10 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     }
     if (p.card) return `<div class="pv-card"><div class="pv-zh big">${esc(p.zh)}</div>${py(S, p.py)}${speakerBtn('pv-pill-spk')}</div>`;
     if (p.pill) return `<div class="pv-pillbox">${speakerBtn('pv-round-spk')}<span class="pv-pillt">${esc(p.text)}</span></div>`;
-    if (p.blank) return `<div class="pv-blankwrap">${p.audio ? speakerBtn('pv-pill-spk small') : ''}<div class="pv-zh big">${blankify(p.zh)}</div>${py(S, p.py)}${p.text ? `<div class="pv-tr">${esc(p.text)}</div>` : ''}${p.hint ? `<div class="pv-hintpill">🎓 <b>${esc(p.hint)}</b></div>` : ''}</div>`;
-    if (p.zh) return `<div class="pv-line">${speakerBtn(p.speaker ? 'pv-sq-spk' : 'pv-pill-spk small')}<div><div class="pv-zh">${esc(p.zh)}</div>${py(S, p.py)}${p.text ? `<div class="pv-tr">${esc(p.text)}</div>` : ''}</div></div>`;
-    if (p.audio) return `<div class="pv-audio">${speakerBtn('pv-big-spk')}<button type="button" class="pv-slow" data-a="slow">🐢</button></div>`;
-    if (p.text !== undefined || p.py) return `<div class="pv-line">${p.speaker ? speakerBtn('pv-round-spk') : '<span class="pv-chatic">' + svg(ICON.chat) + '</span>'}<div class="pv-textq">${esc(p.text || p.py)}</div></div>${q.skill === 'write' && p.text ? py(S, p.py) : ''}`;
+    if (p.blank) return stage(q, `<div class="pv-blankwrap">${p.audio ? speakerBtn('pv-pill-spk small') : ''}<div class="pv-zh big">${blankify(p.zh)}</div>${py(S, p.py)}${p.text ? `<div class="pv-tr">${esc(p.text)}</div>` : ''}${p.hint ? `<div class="pv-hintpill">🎓 <b>${esc(p.hint)}</b></div>` : ''}</div>`);
+    if (p.zh) return stage(q, `<div class="pv-line">${speakerBtn(p.speaker ? 'pv-sq-spk' : 'pv-pill-spk small')}<div><div class="pv-zh">${esc(p.zh)}</div>${py(S, p.py)}${p.text ? `<div class="pv-tr">${esc(p.text)}</div>` : ''}</div></div>`);
+    if (p.audio) return stage(q, `<div class="pv-audio">${speakerBtn('pv-big-spk')}<button type="button" class="pv-slow" data-a="slow">🐢</button></div>`, 'audio');
+    if (p.text !== undefined || p.py) return stage(q, `<div class="pv-line">${p.speaker ? speakerBtn('pv-round-spk') : '<span class="pv-chatic">' + svg(ICON.chat) + '</span>'}<div class="pv-textq">${esc(p.text || p.py)}</div></div>${q.skill === 'write' && p.text ? py(S, p.py) : ''}`);
     return '';
   }
 
@@ -28408,11 +28499,19 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
       return `<button type="button" class="pv-opt${st}" data-a="opt" data-i="${i}" ${S.checked ? 'disabled' : ''}><span class="pv-ot">${esc(o.text)}</span>${S.pinyin && o.sub ? `<small>${esc(o.sub)}</small>` : ''}${st === ' ok' || (st === ' sel' && false) ? `<i class="pv-tick">${svg(ICON.check)}</i>` : ''}</button>`;
     }).join('')}</div>`;
   }
+  // pick exactly q.k of the characters (e.g. the 3 characters that contain a radical)
+  function multi(S, q) {
+    return `<div class="pv-mgrid">${q.options.map((o, i) => {
+      const on = S.multi.includes(i); const right = q.answers.includes(i);
+      const st = S.checked ? (right ? ' ok' : on ? ' bad' : '') : on ? ' sel' : '';
+      return `<button type="button" class="pv-mopt${st}" data-a="mopt" data-i="${i}" ${S.checked ? 'disabled' : ''}><span class="pv-mch">${esc(o.text)}</span>${S.pinyin && o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`;
+    }).join('')}</div><div class="pv-mcount">${S.multi.length}/${q.k}</div>`;
+  }
+  const tileBody = (S, t) => { const p = S.pinyin && S.pyOf ? S.pyOf(t) : ''; return `${p ? `<small class="pv-tpy">${esc(p)}</small>` : ''}<span>${esc(t)}</span>`; };
   function tiles(S, q) {
     const used = new Set(S.tiles.map((t) => t.i));
-    const empties = Math.max(0, q.parts.length - S.tiles.length);
-    return `<div class="pv-zone ${S.checked ? (S.ok ? 'ok' : 'bad') : ''}"><div class="pv-placed">${S.tiles.map((t, k) => `<button type="button" class="pv-tile on" data-a="untile" data-k="${k}" ${S.checked ? 'disabled' : ''}>${esc(t.t)}</button>`).join('')}${S.tiles.length ? '' : Array.from({ length: empties }, () => '<i class="pv-slot"></i>').join('')}</div>${S.tiles.length && !S.checked ? `<button type="button" class="pv-reset" data-a="reset" aria-label="Reset">${svg(ICON.redo)}</button>` : ''}</div>
-      <div class="pv-bank">${q.bank.map((t, i) => `<button type="button" class="pv-tile ${used.has(i) ? 'used' : ''}" data-a="tile" data-i="${i}" ${used.has(i) || S.checked ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>`;
+    return `<div class="pv-zone ${S.checked ? (S.ok ? 'ok' : 'bad') : ''}"><div class="pv-placed">${S.tiles.map((t, k) => `<button type="button" class="pv-tile on" data-a="untile" data-k="${k}" ${S.checked ? 'disabled' : ''}>${tileBody(S, t.t)}</button>`).join('')}</div>${S.tiles.length && !S.checked ? `<button type="button" class="pv-reset" data-a="reset" aria-label="Reset">${svg(ICON.redo)}</button>` : ''}</div>
+      <div class="pv-bank">${q.bank.map((t, i) => (used.has(i) ? `<i class="pv-slot"></i>` : `<button type="button" class="pv-tile" data-a="tile" data-i="${i}" ${S.checked ? 'disabled' : ''}>${tileBody(S, t)}</button>`)).join('')}</div>`;
   }
   function pairs(S, q) {
     const P = S.pairs; const cell = (side, it) => {
@@ -28439,10 +28538,37 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
 
   function body(S, q) {
     const pr = q.type === 'speak' ? '' : prompt(S, q);
-    const main = q.type === 'choice' ? choice(S, q) : q.type === 'tiles' ? tiles(S, q) : q.type === 'pairs' ? pairs(S, q) : q.type === 'type' ? typed(S, q) : speak(S, q);
+    const main = q.type === 'choice' ? choice(S, q) : q.type === 'multi' ? multi(S, q) : q.type === 'tiles' ? tiles(S, q) : q.type === 'pairs' ? pairs(S, q) : q.type === 'type' ? typed(S, q) : speak(S, q);
     return `${pr}${main}`;
   }
-  window.PathViews = { hero, body, svg, ICON, esc };
+  // ---------------------------------------------------------------- result sheet, explanation, summary
+  const PRAISE = [['Tuyệt vời!', 'Great!'], ['Tuyệt quá!', 'Awesome!'], ['Làm tốt lắm!', 'Well done!']];
+  function sheet(S, q, info) {
+    const T = S.T; const pr = PRAISE[S.i % PRAISE.length];
+    return `<div class="pp-sh-h"><span class="pp-sh-ic">${S.ok ? svg(ICON.check, 'pp-sh-svg') : '✕'}</span><b>${S.ok ? T(pr[0], pr[1]) : T('Chưa đúng', 'Not quite')}</b></div>
+      ${!S.ok && info.right ? `<div class="pp-sh-a">${T('Đáp án đúng', 'Correct answer')}: <b>${esc(info.right)}</b></div>` : ''}
+      ${info.mean ? `<div class="pp-sh-m">${T('Nghĩa là', 'Meaning')}: ${esc(info.mean)}</div>` : ''}
+      ${info.hasExplain ? `<button type="button" class="pp-btn out" data-a="explain">${T('GIẢI THÍCH ĐÁP ÁN', 'EXPLAIN ANSWER')}</button>` : ''}
+      <button type="button" class="pp-btn ${S.ok ? '' : 'bad'}" data-a="next">${T('TIẾP TỤC', 'CONTINUE')}</button>`;
+  }
+  const tok = (t) => `<span class="px-tok"><small>${esc((t.w && t.w.py) || '')}</small><b>${esc(t.t)}</b></span>`;
+  function explain(S, x) {
+    const T = S.T; let inner = '';
+    if (x && x.radical) {
+      const e = x.radical; const r = e.rad;
+      inner = `${e.char ? `<div class="px-big">${esc(e.char[0])}<small>${esc(e.char[1])}</small></div><p>${esc(S.vi ? e.char[3] : e.char[2])}</p>` : ''}
+        <div class="px-card"><p>${T('Bộ thủ', 'Radical')}: <b class="px-zh">${esc(r[0])}</b> <i>${esc(r[1])}</i>${r[2] ? ` · ${esc(r[2])}` : ''}${r[3] && S.vi ? ` — ${esc(r[3])}` : ''}</p></div>
+        ${e.chars ? `<div class="px-toks">${e.chars.map((c) => `<span class="px-tok"><small>${esc(c[1])}</small><b>${esc(c[0])}</b></span>`).join('')}</div>` : ''}`;
+    } else if (x) {
+      inner = `<div class="px-toks">${x.tokens.map(tok).join('')}</div>
+        ${x.m ? `<div class="px-card px-main"><p><b>${esc(x.zh)}</b>${x.py ? ` <i>${esc(x.py)}</i>` : ''}</p><p>${esc(x.m)}</p></div>` : ''}
+        ${x.isSentence && x.words.length ? `<div class="px-card">${x.words.map((w) => `<p><b class="px-zh">${esc(w.zh)}</b> <i>${esc(w.py)}</i> — ${esc(w.m)}</p>`).join('')}</div>` : ''}
+        ${x.grammar ? `<div class="px-card px-gr"><b>${esc(x.grammar.name)}</b>${x.grammar.pattern ? `<i>${esc(x.grammar.pattern)}</i>` : ''}<p>${esc(x.grammar.text)}</p></div>` : ''}`;
+    } else inner = `<p>${T('Chưa có giải thích cho câu này.', 'No explanation for this one yet.')}</p>`;
+    return `<div class="pp-in green"><header class="pp-top"><button type="button" class="pp-x" data-a="unexplain" aria-label="Back">←</button><b class="pp-extitle">${T('Giải thích đáp án', 'Explain the answer')}</b></header><main class="pp-exmain">${inner}</main>
+      <footer class="pp-foot"><button type="button" class="pp-btn" data-a="next">${T('TIẾP TỤC BÀI HỌC', 'CONTINUE LESSON')}</button></footer></div>`;
+  }
+  window.PathViews = { hero, body, sheet, explain, svg, ICON, esc };
 })();
 
 ;
@@ -28499,13 +28625,14 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   let S = null; let root = null;
 
   // ---------------------------------------------------------------- session
-  function fresh() { return { sel: null, tiles: [], typed: '', hint: false, checked: false, ok: false, pairs: { sel: null, done: new Set(), bad: null, mistakes: 0 }, mic: { supported: Mic ? Mic.supported() : false, state: 'idle', heard: '', tries: 0 } }; }
+  function fresh() { return { sel: null, multi: [], tiles: [], typed: '', hint: false, checked: false, ok: false, pairs: { sel: null, done: new Set(), bad: null, mistakes: 0 }, mic: { supported: Mic ? Mic.supported() : false, state: 'idle', heard: '', tries: 0 } }; }
   function open(cfg) {
     close();
     const items = cfg.items.slice();
-    // XP is paid with the LAST answer of a set, so the last item must be one that is always sent (not a skippable speaking item)
-    const k = items.length - 1; if (items[k] && items[k].type === 'speak') { const j = items.map((i) => i.type).findLastIndex((t) => t !== 'speak'); if (j >= 0) [items[k], items[j]] = [items[j], items[k]]; }
-    S = { ...cfg, ...fresh(), qs: items, total: items.length, i: 0, hearts: XP.HEARTS, xp: 0, redo: new Set(), right: 0, bySkill: {}, view: 'q', pinyin: pyOn(), T, loc };
+    // XP is paid with the LAST answer of a set, so the last item must be one that is always sent (not a skippable speaking / listening item)
+    const skippable = (q) => q.type === 'speak' || !!(q.prompt && q.prompt.audio) || (q.type === 'pairs' && q.audioLeft);
+    const k = items.length - 1; if (items[k] && skippable(items[k])) { const j = items.map(skippable).findLastIndex((v) => !v); if (j >= 0) [items[k], items[j]] = [items[j], items[k]]; }
+    S = { ...cfg, ...fresh(), qs: items, total: items.length, i: 0, hearts: XP.HEARTS, xp: 0, redo: new Set(), right: 0, bySkill: {}, view: 'q', pinyin: pyOn(), T, loc, combo: 0, best: 0, t0: Date.now(), exp: false, vi: vi(), pyOf: (t) => { const w = cfg.dict && cfg.dict.w && cfg.dict.w[PG.han(t)]; return w ? w.py : ''; } };
     XP.begin(S);
     root = document.createElement('div'); root.id = 'pp-root'; root.className = 'pp'; root.setAttribute('data-no-i18n', '');
     document.body.appendChild(root); document.body.classList.add('pp-open');
@@ -28521,7 +28648,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     root.remove(); root = null; document.body.classList.remove('pp-open'); S = null;
   }
   const cur = () => S.qs[S.i];
-  const progressPct = () => Math.min(100, Math.round((S.right / S.total) * 100));
+  const progressPct = () => Math.min(100, Math.round(((S.i + (S.checked ? 1 : 0)) / S.total) * 100));
   const hasAudio = (q) => (q.prompt && q.prompt.audio) || q.type === 'speak';
 
   function autoplay() { const q = cur(); if (q && hasAudio(q) && q.type !== 'pairs') setTimeout(() => { if (S && cur() === q && !S.checked) say(q.say); }, 350); }
@@ -28541,11 +28668,13 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     const q = cur(); if (!q || S.checked) return;
     let ok = false; let answerText = ''; let user = '';
     if (q.type === 'choice') { if (S.sel == null) return; ok = S.sel === q.answer; answerText = q.options[q.answer].text; user = q.options[S.sel].text; }
+    else if (q.type === 'multi') { if (S.multi.length !== q.k) return; ok = S.multi.every((i) => q.answers.includes(i)); answerText = q.good; user = S.multi.map((i) => q.options[i].text).join(' '); }
     else if (q.type === 'tiles') { if (!S.tiles.length) return; const chosen = S.tiles.map((t) => t.t); ok = PG.tilesOk(q, chosen); answerText = q.parts.join(q.en ? ' ' : ''); user = chosen.join(' '); }
     else if (q.type === 'type') { if (!PG.han(S.typed)) return; ok = PG.typedOk(q, S.typed); answerText = q.shown || q.good; user = S.typed; }
     else if (q.type === 'speak') { ok = true; answerText = q.good; }
     else return;
     S.checked = true; S.ok = ok; sfx(ok);
+    if (q.type !== 'speak') { S.combo = ok ? S.combo + 1 : 0; S.best = Math.max(S.best, S.combo); }
     if (!ok && q.type !== 'speak') lose();
     record(q, ok, answerText, user);
     if (ok) S.right++; else if (!S.redo.has(q.key)) { S.redo.add(q.key); S.qs.push({ ...q }); }
@@ -28584,7 +28713,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     if (S.hearts <= 0) { S.view = 'fail'; paint(); return; }
     if (S.i >= S.qs.length - 1) { finish(); return; }
     if (Mic) Mic.stop();
-    S.i++; Object.assign(S, fresh()); paint(); autoplay();
+    S.i++; Object.assign(S, fresh()); S.exp = false; paint(); autoplay();
   }
   function finish() {
     const n = Object.values(S.bySkill).reduce((a, b) => a + b.n, 0); const ok = Object.values(S.bySkill).reduce((a, b) => a + b.ok, 0);
@@ -28594,36 +28723,39 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
 
   // ---------------------------------------------------------------- views
   const heart = () => `<span class="pp-heart">${svg('M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2 0 3.4 1.1 4.1 2.3h.2C11 6.1 12.4 5 14.4 5c3.4 0 5.1 3.4 3.6 6.8C16.5 16.4 12 21 12 21z', 'pp-hi')}<b>${S.hearts}</b></span>`;
-  function feedbackHtml(q) {
-    const right = q.type === 'choice' ? q.options[q.answer].text : q.type === 'tiles' ? q.parts.join(q.en ? ' ' : '') : q.type === 'type' ? (q.shown || q.good) : '';
-    const good = q.good && q.good !== right ? esc(loc(q.good)) : '';
-    return `<div class="pp-fb ${S.ok ? 'ok' : 'bad'}">${mascot(S.ok ? 'cheer' : 'wrong', 54)}<div class="pp-fb-t"><b>${S.ok ? T('Chính xác!', 'Correct!') : T('Đáp án đúng', 'Correct answer')}</b>${!S.ok && right ? `<div class="pp-fb-a">${esc(right)}</div>` : ''}${good ? `<div class="pp-fb-g">${good}</div>` : ''}</div></div>`;
+  // result sheet data: the right answer, the meaning of the sentence / word, and whether there is something to explain
+  function sheetInfo(q) {
+    const right = q.type === 'choice' ? q.options[q.answer].text : q.type === 'multi' ? q.good : q.type === 'tiles' ? q.parts.join(q.en ? ' ' : '') : q.type === 'type' ? (q.shown || q.good) : q.type === 'pairs' ? q.good : '';
+    const x = PG.explainOf(S.dict, q); const gd = q.good && q.good !== right && q.type !== 'pairs' ? loc(q.good) : '';
+    return { right, mean: (x && x.m) || (q.type === 'pairs' ? '' : gd), hasExplain: !!x };
   }
+  const skipLabel = (q) => (q.type === 'speak' ? T('TẠM THỜI KHÔNG NÓI ĐƯỢC', "CAN'T SPEAK NOW") : hasAudio(q) || (q.type === 'pairs' && q.audioLeft) ? T('HIỆN KHÔNG NGHE ĐƯỢC', "CAN'T LISTEN NOW") : '');
   function footer(q) {
-    if (q.type === 'pairs') {
-      if (!S.checked) return `<button type="button" class="pp-btn arrow" disabled>→</button>`;
-      return `${S.ok ? '' : `<div class="pp-fb bad">${mascot('wrong', 54)}<div class="pp-fb-t"><b>${T('Hãy chú ý hơn nhé', 'Watch out for the pairs')}</b><div class="pp-fb-g">${esc(q.good)}</div></div></div>`}<button type="button" class="pp-btn arrow ${S.ok ? '' : 'bad'}" data-a="next">→</button>`;
-    }
-    if (S.checked) return `${feedbackHtml(q)}<button type="button" class="pp-btn ${S.ok ? '' : 'bad'}" data-a="next">${T('TIẾP TỤC', 'CONTINUE')}</button>`;
+    if (S.checked) return PV.sheet(S, q, sheetInfo(q));
+    const link = skipLabel(q); const skip = link ? `<button type="button" class="pp-link" data-a="skip">${link}</button>` : '';
+    if (q.type === 'pairs') return `${skip}<button type="button" class="pp-btn arrow" disabled>→</button>`;
     if (q.type === 'speak') {
       const ready = !S.mic.supported || S.mic.state === 'ok';
-      return `<div class="pp-row"><button type="button" class="pp-btn ghost" data-a="skip">${T('Bỏ qua', 'Skip')}</button><button type="button" class="pp-btn" data-a="check" ${ready ? '' : 'disabled'}>${S.mic.supported ? T('KIỂM TRA', 'CHECK') : T('TÔI ĐÃ ĐỌC ✓', 'I SAID IT ✓')}</button></div>`;
+      return `${skip}<button type="button" class="pp-btn" data-a="check" ${ready ? '' : 'disabled'}>${S.mic.supported ? T('KIỂM TRA', 'CHECK') : T('TÔI ĐÃ ĐỌC ✓', 'I SAID IT ✓')}</button>`;
     }
-    const ready = q.type === 'choice' ? S.sel != null : q.type === 'tiles' ? S.tiles.length > 0 : !!PG.han(S.typed);
-    return `<button type="button" class="pp-btn" data-a="check" ${ready ? '' : 'disabled'}>${T('KIỂM TRA', 'CHECK')}</button>`;
+    const ready = q.type === 'choice' ? S.sel != null : q.type === 'multi' ? S.multi.length === q.k : q.type === 'tiles' ? S.tiles.length > 0 : !!PG.han(S.typed);
+    return `${skip}<button type="button" class="pp-btn" data-a="check" ${ready ? '' : 'disabled'}>${T('KIỂM TRA', 'CHECK')}</button>`;
   }
   // pinyin is only offered where it helps reading; listening, dictation and "write the character" questions never show it
   const needsPy = (q) => !(q.skill === 'listen' || q.type === 'type' || (q.type === 'tiles' && q.prompt && q.prompt.audio) || (q.skill === 'write' && q.type === 'choice') || (q.type === 'pairs' && q.audioLeft));
   function questionView() {
     const q = cur(); const th = THEME(q); const pyShow = needsPy(q); const V = pyShow ? S : { ...S, pinyin: false };
-    return `<div class="pp-in ${th}"><header class="pp-top"><button type="button" class="pp-x" data-a="close" aria-label="${T('Đóng', 'Close')}">✕</button><div class="pp-bar"><i style="width:${progressPct()}%"></i></div><span class="pp-count">${Math.min(S.i + 1, S.total)}/${S.total}</span>${heart()}${pyShow ? `<button type="button" class="pp-pyt ${S.pinyin ? 'on' : ''}" data-a="py" aria-label="Pinyin">拼</button>` : '<span class="pp-pyt off" aria-hidden="true"></span>'}</header>
-      ${PV.hero(q, T, loc)}<main class="pp-main">${PV.body(V, q)}</main><footer class="pp-foot ${S.checked && q.type !== 'pairs' ? (S.ok ? 'ok' : 'bad') : ''}">${footer(q)}</footer></div>`;
+    return `<div class="pp-in ${th}"><header class="pp-top"><button type="button" class="pp-x" data-a="close" aria-label="${T('Đóng', 'Close')}">✕</button><div class="pp-bar"><i style="width:${progressPct()}%"></i>${S.combo >= 3 ? `<em class="pp-combo">COMBO x${S.combo}</em>` : ''}</div><span class="pp-count">${Math.min(S.i + 1, S.total)}/${S.total}</span>${heart()}${pyShow ? `<button type="button" class="pp-pyt ${S.pinyin ? 'on' : ''}" data-a="py" aria-label="Pinyin">拼</button>` : '<span class="pp-pyt off" aria-hidden="true"></span>'}</header>
+      ${PV.hero(q, T, loc)}<main class="pp-main">${PV.body(V, q)}</main><footer class="pp-foot ${S.checked ? (S.ok ? 'ok' : 'bad') : ''}">${footer(q)}</footer></div>`;
   }
+  const clock = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
   function doneView() {
     const chips = Object.keys(S.bySkill).map((k) => `<span class="pp-chip">${vi() ? SKILL[k][1] : SKILL[k][0]} <b>${S.bySkill[k].ok}/${S.bySkill[k].n}</b></span>`).join('');
-    return `<div class="pp-in green"><main class="pp-end">${mascot('success', 150)}<h1>${T('Hoàn thành!', 'Node complete!')}</h1><div class="pp-stars">${[1, 2, 3].map((n) => `<span class="${n <= S.stars ? 'on' : ''}">★</span>`).join('')}</div>
-      <div class="pp-stats"><div><b>${XP.clamp(S.xp)}</b><small>XP</small></div><div><b>${Math.round(S.acc * 100)}%</b><small>${T('Chính xác', 'Accuracy')}</small></div><div><b>${S.hearts}</b><small>❤</small></div></div><div class="pp-chips">${chips}</div></main>
-      <footer class="pp-foot"><button type="button" class="pp-btn" data-a="finish">${T('TIẾP TỤC', 'CONTINUE')}</button></footer></div>`;
+    const perfect = S.acc >= 0.9;
+    return `<div class="pp-in green"><main class="pp-end">${mascot(perfect ? 'success' : 'done', 150)}<h1>${perfect ? T('Hoàn hảo!', 'Perfect!') : T('Hoàn thành!', 'Lesson complete!')}</h1><div class="pp-stars">${[1, 2, 3].map((n) => `<span class="${n <= S.stars ? 'on' : ''}">★</span>`).join('')}</div>
+      <p class="pp-endsub">${perfect ? T('Bạn làm rất tốt phần này!', 'You nailed this part!') : T('Phần này vẫn còn vài câu cần ôn lại.', 'A few questions here are worth another look.')}</p>
+      <div class="pp-cards"><div class="pp-card gold"><small>${T('TỔNG XP', 'TOTAL XP')}</small><b>⚡ ${XP.clamp(S.xp)}</b></div><div class="pp-card blue"><small>COMBO</small><b>◎ x${S.best}</b></div><div class="pp-card green"><small>${T('TỐC ĐỘ', 'SPEED')}</small><b>✔ ${clock(Date.now() - S.t0)}</b></div></div><div class="pp-chips">${chips}</div></main>
+      <footer class="pp-foot"><button type="button" class="pp-btn" data-a="finish">${T('NHẬN XP', 'CLAIM XP')}</button></footer></div>`;
   }
   function failView() {
     return `<div class="pp-in purple"><main class="pp-end">${mascot('too_hard', 150)}<h1>${T('Hết tim rồi!', 'Out of hearts!')}</h1><p>${T('Đừng lo, thử lại nhé. Lần này sẽ tốt hơn.', 'No worries. Give it another go.')}</p></main>
@@ -28632,7 +28764,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   function paint() {
     if (!root || !S) return;
     const keep = root.querySelector('.pv-input'); const had = keep && document.activeElement === keep;
-    root.innerHTML = S.view === 'done' ? doneView() : S.view === 'fail' ? failView() : questionView();
+    root.innerHTML = S.view === 'done' ? doneView() : S.view === 'fail' ? failView() : S.exp ? PV.explain(S, PG.explainOf(S.dict, cur())) : questionView();
     const inp = root.querySelector('.pv-input'); if (inp && had && !S.checked) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   }
 
@@ -28646,12 +28778,15 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     if (a === 'close') { if (S.view !== 'q' || confirm(T('Thoát bài? Tiến độ của lượt này sẽ mất.', 'Quit? Progress of this round is lost.'))) { const f = S.onClose; close(); if (f) f(); } return; }
     if (a === 'finish') { const f = S.onExit; close(); if (f) f(); return; }
     if (a === 'retry') { const f = S.onRetry; close(); if (f) f(); return; }
+    if (a === 'explain') { S.exp = true; return paint(); }
+    if (a === 'unexplain') { S.exp = false; return paint(); }
     if (a === 'py') { S.pinyin = !S.pinyin; setPy(S.pinyin); return paint(); }
     if (S.view !== 'q') return;
     if (a === 'play') return say(q.say);
     if (a === 'slow') return say(q.say, true);
     if (a === 'sayline') return say(b.dataset.t);
     if (a === 'opt' && !S.checked) { S.sel = Number(b.dataset.i); return paint(); }
+    if (a === 'mopt' && !S.checked) { const i = Number(b.dataset.i); S.multi = S.multi.includes(i) ? S.multi.filter((x) => x !== i) : S.multi.length < q.k ? [...S.multi, i] : S.multi; return paint(); }
     if (a === 'tile' && !S.checked) { S.tiles.push({ t: q.bank[Number(b.dataset.i)], i: Number(b.dataset.i) }); return paint(); }
     if (a === 'untile' && !S.checked) { S.tiles.splice(Number(b.dataset.k), 1); return paint(); }
     if (a === 'reset' && !S.checked) { S.tiles = []; return paint(); }
@@ -28762,7 +28897,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
       return `<div class="pa-step" style="--x:${off}px"><button type="button" class="pa-node chest ${s.state}" data-a="chest" data-l="${s.lesson.id}" aria-label="${T('Rương', 'Chest')}">${CHEST}</button></div>`;
     }
     const crown = s.nd.crown; const label = T(s.nd.vi, s.nd.en);
-    const PIC = { 1: 'book', 2: 'chat', 3: 'headphones', 4: 'puzzle', 5: 'clipboard' };
+    const PIC = { 1: 'book', 2: 'chat', 3: 'headphones', 4: 'puzzle', 5: 'clipboard', 6: 'card' };
     const pic = s.state === 'locked' ? 'lock' : (crown && s.state === 'done') ? 'trophy' : PIC[s.n] || 'book';
     const face = `<img class="pa-pic" src="assets/path/${pic}.png" alt="" draggable="false">`;
     const bubble = '';
@@ -28811,23 +28946,29 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     if (!json.success || !json.data) throw new Error('lesson');
     return (S.lessonData[lid] = json.data);
   }
+  // characters + radicals data of the radical questions (small static file; the questions simply fall back to word questions without it)
+  async function radData() {
+    if (S.rad) return S.rad;
+    try { const r = await fetch('assets/path/radical-data.json'); S.rad = r.ok ? await r.json() : {}; } catch (e) { S.rad = {}; }
+    return S.rad;
+  }
   const langNow = () => (App.lang === 'VI' ? 'VI' : 'EN');
   // number of parts of every node of a lesson (needs the lesson itself, so it is fetched once for the lesson the learner is on)
   async function ensureParts(lid) {
     if (S.parts[lid] || S.pending === lid) return; S.pending = lid;
-    try { const les = await lessonData(lid); S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(les, nd.id, { lang: langNow() }); }); paint(); } catch (e) { /* the ring stays whole until the lesson loads */ } finally { S.pending = null; }
+    try { const les = await lessonData(lid); const rad = await radData(); S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(les, nd.id, { lang: langNow(), rad }); }); paint(); } catch (e) { /* the ring stays whole until the lesson loads */ } finally { S.pending = null; }
   }
   function markAll(lid, r) { const st = store(); st.done[lid] = st.done[lid] || {}; steps([{ id: lid }]).filter((x) => x.kind === 'node').forEach((x) => { const old = st.done[lid][x.key] || {}; st.done[lid][x.key] = { stars: Math.max(r.stars || 1, old.stars || 0), best: Math.max(r.accuracy || 0, old.best || 0), at: Date.now(), part: 1, total: 1 }; }); lsSet(KEY, st); }
   // one stop of the path = a few parts (sessions) of a node; a session = the next unplayed part of the stop
   async function startNode(lid, n, k, skip) {
     if (S.busy) return; S.busy = true;
     try {
-      const data = await lessonData(lid); const lang = langNow(); const key = keyOf(n, k);
-      if (!S.parts[lid]) { S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(data, nd.id, { lang }); }); }
+      const data = await lessonData(lid); const rad = await radData(); const lang = langNow(); const key = keyOf(n, k);
+      if (!S.parts[lid]) { S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(data, nd.id, { lang, rad }); }); }
       const range = PG.stageRange(S.parts[lid][n], stagesOf(n), k); const total = range.to - range.from;
       const st0 = store(); const done0 = nodeDone(st0, lid, key);
       const played = skip || done0 ? 0 : Math.min(partsFor(st0, lid, n, k).part, total - 1);
-      const make = () => PG.buildNode(data, n, { lang, part: range.from + played });
+      const make = () => PG.buildNode(data, n, { lang, rad, part: range.from + played });
       const items = make();
       if (items.length < 4) { toast(T('Bài này chưa đủ câu hỏi.', 'Not enough questions for this step yet.')); return; }
       const save = (r) => {
@@ -28835,7 +28976,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
         const st = store(); st.done[lid] = st.done[lid] || {}; const old = st.done[lid][key] || {}; const wasDone = nodeDone(st, lid, key);
         st.done[lid][key] = { stars: Math.max(r.stars, old.stars || 0), best: Math.max(r.accuracy, old.best || 0), at: Date.now(), total, part: wasDone ? total : Math.min(total, (old.part || 0) + 1) }; lsSet(KEY, st);
       };
-      const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(make()) });
+      const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, dict: PG.dictOf(data), onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(make()) });
       open(items);
     } catch (e) { toast(T('Không tải được bài. Kiểm tra mạng.', 'Could not load the lesson. Check your connection.')); } finally { S.busy = false; }
   }

@@ -87,7 +87,7 @@
       return `<div class="pa-step" style="--x:${off}px"><button type="button" class="pa-node chest ${s.state}" data-a="chest" data-l="${s.lesson.id}" aria-label="${T('Rương', 'Chest')}">${CHEST}</button></div>`;
     }
     const crown = s.nd.crown; const label = T(s.nd.vi, s.nd.en);
-    const PIC = { 1: 'book', 2: 'chat', 3: 'headphones', 4: 'puzzle', 5: 'clipboard' };
+    const PIC = { 1: 'book', 2: 'chat', 3: 'headphones', 4: 'puzzle', 5: 'clipboard', 6: 'card' };
     const pic = s.state === 'locked' ? 'lock' : (crown && s.state === 'done') ? 'trophy' : PIC[s.n] || 'book';
     const face = `<img class="pa-pic" src="assets/path/${pic}.png" alt="" draggable="false">`;
     const bubble = '';
@@ -136,23 +136,29 @@
     if (!json.success || !json.data) throw new Error('lesson');
     return (S.lessonData[lid] = json.data);
   }
+  // characters + radicals data of the radical questions (small static file; the questions simply fall back to word questions without it)
+  async function radData() {
+    if (S.rad) return S.rad;
+    try { const r = await fetch('assets/path/radical-data.json'); S.rad = r.ok ? await r.json() : {}; } catch (e) { S.rad = {}; }
+    return S.rad;
+  }
   const langNow = () => (App.lang === 'VI' ? 'VI' : 'EN');
   // number of parts of every node of a lesson (needs the lesson itself, so it is fetched once for the lesson the learner is on)
   async function ensureParts(lid) {
     if (S.parts[lid] || S.pending === lid) return; S.pending = lid;
-    try { const les = await lessonData(lid); S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(les, nd.id, { lang: langNow() }); }); paint(); } catch (e) { /* the ring stays whole until the lesson loads */ } finally { S.pending = null; }
+    try { const les = await lessonData(lid); const rad = await radData(); S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(les, nd.id, { lang: langNow(), rad }); }); paint(); } catch (e) { /* the ring stays whole until the lesson loads */ } finally { S.pending = null; }
   }
   function markAll(lid, r) { const st = store(); st.done[lid] = st.done[lid] || {}; steps([{ id: lid }]).filter((x) => x.kind === 'node').forEach((x) => { const old = st.done[lid][x.key] || {}; st.done[lid][x.key] = { stars: Math.max(r.stars || 1, old.stars || 0), best: Math.max(r.accuracy || 0, old.best || 0), at: Date.now(), part: 1, total: 1 }; }); lsSet(KEY, st); }
   // one stop of the path = a few parts (sessions) of a node; a session = the next unplayed part of the stop
   async function startNode(lid, n, k, skip) {
     if (S.busy) return; S.busy = true;
     try {
-      const data = await lessonData(lid); const lang = langNow(); const key = keyOf(n, k);
-      if (!S.parts[lid]) { S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(data, nd.id, { lang }); }); }
+      const data = await lessonData(lid); const rad = await radData(); const lang = langNow(); const key = keyOf(n, k);
+      if (!S.parts[lid]) { S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(data, nd.id, { lang, rad }); }); }
       const range = PG.stageRange(S.parts[lid][n], stagesOf(n), k); const total = range.to - range.from;
       const st0 = store(); const done0 = nodeDone(st0, lid, key);
       const played = skip || done0 ? 0 : Math.min(partsFor(st0, lid, n, k).part, total - 1);
-      const make = () => PG.buildNode(data, n, { lang, part: range.from + played });
+      const make = () => PG.buildNode(data, n, { lang, rad, part: range.from + played });
       const items = make();
       if (items.length < 4) { toast(T('Bài này chưa đủ câu hỏi.', 'Not enough questions for this step yet.')); return; }
       const save = (r) => {
@@ -160,7 +166,7 @@
         const st = store(); st.done[lid] = st.done[lid] || {}; const old = st.done[lid][key] || {}; const wasDone = nodeDone(st, lid, key);
         st.done[lid][key] = { stars: Math.max(r.stars, old.stars || 0), best: Math.max(r.accuracy, old.best || 0), at: Date.now(), total, part: wasDone ? total : Math.min(total, (old.part || 0) + 1) }; lsSet(KEY, st);
       };
-      const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(make()) });
+      const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, dict: PG.dictOf(data), onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(make()) });
       open(items);
     } catch (e) { toast(T('Không tải được bài. Kiểm tra mạng.', 'Could not load the lesson. Check your connection.')); } finally { S.busy = false; }
   }

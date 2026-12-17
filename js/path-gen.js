@@ -109,10 +109,97 @@
     return out;
   }
 
+  // ---------------------------------------------------------------- dictionary of a lesson (explanations: word / sentence meanings, grammar notes)
+  // The lesson data is already in the learner's language (en / vi copies), so meaningEn / exampleEn / line.en are the learner's own words.
+  function dictOf(lesson) {
+    const w = {}; const s = {}; const gr = []; const t = (x) => String(x == null ? '' : x).trim(); const L = lesson || {};
+    (L.vocabList || []).forEach((v) => {
+      const h = han(v.hanzi); if (h && !w[h]) w[h] = { zh: v.hanzi, py: t(v.pinyin), m: t(v.meaningEn || v.meaningVi), pos: t(v.pos) };
+      const e = han(v.exampleZh); if (e && !s[e]) s[e] = { zh: v.exampleZh, py: t(v.examplePinyin), m: t(v.exampleEn || v.exampleVi) };
+    });
+    (L.conversationsList || []).forEach((c) => (c.lines || []).forEach((l) => { const k = han(l && l.hanzi); if (k && !s[k]) s[k] = { zh: l.hanzi, py: t(l.pinyin), m: t(l.en || l.vi) }; }));
+    (L.grammarList || []).forEach((g, gi) => {
+      gr.push({ name: t(g.name), pattern: t(g.pattern || g.pointZh), text: t(g.explanationVi || g.equivalentEn) });
+      (g.examples || []).forEach((e) => { const k = han(e && e.zh); if (!k) return; s[k] = s[k] || { zh: e.zh, py: t(e.pinyin), m: t(e.en || e.vi) }; if (s[k].g == null) s[k].g = gi; });
+    });
+    return { w, s, gr };
+  }
+  // split a Chinese sentence into the lesson's words (longest match first); anything else stays a single character
+  function segment(d, zh) {
+    const text = han(zh); const out = []; const keys = Object.keys((d && d.w) || {}).sort((a, b) => b.length - a.length); let i = 0;
+    while (i < text.length) { const k = keys.find((x) => text.startsWith(x, i)); if (k) { out.push({ t: k, w: d.w[k] }); i += k.length; } else { out.push({ t: text[i], w: d && d.w && d.w[text[i]] }); i++; } }
+    return out;
+  }
+  // what to explain for an item: its Chinese text, the meaning, the words in it and the grammar point it uses
+  function explainOf(d, q) {
+    if (q.explain) return { radical: q.explain };
+    const zh = q.say || (q.type === 'tiles' && !q.en ? (q.parts || []).join('') : '') || (q.type === 'type' ? q.good : '') || (q.good && han(q.good) ? q.good : '');
+    const key = han(zh); if (!key || !d) return null;
+    const sen = d.s[key]; const word = d.w[key];
+    const tokens = key.length > 1 || sen ? segment(d, key) : [{ t: key, w: word }];
+    const words = tokens.filter((x) => x.w).map((x) => x.w).filter((x, i, a) => a.findIndex((y) => y.zh === x.zh) === i);
+    return { zh: (sen && sen.zh) || (word && word.zh) || zh, py: (sen && sen.py) || (word && word.py) || '', m: (sen && sen.m) || (word && word.m) || '', tokens, words, grammar: sen && sen.g != null ? d.gr[sen.g] : null, isSentence: !!sen || key.length > 3 };
+  }
+
+  // ---------------------------------------------------------------- characters & radicals (data: assets/path/radical-data.json, see tools/make-path-radicals.js)
+  // rad = { chars: [[char, pinyin, meaning EN, meaning VI, radical number]], radicals: { number: [glyph, pinyin, Han-Viet, meaning VI] } }
+  function radicalPools(lesson, rad, lang, rnd) {
+    const P = { rdwhich: [], rdguess: [], rdmean: [], rdchars: [], rdpairs: [] };
+    if (!rad || !rad.chars || !rad.radicals) return P;
+    const vi = lang === 'VI'; const idx = new Map(rad.chars.map((c) => [c[0], c])); const R = (n) => rad.radicals[n];
+    const seen = new Set(); const lc = [];
+    ((lesson && lesson.vocabList) || []).forEach((v) => Array.from(v.hanzi || '').forEach((ch) => { if (!seen.has(ch) && idx.has(ch) && R(idx.get(ch)[4])) { seen.add(ch); lc.push(idx.get(ch)); } }));
+    const short = (t) => String(t || '').split(/[;；,，(（]/)[0].trim();
+    const meaning = (c) => short(vi ? c[3] : c[2]);
+    const pickOther = (list, not, n) => shuffle(list.filter((x) => !not.includes(x)), rnd).slice(0, n);
+    const allRad = Object.keys(rad.radicals).map(Number);
+    const title = (en, zh, viText) => ({ title: [en, zh], titleVi: viText });
+    const lessonRads = [...new Set(lc.map((c) => c[4]))];
+    // which radical is in this character? (3 radicals)
+    shuffle(lc, rnd).forEach((c) => {
+      const r = R(c[4]); if (r[0] === c[0]) return;
+      const dist = pickOther(lessonRads, [c[4]], 2); const more = pickOther(allRad, [c[4], ...dist], 2 - dist.length); const ids = shuffle([c[4], ...dist, ...more], rnd);
+      if (ids.length < 3) return;
+      P.rdwhich.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rw:' + c[0], unit: r[0], ...title('Which radical is in this character?', '这个字的部首是什么？', 'Chữ này có bộ thủ nào?'), prompt: { big: c[0], py: c[1] }, say: c[0],
+        options: ids.map((n) => opt(R(n)[0], `${R(n)[1]}`)), answer: ids.indexOf(c[4]), good: `${r[0]} (${r[1]}${vi && r[3] ? ' · ' + r[3] : ''})`, explain: { char: c, rad: r } });
+    });
+    // guess the meaning of the character
+    shuffle(lc, rnd).forEach((c) => {
+      const m = meaning(c); if (!m || m.length > 24) return;
+      const dist = pickOther(lc.filter((x) => meaning(x) && meaning(x).length <= 24 && meaning(x) !== m && !(vi ? false : false)), [c], 6).map(meaning); const uniq = [...new Set(dist)].filter((x) => x !== m).slice(0, 2);
+      if (uniq.length < 2) return; const opts = shuffle([m, ...uniq], rnd);
+      P.rdguess.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rg:' + c[0], unit: R(c[4])[0], ...title('Guess the meaning of the character', '猜字义', 'Đoán nghĩa của chữ'), prompt: { big: c[0], py: c[1] }, say: c[0], options: opts.map((o) => opt(o)), answer: opts.indexOf(m), good: `${c[0]} — ${vi ? c[3] : c[2]}`, explain: { char: c, rad: R(c[4]) } });
+    });
+    if (vi) {
+      // what does this radical mean? / pick the 3 characters that contain the radical / match radicals with their meaning
+      const glossOf = (n) => short(R(n)[3]);
+      shuffle(lessonRads, rnd).forEach((n) => {
+        const r = R(n); const g = glossOf(n); if (!g) return;
+        const dist = [...new Set(pickOther([...lessonRads, ...shuffle(allRad, rnd).slice(0, 8)], [n], 8).map(glossOf).filter((x) => x && x !== g))].slice(0, 2); if (dist.length < 2) return;
+        const opts = shuffle([g, ...dist], rnd);
+        P.rdmean.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rm:' + r[0], unit: r[0], ...title('What does this radical mean?', '这个部首是什么意思？', 'Bộ này nghĩa là gì?'), prompt: { big: r[0], py: r[1] }, say: r[0], options: opts.map((o) => opt(o)), answer: opts.indexOf(g), good: `${r[0]} — ${r[3]} (${r[2]})`, explain: { rad: r, radOnly: true } });
+        const withIt = rad.chars.filter((c) => c[4] === n && c[0] !== r[0]); const lessonWith = withIt.filter((c) => seen.has(c[0]));
+        const pool3 = [...shuffle(lessonWith, rnd), ...shuffle(withIt.filter((c) => !seen.has(c[0])), rnd)].slice(0, 3);
+        const without = shuffle(lc.filter((c) => c[4] !== n && c[0] !== r[0]), rnd).slice(0, 3); const fill = shuffle(rad.chars.filter((c) => c[4] !== n), rnd).slice(0, 3 - without.length);
+        const six = [...without, ...fill].slice(0, 3);
+        if (pool3.length === 3 && six.length === 3) {
+          const all = shuffle([...pool3, ...six], rnd);
+          P.rdchars.push({ type: 'multi', skill: 'read', focus: 'word', key: 'rc:' + r[0], unit: r[0], ...title(`Choose the 3 characters that contain the radical meaning "${g}"`, `选出含有“${g}”部首的3个字`, `Chọn 3 chữ có chứa bộ mang nghĩa "${g.toLowerCase()}"`), prompt: {},
+            options: all.map((c) => opt(c[0], c[1])), answers: all.map((c, i) => (c[4] === n ? i : -1)).filter((i) => i >= 0), k: 3, good: pool3.map((c) => c[0]).join(' '), explain: { rad: r, radOnly: true, chars: pool3 } });
+        }
+      });
+      for (let i = 0; i + 3 < lessonRads.length + 1 && i < 3; i++) {
+        const ids = shuffle(lessonRads, rnd).slice(0, 4); if (ids.length < 3) break; const gl = ids.map(glossOf); if (gl.some((x) => !x) || new Set(gl).size < gl.length) continue;
+        const q = { pairs: ids.map((n) => ({ h: R(n)[0], p: R(n)[1], m: glossOf(n) })) }; const it = pairsItem(q, false, rnd); if (it) { it.unit = R(ids[0])[0]; it.key = 'rp:' + ids.join('-') + ':' + i; P.rdpairs.push(it); }
+      }
+    }
+    return P;
+  }
+
   // ---------------------------------------------------------------- pools: every kind of item the lesson can give
   const valid = (it) => !!it && (it.type === 'tiles' ? it.parts && it.parts.length >= 2 && it.parts.length <= 9 && (() => { const b = it.bank.slice(); return it.parts.every((p) => { const k = b.indexOf(p); if (k < 0) return false; b.splice(k, 1); return true; }); })()
     : it.type === 'choice' ? okChoice(it) : true);
-  function pools(lesson, lang, rnd) {
+  function pools(lesson, lang, rnd, rad) {
     const V = VG(); const L = LG(); const R = RG(); const Gm = GG(); const P = {};
     const ws = V && V.words ? V.words(lesson) : []; const vocab = (lesson && lesson.vocabList) || [];
     const safe = (fn) => { try { return fn() || []; } catch (e) { return []; } };
@@ -136,6 +223,7 @@
     P.dlg = dialogueItems(lesson, rnd).filter(valid);
     P.speakw = shuffle(ws, rnd).map((w) => speakItem(w.h, w.p, w.m, 'word'));
     P.speaks = shuffle(clips.sents, rnd).map((s) => speakItem(s.zh, s.py, s.tr, 'sentence'));
+    Object.assign(P, radicalPools(lesson, rad, lang, rnd));
     return P;
   }
 
@@ -150,6 +238,8 @@
       plan: ['wlisten', 'dlg', 'speaks', 'spairs', 'ttype', 'passage', 'speakw', 'llisten', 'tran', 'speaks'] },
     { id: 4, key: 'grammar', en: 'Grammar', vi: 'Ngữ pháp', zh: '语法', n: 20, stages: 2,
       plan: ['gfill', 'gbuild', 'dlg', 'tmiss', 'ltype', 'gbuild', 'gfill', 'tran', 'tmiss', 'speaks'] },
+    { id: 6, key: 'radicals', en: 'Characters', vi: 'Chữ & bộ thủ', zh: '汉字', n: 20, stages: 1,
+      plan: ['rdwhich', 'rdguess', 'rdmean', 'rdchars', 'rdpairs', 'rdguess', 'rdwhich', 'rdchars', 'rdmean', 'rdguess'] },
     { id: 5, key: 'review', en: 'Lesson test', vi: 'Kiểm tra bài', zh: '测验', n: 20, crown: true,
       plan: ['wmeaning', 'llisten', 'gfill', 'pairs', 'passage', 'gbuild', 'ttype', 'dlg', 'tmiss', 'speaks', 'ttrans', 'llisten'] },
   ];
@@ -163,9 +253,9 @@
   // seeded random: the pools of a node are the same on every visit, so the sessions of a node cover its items one after the other
   function seeded(str) { let h = 1779033703 ^ String(str).length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } let a = h >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const MIN_SESSION = 6; const MAX_PARTS = 6;
-  const UNITS = { 1: 5, 2: 4, 3: 4, 4: 3 }; // how many words / sentences / grammar examples a session teaches, per node
+  const UNITS = { 1: 5, 2: 4, 3: 4, 4: 3, 6: 3 }; // how many words / sentences / grammar examples a session teaches, per node
   // the word or sentence an item is about: items of one unit go into the same session
-  const unitOf = (it) => han(it.say || (it.left && it.left[0] && it.left[0].say) || (it.prompt && it.prompt.zh) || '') || it.key;
+  const unitOf = (it) => it.unit || han(it.say || (it.left && it.left[0] && it.left[0].say) || (it.prompt && it.prompt.zh) || '') || it.key;
   const dedupe = (it) => `${it.key}|${it.type}|${(it.title && it.title[0]) || ''}`;
   function unitsOf(P, nd) { const out = []; nd.plan.forEach((k) => (P[k] || []).forEach((it) => { const u = unitOf(it); if (u && !out.includes(u)) out.push(u); })); return out; }
   // one session of a node from ready pools: the questions about the units of part `part` (0-based); a short last part is filled up with other questions of the node
@@ -191,14 +281,14 @@
   function buildNode(lesson, nodeId, opts) {
     const o = opts || {}; const nd = NODES.find((x) => x.id === nodeId); if (!nd) return [];
     const rnd = o.rnd || seeded(seedOf(lesson, nodeId));
-    return build(pools(lesson, o.lang || 'EN', rnd), nd, o.n || nd.n, o.part || 0);
+    return build(pools(lesson, o.lang || 'EN', rnd, o.rad), nd, o.n || nd.n, o.part || 0);
   }
   // a node is shown on the path as `stages` small stops; stop k covers the parts [from, to) of the node (never empty: with few parts the stops repeat the last ones)
   function stageRange(parts, stages, k) { const P = Math.max(1, parts); const S = Math.max(1, stages); const from = Math.min(P - 1, Math.floor((k * P) / S)); const to = Math.min(P, Math.max(from + 1, Math.floor(((k + 1) * P) / S))); return { from, to }; }
   // how many sessions the node has: the ring around a node is split in this many parts (20 words, 5 per session -> 4 parts)
   function partsOf(lesson, nodeId, opts) {
     const o = opts || {}; const nd = NODES.find((x) => x.id === nodeId); if (!nd || nd.crown) return 1;
-    const P = pools(lesson, o.lang || 'EN', seeded(seedOf(lesson, nodeId)));
+    const P = pools(lesson, o.lang || 'EN', seeded(seedOf(lesson, nodeId)), o.rad);
     return Math.max(1, Math.min(MAX_PARTS, Math.ceil(unitsOf(P, nd).length / UNITS[nd.id])));
   }
   const skillsOf = (items) => items.reduce((m, i) => { m[i.skill] = (m[i.skill] || 0) + 1; return m; }, {});
@@ -212,7 +302,7 @@
     return dp[a.length][b.length] / a.length;
   };
 
-  const api = { NODES, CHEST_AFTER, buildNode, partsOf, stageRange, seeded, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
+  const api = { NODES, CHEST_AFTER, buildNode, partsOf, stageRange, seeded, dictOf, segment, explainOf, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PathGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);

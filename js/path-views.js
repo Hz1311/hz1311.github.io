@@ -20,18 +20,19 @@
   const POSE = { listen: 'listening', speak: 'hello', read: 'learning', write: 'practice' };
   const speakerBtn = (cls, a) => `<button type="button" class="${cls}" data-a="${a || 'play'}" aria-label="Listen">${svg(ICON.spk)}</button>`;
 
+  // title of the task (left aligned, like the reference); the mascot now sits next to the sentence in `stage`
   function hero(q, T, loc) {
-    const ic = q.type === 'choice' && q.prompt && q.prompt.bubbles ? 'chat' : SKILL_ICON[q.skill];
-    return `<section class="pv-hero"><div class="pv-hills"><i class="pv-pagoda"></i></div>
-      <img class="pv-mascot" src="/assets/mascot/${POSE[q.skill] || 'hello'}.png" alt="">
-      <div class="pv-bubble">${svg(ICON[ic], 'pv-bi')}<span>${esc(loc(q.title[0]))}</span></div></section>`;
+    return `<h2 class="pq-title">${esc(q.titleVi && T('v', 'e') === 'v' ? q.titleVi : loc(q.title[0]))}</h2>`;
   }
+  // mascot + speech bubble that carries the sentence / sound to work with
+  const stage = (q, inner, cls) => `<div class="pq-stage ${cls || ''}"><img class="pq-mascot" src="/assets/mascot/${POSE[q.skill] || 'hello'}.png" alt=""><div class="pq-bubble">${inner}</div></div>`;
   const py = (S, t) => (S.pinyin && t ? `<div class="pv-py">${esc(t)}</div>` : '');
   const blankify = (zh) => esc(zh).replace(/＿＿＿/g, '<span class="pv-blank"></span>');
 
   // ---------------------------------------------------------------- prompts
   function prompt(S, q) {
     const p = q.prompt || {};
+    if (p.big) return `<div class="pv-bigcard"><div class="pv-bigchar">${esc(p.big)}</div>${py(S, p.py)}</div>`;
     if (p.bubbles) {
       return `<div class="pv-chat">${p.bubbles.map((b) => `<div class="pv-msg ${b.right ? 'me' : ''}"><span class="pv-av">${esc(Array.from(b.who || '?')[0])}</span><button type="button" class="pv-say" data-a="sayline" data-t="${esc(b.zh)}"><span class="pv-sp">${svg(ICON.spk)}</span><span>${esc(b.zh)}${py(S, b.py)}</span></button></div>`).join('')}<div class="pv-msg me pv-ask"><span class="pv-av">?</span><div class="pv-say pv-empty">＿＿＿</div></div></div>`;
     }
@@ -41,10 +42,10 @@
     }
     if (p.card) return `<div class="pv-card"><div class="pv-zh big">${esc(p.zh)}</div>${py(S, p.py)}${speakerBtn('pv-pill-spk')}</div>`;
     if (p.pill) return `<div class="pv-pillbox">${speakerBtn('pv-round-spk')}<span class="pv-pillt">${esc(p.text)}</span></div>`;
-    if (p.blank) return `<div class="pv-blankwrap">${p.audio ? speakerBtn('pv-pill-spk small') : ''}<div class="pv-zh big">${blankify(p.zh)}</div>${py(S, p.py)}${p.text ? `<div class="pv-tr">${esc(p.text)}</div>` : ''}${p.hint ? `<div class="pv-hintpill">🎓 <b>${esc(p.hint)}</b></div>` : ''}</div>`;
-    if (p.zh) return `<div class="pv-line">${speakerBtn(p.speaker ? 'pv-sq-spk' : 'pv-pill-spk small')}<div><div class="pv-zh">${esc(p.zh)}</div>${py(S, p.py)}${p.text ? `<div class="pv-tr">${esc(p.text)}</div>` : ''}</div></div>`;
-    if (p.audio) return `<div class="pv-audio">${speakerBtn('pv-big-spk')}<button type="button" class="pv-slow" data-a="slow">🐢</button></div>`;
-    if (p.text !== undefined || p.py) return `<div class="pv-line">${p.speaker ? speakerBtn('pv-round-spk') : '<span class="pv-chatic">' + svg(ICON.chat) + '</span>'}<div class="pv-textq">${esc(p.text || p.py)}</div></div>${q.skill === 'write' && p.text ? py(S, p.py) : ''}`;
+    if (p.blank) return stage(q, `<div class="pv-blankwrap">${p.audio ? speakerBtn('pv-pill-spk small') : ''}<div class="pv-zh big">${blankify(p.zh)}</div>${py(S, p.py)}${p.text ? `<div class="pv-tr">${esc(p.text)}</div>` : ''}${p.hint ? `<div class="pv-hintpill">🎓 <b>${esc(p.hint)}</b></div>` : ''}</div>`);
+    if (p.zh) return stage(q, `<div class="pv-line">${speakerBtn(p.speaker ? 'pv-sq-spk' : 'pv-pill-spk small')}<div><div class="pv-zh">${esc(p.zh)}</div>${py(S, p.py)}${p.text ? `<div class="pv-tr">${esc(p.text)}</div>` : ''}</div></div>`);
+    if (p.audio) return stage(q, `<div class="pv-audio">${speakerBtn('pv-big-spk')}<button type="button" class="pv-slow" data-a="slow">🐢</button></div>`, 'audio');
+    if (p.text !== undefined || p.py) return stage(q, `<div class="pv-line">${p.speaker ? speakerBtn('pv-round-spk') : '<span class="pv-chatic">' + svg(ICON.chat) + '</span>'}<div class="pv-textq">${esc(p.text || p.py)}</div></div>${q.skill === 'write' && p.text ? py(S, p.py) : ''}`);
     return '';
   }
 
@@ -56,11 +57,19 @@
       return `<button type="button" class="pv-opt${st}" data-a="opt" data-i="${i}" ${S.checked ? 'disabled' : ''}><span class="pv-ot">${esc(o.text)}</span>${S.pinyin && o.sub ? `<small>${esc(o.sub)}</small>` : ''}${st === ' ok' || (st === ' sel' && false) ? `<i class="pv-tick">${svg(ICON.check)}</i>` : ''}</button>`;
     }).join('')}</div>`;
   }
+  // pick exactly q.k of the characters (e.g. the 3 characters that contain a radical)
+  function multi(S, q) {
+    return `<div class="pv-mgrid">${q.options.map((o, i) => {
+      const on = S.multi.includes(i); const right = q.answers.includes(i);
+      const st = S.checked ? (right ? ' ok' : on ? ' bad' : '') : on ? ' sel' : '';
+      return `<button type="button" class="pv-mopt${st}" data-a="mopt" data-i="${i}" ${S.checked ? 'disabled' : ''}><span class="pv-mch">${esc(o.text)}</span>${S.pinyin && o.sub ? `<small>${esc(o.sub)}</small>` : ''}</button>`;
+    }).join('')}</div><div class="pv-mcount">${S.multi.length}/${q.k}</div>`;
+  }
+  const tileBody = (S, t) => { const p = S.pinyin && S.pyOf ? S.pyOf(t) : ''; return `${p ? `<small class="pv-tpy">${esc(p)}</small>` : ''}<span>${esc(t)}</span>`; };
   function tiles(S, q) {
     const used = new Set(S.tiles.map((t) => t.i));
-    const empties = Math.max(0, q.parts.length - S.tiles.length);
-    return `<div class="pv-zone ${S.checked ? (S.ok ? 'ok' : 'bad') : ''}"><div class="pv-placed">${S.tiles.map((t, k) => `<button type="button" class="pv-tile on" data-a="untile" data-k="${k}" ${S.checked ? 'disabled' : ''}>${esc(t.t)}</button>`).join('')}${S.tiles.length ? '' : Array.from({ length: empties }, () => '<i class="pv-slot"></i>').join('')}</div>${S.tiles.length && !S.checked ? `<button type="button" class="pv-reset" data-a="reset" aria-label="Reset">${svg(ICON.redo)}</button>` : ''}</div>
-      <div class="pv-bank">${q.bank.map((t, i) => `<button type="button" class="pv-tile ${used.has(i) ? 'used' : ''}" data-a="tile" data-i="${i}" ${used.has(i) || S.checked ? 'disabled' : ''}>${esc(t)}</button>`).join('')}</div>`;
+    return `<div class="pv-zone ${S.checked ? (S.ok ? 'ok' : 'bad') : ''}"><div class="pv-placed">${S.tiles.map((t, k) => `<button type="button" class="pv-tile on" data-a="untile" data-k="${k}" ${S.checked ? 'disabled' : ''}>${tileBody(S, t.t)}</button>`).join('')}</div>${S.tiles.length && !S.checked ? `<button type="button" class="pv-reset" data-a="reset" aria-label="Reset">${svg(ICON.redo)}</button>` : ''}</div>
+      <div class="pv-bank">${q.bank.map((t, i) => (used.has(i) ? `<i class="pv-slot"></i>` : `<button type="button" class="pv-tile" data-a="tile" data-i="${i}" ${S.checked ? 'disabled' : ''}>${tileBody(S, t)}</button>`)).join('')}</div>`;
   }
   function pairs(S, q) {
     const P = S.pairs; const cell = (side, it) => {
@@ -87,8 +96,35 @@
 
   function body(S, q) {
     const pr = q.type === 'speak' ? '' : prompt(S, q);
-    const main = q.type === 'choice' ? choice(S, q) : q.type === 'tiles' ? tiles(S, q) : q.type === 'pairs' ? pairs(S, q) : q.type === 'type' ? typed(S, q) : speak(S, q);
+    const main = q.type === 'choice' ? choice(S, q) : q.type === 'multi' ? multi(S, q) : q.type === 'tiles' ? tiles(S, q) : q.type === 'pairs' ? pairs(S, q) : q.type === 'type' ? typed(S, q) : speak(S, q);
     return `${pr}${main}`;
   }
-  window.PathViews = { hero, body, svg, ICON, esc };
+  // ---------------------------------------------------------------- result sheet, explanation, summary
+  const PRAISE = [['Tuyệt vời!', 'Great!'], ['Tuyệt quá!', 'Awesome!'], ['Làm tốt lắm!', 'Well done!']];
+  function sheet(S, q, info) {
+    const T = S.T; const pr = PRAISE[S.i % PRAISE.length];
+    return `<div class="pp-sh-h"><span class="pp-sh-ic">${S.ok ? svg(ICON.check, 'pp-sh-svg') : '✕'}</span><b>${S.ok ? T(pr[0], pr[1]) : T('Chưa đúng', 'Not quite')}</b></div>
+      ${!S.ok && info.right ? `<div class="pp-sh-a">${T('Đáp án đúng', 'Correct answer')}: <b>${esc(info.right)}</b></div>` : ''}
+      ${info.mean ? `<div class="pp-sh-m">${T('Nghĩa là', 'Meaning')}: ${esc(info.mean)}</div>` : ''}
+      ${info.hasExplain ? `<button type="button" class="pp-btn out" data-a="explain">${T('GIẢI THÍCH ĐÁP ÁN', 'EXPLAIN ANSWER')}</button>` : ''}
+      <button type="button" class="pp-btn ${S.ok ? '' : 'bad'}" data-a="next">${T('TIẾP TỤC', 'CONTINUE')}</button>`;
+  }
+  const tok = (t) => `<span class="px-tok"><small>${esc((t.w && t.w.py) || '')}</small><b>${esc(t.t)}</b></span>`;
+  function explain(S, x) {
+    const T = S.T; let inner = '';
+    if (x && x.radical) {
+      const e = x.radical; const r = e.rad;
+      inner = `${e.char ? `<div class="px-big">${esc(e.char[0])}<small>${esc(e.char[1])}</small></div><p>${esc(S.vi ? e.char[3] : e.char[2])}</p>` : ''}
+        <div class="px-card"><p>${T('Bộ thủ', 'Radical')}: <b class="px-zh">${esc(r[0])}</b> <i>${esc(r[1])}</i>${r[2] ? ` · ${esc(r[2])}` : ''}${r[3] && S.vi ? ` — ${esc(r[3])}` : ''}</p></div>
+        ${e.chars ? `<div class="px-toks">${e.chars.map((c) => `<span class="px-tok"><small>${esc(c[1])}</small><b>${esc(c[0])}</b></span>`).join('')}</div>` : ''}`;
+    } else if (x) {
+      inner = `<div class="px-toks">${x.tokens.map(tok).join('')}</div>
+        ${x.m ? `<div class="px-card px-main"><p><b>${esc(x.zh)}</b>${x.py ? ` <i>${esc(x.py)}</i>` : ''}</p><p>${esc(x.m)}</p></div>` : ''}
+        ${x.isSentence && x.words.length ? `<div class="px-card">${x.words.map((w) => `<p><b class="px-zh">${esc(w.zh)}</b> <i>${esc(w.py)}</i> — ${esc(w.m)}</p>`).join('')}</div>` : ''}
+        ${x.grammar ? `<div class="px-card px-gr"><b>${esc(x.grammar.name)}</b>${x.grammar.pattern ? `<i>${esc(x.grammar.pattern)}</i>` : ''}<p>${esc(x.grammar.text)}</p></div>` : ''}`;
+    } else inner = `<p>${T('Chưa có giải thích cho câu này.', 'No explanation for this one yet.')}</p>`;
+    return `<div class="pp-in green"><header class="pp-top"><button type="button" class="pp-x" data-a="unexplain" aria-label="Back">←</button><b class="pp-extitle">${T('Giải thích đáp án', 'Explain the answer')}</b></header><main class="pp-exmain">${inner}</main>
+      <footer class="pp-foot"><button type="button" class="pp-btn" data-a="next">${T('TIẾP TỤC BÀI HỌC', 'CONTINUE LESSON')}</button></footer></div>`;
+  }
+  window.PathViews = { hero, body, sheet, explain, svg, ICON, esc };
 })();
