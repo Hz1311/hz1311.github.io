@@ -143,3 +143,6 @@ body.pp-open #mobile-tabbar { display: none !important; }
 
 .pv-quote { display: block; margin-top: 4px; font-size: 19.5px; color: var(--accd); }
 .pp-btn.ghost { background: #fff; }
+
+/* whole exercise UI a little smaller (text, buttons, spacing) */
+.pp-in { zoom: .9; height: 100%; width: 100%; max-width: 560px; }
