@@ -58,12 +58,17 @@
   const svg = (d, cls) => `<svg class="${cls || 'pa-svg'}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
   const CHEST = '<svg class="pa-chest" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="21" width="36" height="19" rx="3" fill="#A24B9B"/><path d="M6 23a18 13 0 0 1 36 0z" fill="#C45BA3"/><rect x="4" y="21" width="40" height="5" rx="2" fill="#FACC15"/><rect x="4" y="34" width="40" height="3" fill="#F5B800"/><rect x="20" y="22" width="8" height="11" rx="2.5" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/><circle cx="24" cy="27" r="1.6" fill="#92400E"/></svg>';
   const STEP_H = 150; const NODE_CY = 73; const PAD = 10;
+  // light / dark theme of the path screens (kept on this device; follows the phone's setting until the learner picks one)
+  const THEME_KEY = 'path_theme';
+  const isDark = () => { const v = lsGet(THEME_KEY, null); return v ? v === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); };
+  const applyTheme = () => document.documentElement.classList.toggle('pa-dark', isDark());
+  const ICO_THEME = { moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z' };
   const CUBE = '<svg class="pa-cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 6.9v10.2L12 22l8.5-4.9V6.9z" fill="#38B6FF"/><path d="M12 2 3.5 6.9 12 12l8.5-5.1z" fill="#8AD8FF"/><path d="M12 12v10l8.5-4.9V6.9z" fill="#1B8EE6"/></svg>';
   const chip = (icon, v, cls) => `<span class="pa-chip ${cls || ''}"><i>${icon}</i><b>${v}</b></span>`;
   function topbar() {
     const s = S.stats || {};
     return `<header class="pa-top"><div class="pa-logo"><img src="/assets/brand/pwa/icon-192.png" alt="" onerror="this.style.display='none'"><span>HanziiNextGen</span></div>
-      <div class="pa-chips">${chip('🔥', s.streak != null ? s.streak : 0, 'fire')}${chip(CUBE, (s.xp || 0).toLocaleString('en-US'), 'xp')}</div></header>`;
+      <div class="pa-chips"><button type="button" class="pa-theme" data-a="theme" aria-label="${T('Đổi nền sáng / tối', 'Switch light / dark')}">${svg(isDark() ? ICO_THEME.sun : ICO_THEME.moon, 'pa-svg')}</button>${chip('🔥', s.streak != null ? s.streak : 0, 'fire')}${chip(CUBE, (s.xp || 0).toLocaleString('en-US'), 'xp')}</div></header>`;
   }
   const clean = (t) => String(t || '').replace(/^\s*(Lesson|Bài)\s*\d+\s*[:：]\s*/i, '').replace(/\s*[(（][^)）]*[)）]\s*$/, '').trim();
   const title = (l) => clean((App.lang === 'VI' ? l.vi || l.zh : l.zh) || l.zh);
@@ -164,6 +169,7 @@
   function onClick(e) {
     const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
     if (a === 'sheetclose') { if (e.target === b) { S.sheet = false; paint(); } return; }
+    if (a === 'theme') { lsSet(THEME_KEY, isDark() ? 'light' : 'dark'); applyTheme(); paint(); return; }
     if (a === 'menu') { S.sheet = true; paint(); return; }
     if (a === 'goto') { S.sheet = false; paint(); const el = document.getElementById('pa-' + b.dataset.l); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); return; }
     if (a === 'skip') return startNode(b.dataset.l, PG.NODES[PG.NODES.length - 1].id, 0, true);
@@ -185,8 +191,8 @@
 
   App.renderPath = function (container) {
     S.root = container; container.onclick = onClick; S.sheet = false; S.lessons = lessons(); S.st = store();
-    document.body.classList.add('pa-page');
+    document.body.classList.add('pa-page'); applyTheme();
     paint(true); loadStats();
-    window.addEventListener('hashchange', () => { if (!/^#\/path/.test(location.hash)) document.body.classList.remove('pa-page'); }, { once: true });
+    window.addEventListener('hashchange', () => { if (!/^#\/path/.test(location.hash)) { document.body.classList.remove('pa-page'); document.documentElement.classList.remove('pa-dark'); } }, { once: true });
   };
 })();

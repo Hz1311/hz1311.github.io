@@ -116,3 +116,14 @@ body.pa-page .pa { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 .pa-next::before { content: ''; position: absolute; left: 0; top: 56px; width: 96px; height: 76px; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 150 120%22%3E%3Cpath d=%22M0 22C30 30 50 40 70 62s34 34 60 40%22 fill=%22none%22 stroke=%22%238A5A6E%22 stroke-width=%223.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M42 42c8-14 18-18 30-20M68 62c4-14 4-24 0-34M96 82c14-6 24-6 36 0%22 fill=%22none%22 stroke=%22%238A5A6E%22 stroke-width=%222.5%22 stroke-linecap=%22round%22/%3E%3Cg fill=%22%23F9A8D4%22%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%228%22/%3E%3Ccircle cx=%2246%22 cy=%2222%22 r=%227%22/%3E%3Ccircle cx=%2274%22 cy=%2220%22 r=%228%22/%3E%3Ccircle cx=%2272%22 cy=%2242%22 r=%227%22/%3E%3Ccircle cx=%2262%22 cy=%2258%22 r=%228%22/%3E%3Ccircle cx=%22104%22 cy=%2278%22 r=%227%22/%3E%3Ccircle cx=%22134%22 cy=%2278%22 r=%228%22/%3E%3Ccircle cx=%22120%22 cy=%2296%22 r=%227%22/%3E%3C/g%3E%3Cg fill=%22%23F472B6%22%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%223%22/%3E%3Ccircle cx=%2274%22 cy=%2220%22 r=%223%22/%3E%3Ccircle cx=%2262%22 cy=%2258%22 r=%223%22/%3E%3Ccircle cx=%22134%22 cy=%2278%22 r=%223%22/%3E%3C/g%3E%3C/svg%3E") left top / contain no-repeat; pointer-events: none; }
 .pa-next { position: relative; }
 .pa-lab { display: none; }
+
+/* ---- dark mode: the whole page is inverted (hue kept), pictures / banner / colored svgs are inverted back ---- */
+.pa-theme { all: unset; box-sizing: border-box; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: #F3EEFC; color: #6D28D9; align-self: center; }
+.pa-theme .pa-svg { width: 18px; height: 18px; }
+.pa-chips { align-items: center; }
+html.pa-dark { filter: invert(1) hue-rotate(180deg); background: #EDEBF3; }
+html.pa-dark .pa, html.pa-dark body.pa-page #main-content, html.pa-dark .pp, html.pa-dark .pp-in, html.pa-dark .pa-top { background-color: #EDEBF3; }
+html.pa-dark .pp-in.purple { background-color: #EFEBFA; }
+html.pa-dark img, html.pa-dark .pa-ban, html.pa-dark .pa-cube, html.pa-dark .pa-rocket, html.pa-dark .pa-chest, html.pa-dark .pa-mascot { filter: invert(1) hue-rotate(180deg); }
+html.pa-dark .pa-mascot img { filter: none; }
+html.pa-dark .pp-heart, html.pa-dark .pv-pill-spk, html.pa-dark .pv-opt, html.pa-dark .pv-reset, html.pa-dark .pv-tile, html.pa-dark .pv-pair, html.pa-dark .pv-input, html.pa-dark .pp-btn.ghost, html.pa-dark .pa-chip, html.pa-dark .pa-skip, html.pa-dark .pa-sheet-in { background-color: #E2DFEA; }
