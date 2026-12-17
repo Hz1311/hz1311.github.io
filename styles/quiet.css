@@ -11,3 +11,9 @@ body .lp-auto, body .ex-test > span, body .ex-mode > span, body .ex-rules { disp
 
 /* Home: no motivational line, weekly progress, today's goal or daily challenge cards. */
 body .hm-greet p, body .hm-card.hm-week, body .hm-card.hm-goal, body .hm-card.hm-chal { display: none !important; }
+
+/* Other screens: page subtitles and explanatory notes (Textbook, Workbook, Lessons, Radicals, Game, Speaking, Vocab…). */
+body .banner-subtitle, body .lh-note, body .lh-sub, body .gm-note, body .tbq-note, body .tb-sub, body .tb-note,
+body .sc-note, body .f1-note, body .f1-sub, body .f1g-note, body .wb-note, body .wb-hsub, body .hza-sub, body .hza-note,
+body .sp-note, body .sp-sub, body .ln-sub, body .bn-sub, body .vp-sub, body .vp-head-sub, body .tr-sub, body .rl-desc,
+body .gv-sub, body .gv-note, body .wu-note, body .wp-note, body .tt-note, body .pm-note { display: none !important; }
