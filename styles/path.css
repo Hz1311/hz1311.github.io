@@ -127,3 +127,4 @@ html.pa-dark .pp-in.purple { background-color: #EFEBFA; }
 html.pa-dark img, html.pa-dark .pa-ban, html.pa-dark .pa-cube, html.pa-dark .pa-rocket, html.pa-dark .pa-chest, html.pa-dark .pa-mascot { filter: invert(1) hue-rotate(180deg); }
 html.pa-dark .pa-mascot img { filter: none; }
 html.pa-dark .pp-heart, html.pa-dark .pv-pill-spk, html.pa-dark .pv-opt, html.pa-dark .pv-reset, html.pa-dark .pv-tile, html.pa-dark .pv-pair, html.pa-dark .pv-input, html.pa-dark .pp-btn.ghost, html.pa-dark .pa-chip, html.pa-dark .pa-skip, html.pa-dark .pa-sheet-in { background-color: #E2DFEA; }
+html.pa-dark .pa-rib path { stroke: #A08CD6; }

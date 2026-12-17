@@ -28273,15 +28273,15 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   // ---------------------------------------------------------------- nodes of a lesson
   // Each node = a recipe: the kinds of items in order, chosen so the four skills alternate. A kind with no items falls back to the next kind of FALLBACK.
   const NODES = [
-    { id: 1, key: 'words', en: 'Words', vi: 'Từ vựng', zh: '词语', n: 10, stages: 3,
+    { id: 1, key: 'words', en: 'Words', vi: 'Từ vựng', zh: '词语', n: 20, stages: 3,
       plan: ['wmeaning', 'wlisten', 'pairs', 'speakw', 'wwrite', 'spairs', 'wmeaning', 'wlisten', 'speakw', 'wwrite'] },
-    { id: 2, key: 'sentences', en: 'Sentences', vi: 'Câu', zh: '句子', n: 10, stages: 2,
+    { id: 2, key: 'sentences', en: 'Sentences', vi: 'Câu', zh: '句子', n: 20, stages: 2,
       plan: ['llisten', 'rchoose', 'ltype', 'speaks', 'tran', 'ttype', 'rchoose', 'llisten', 'speaks', 'ttrans'] },
-    { id: 3, key: 'mix', en: 'Listen & Speak', vi: 'Nghe & nói', zh: '听说', n: 10, stages: 2,
+    { id: 3, key: 'mix', en: 'Listen & Speak', vi: 'Nghe & nói', zh: '听说', n: 20, stages: 2,
       plan: ['wlisten', 'dlg', 'speaks', 'spairs', 'ttype', 'passage', 'speakw', 'llisten', 'tran', 'speaks'] },
-    { id: 4, key: 'grammar', en: 'Grammar', vi: 'Ngữ pháp', zh: '语法', n: 10, stages: 2,
+    { id: 4, key: 'grammar', en: 'Grammar', vi: 'Ngữ pháp', zh: '语法', n: 20, stages: 2,
       plan: ['gfill', 'gbuild', 'dlg', 'tmiss', 'ltype', 'gbuild', 'gfill', 'tran', 'tmiss', 'speaks'] },
-    { id: 5, key: 'review', en: 'Lesson test', vi: 'Kiểm tra bài', zh: '测验', n: 12, crown: true,
+    { id: 5, key: 'review', en: 'Lesson test', vi: 'Kiểm tra bài', zh: '测验', n: 20, crown: true,
       plan: ['wmeaning', 'llisten', 'gfill', 'pairs', 'passage', 'gbuild', 'ttype', 'dlg', 'tmiss', 'speaks', 'ttrans', 'llisten'] },
   ];
   const FALLBACK = ['wmeaning', 'llisten', 'rchoose', 'wlisten', 'wwrite', 'ltype', 'pairs', 'dlg', 'gfill', 'gbuild', 'tran', 'speakw', 'speaks'];
@@ -28305,14 +28305,15 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     let chunk = null;
     if (per && !nd.crown) { const units = unitsOf(P, nd); chunk = new Set(units.slice(part * per, (part + 1) * per)); if (!chunk.size) chunk = new Set(units.slice(0, per)); }
     const take = (kind, restrict) => { const list = P[kind] || []; for (let i = taken[kind + restrict] || 0; i < list.length; i++) { const it = list[i]; if (used.has(dedupe(it)) || (restrict && chunk && !chunk.has(unitOf(it)))) continue; taken[kind + restrict] = i + 1; used.add(dedupe(it)); return it; } return null; };
+    const kinds = Array.from({ length: n }, (_, i) => nd.plan[i % nd.plan.length]); // the plan repeats when a session has more questions than the plan
     for (const restrict of chunk ? [true, false] : [false]) {
-      for (const kind of nd.plan.slice(0, n)) {
-        if (out.length >= n || (!restrict && chunk && out.length >= MIN_SESSION)) break;
+      for (const kind of kinds) {
+        if (out.length >= n) break;
         let it = take(kind, restrict);
         for (let k = 0; !it && k < FALLBACK.length; k++) it = take(FALLBACK[k], restrict);
         if (it) out.push(it);
       }
-      if (out.length >= MIN_SESSION) break;
+      if (out.length >= n) break;
     }
     return out;
   }
