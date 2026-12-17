@@ -1,0 +1,189 @@
+/* path-gen.js — builds the questions of ONE node of the learning path (#/path, Duolingo-style) from ONE lesson.
+ * Nothing is invented: every item is made from the lesson's own vocabulary, example sentences and dialogues, using the system's existing
+ * generators (vocab / listening / reading / grammar practice-gen). This file mixes listening / speaking / reading / writing of words,
+ * sentences and grammar for a node and turns the generators' different shapes into a few item types:
+ *   choice  prompt + 2..4 options, one answer (optional passage / dialogue bubbles above the options)
+ *   tiles   put tiles in order (Chinese or English words)       pairs  match 3-4 pairs (word-meaning or sound-word)
+ *   type    type the Chinese answer                              speak  listen and repeat (microphone when the browser has it)
+ * Item: { type, skill: listen|speak|read|write, focus: word|sentence|grammar, key, title:[en,zh], theme?: 'green'|'purple', prompt:{...}, say, ... }
+ * Works in the browser (window.PathGen) and in Node (tests). */
+(function (root) {
+  'use strict';
+  const need = (n) => (typeof module !== 'undefined' && module.exports ? require('./' + n) : null);
+  const VG = () => root.VocabPracticeGen || need('vocab-practice-gen.js');
+  const LG = () => root.ListenPracticeGen || need('listen-practice-gen.js');
+  const RG = () => root.ReadingPracticeGen || need('reading-practice-gen.js');
+  const GG = () => root.GrammarPracticeGen || need('grammar-practice-gen.js');
+
+  const HAN = /[㐀-鿿豈-﫿]/g;
+  const han = (s) => (String(s || '').match(HAN) || []).join('');
+  const plain = (s) => String(s || '').replace(/\s*[(（][^)）]*[)）]\s*/g, '').trim(); // "陈天中 (Chén Tiānzhōng)" -> "陈天中"
+  const shuffle = (a, rnd) => { const r = rnd || Math.random; const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+  const opt = (text, sub) => ({ text: String(text == null ? '' : text), sub: sub ? String(sub) : '' });
+  const strOpts = (q) => (q.options || []).map((o, i) => (o && typeof o === 'object' ? opt(o.text, o.sub) : opt(o, q.sub && q.sub[i])));
+  const okChoice = (it) => it.options.length >= 2 && it.answer >= 0 && it.answer < it.options.length && it.options.every((o) => o.text) && new Set(it.options.map((o) => o.text)).size === it.options.length;
+
+  // ---------------------------------------------------------------- normalizers (generator question -> path item)
+  function fromVocab(q) {
+    const w = q.word || {}; const base = { type: 'choice', focus: 'word', key: 'w:' + w.h, title: q.title, options: strOpts(q), answer: q.answer, say: q.say, good: q.good };
+    if (q.mode === 'listen') return { ...base, skill: 'listen', prompt: { audio: true }, grid: true };
+    if (q.mode === 'write') return { ...base, skill: 'write', title: ['Choose the Chinese word', '选择汉字'], prompt: { text: w.m, py: w.p } };
+    if (q.mode !== 'meaning' || q.rel || q.ctx) return null;
+    const prompt = q.dir === 'm2zh' ? { text: w.m } : q.dir === 'py2zh' ? { text: w.p, audio: true, pill: true } : { zh: w.h, py: w.p, audio: true, card: true };
+    return { ...base, skill: 'read', prompt, say: q.say };
+  }
+  function fromListen(q) {
+    if (q.mode === 'lchoice') return { type: 'choice', skill: 'listen', focus: q.kind && q.kind[0] === 'w' ? 'word' : 'sentence', key: 'l:' + q.key, title: q.title, prompt: { audio: true }, grid: q.options.length === 4 && q.kind === 'w2h', say: q.say, options: strOpts(q), answer: q.answer, good: q.good };
+    if (q.mode === 'ltype') {
+      const parts = Array.from(han(q.zh));
+      if (parts.length < 2) return null;
+      return { type: 'tiles', skill: 'write', focus: 'sentence', key: 't:' + q.key, title: ['Tap what you hear', '听写'], prompt: { audio: true }, say: q.say, parts, bank: q.bank, good: q.zh };
+    }
+    return null;
+  }
+  function fromRead(q) {
+    if (q.mode === 'rchoose') return { type: 'choice', skill: 'read', focus: 'sentence', key: 'r:' + q.key, title: q.title, prompt: { zh: q.zh, py: q.py, audio: true }, say: q.zh, options: strOpts(q), answer: q.answer, good: q.clip && q.clip.m };
+    if (q.mode === 'rpassage' && q.passage && q.passage.lines.length >= 3) {
+      const options = strOpts(q).map((o) => opt(plain(o.text))); const lines = q.passage.lines.slice(0, 6).map((l) => ({ zh: l.zh, py: l.py, who: plain(l.speaker) }));
+      return { type: 'choice', skill: 'read', focus: 'sentence', key: 'p:' + q.key, title: ['Read & Answer', '阅读理解'], prompt: { passage: lines, quote: q.prompt, question: q.title[0] }, say: q.prompt, options, answer: q.answer, good: q.clip && `${q.clip.h} — ${q.clip.m}` };
+    }
+    return null;
+  }
+  function fromGrammar(q, vocab) {
+    const ex = q.ex || {};
+    if (q.mode === 'fill') {
+      const blanked = (q.tokens || []).map((t, i) => (i === q.blank ? '＿＿＿' : t.t) + t.after).join('').replace(/\s+/g, ' ').trim();
+      return { type: 'choice', skill: 'read', focus: 'grammar', key: 'g:' + q.key, title: ['Fill in the blank', '选词填空'], prompt: { zh: blanked, py: q.pyMasked || '', text: ex.tr, audio: true, blank: true }, say: q.say, options: strOpts(q), answer: q.answer, good: ex.zh };
+    }
+    if (q.mode === 'building') {
+      if (!ex.tr && !ex.py) return null;
+      return { type: 'tiles', skill: 'write', focus: 'grammar', key: 'b:' + q.key, title: ['Word Order', '连词成句'], prompt: { text: ex.tr || '', py: ex.tr ? '' : ex.py, speaker: true }, say: q.say, parts: q.parts, bank: q.bank, good: ex.zh };
+    }
+    return null;
+  }
+  const speakItem = (zh, py, tr, focus) => ({ type: 'speak', skill: 'speak', focus, key: 's:' + zh, title: ['Listen & Repeat', '听后跟读'], theme: 'purple', prompt: { zh, py, text: tr }, say: zh, good: zh });
+
+  // matching rounds: word <-> meaning (read) or audio <-> word (listen)
+  function pairsItem(q, audio, rnd) {
+    const ps = (q.pairs || []).slice(0, 4); if (ps.length < 3 || new Set(ps.map((p) => p.m.toLowerCase())).size < ps.length) return null;
+    return { type: 'pairs', skill: audio ? 'listen' : 'read', focus: 'word', key: (audio ? 'sp:' : 'pm:') + ps.map((w) => w.h).join('|'), title: audio ? ['Match the sounds', '听音配对'] : ['Match the Pairs', '配对'],
+      audioLeft: !!audio, left: ps.map((w, i) => ({ id: i, text: audio ? '' : w.h, sub: audio ? '' : w.p, say: w.h })), right: shuffle(ps.map((w, i) => ({ id: i, text: audio ? w.h : w.m })), rnd), good: ps.map((w) => `${w.h} (${w.p}) = ${w.m}`).join(' · ') };
+  }
+
+  // sentences usable for typing / translating
+  const wordsOf = (tr) => String(tr || '').replace(/[.,!?;:"“”]/g, '').split(/\s+/).filter(Boolean);
+  function sentenceItems(sents, rnd) {
+    const type = []; const trans = []; const tr2zh = [];
+    const pool = sents.filter((s) => s.tr && wordsOf(s.tr).length >= 2 && wordsOf(s.tr).length <= 8);
+    const allWords = [...new Set(pool.flatMap((s) => wordsOf(s.tr)))];
+    sents.forEach((s) => {
+      const n = han(s.zh).length; if (n < 2 || n > 14) return;
+      type.push({ type: 'type', skill: 'write', focus: 'sentence', key: 'ty:' + s.zh, title: ['Type what you hear', '听写输入'], theme: 'green', prompt: { audio: true }, say: s.zh, answer: han(s.zh), hints: String(s.py || '').replace(/[.,!?，。！？]/g, '').split(/\s+/).filter(Boolean), good: s.zh });
+      if (s.tr) tr2zh.push({ type: 'type', skill: 'write', focus: 'sentence', key: 'tz:' + s.zh, title: ['Type the Translation', '输入翻译'], theme: 'purple', prompt: { text: s.tr }, say: s.zh, answer: han(s.zh), hints: String(s.py || '').replace(/[.,!?，。！？]/g, '').split(/\s+/).filter(Boolean), good: s.zh });
+    });
+    pool.forEach((s) => {
+      const parts = wordsOf(s.tr); const extra = shuffle(allWords.filter((w) => !parts.includes(w)), rnd).slice(0, 2);
+      trans.push({ type: 'tiles', skill: 'read', focus: 'sentence', key: 'tr:' + s.zh, title: ['Translate the sentence', '翻译句子'], theme: 'green', prompt: { zh: s.zh, py: s.py, speaker: true, big: true }, say: s.zh, parts, bank: shuffle([...parts, ...extra], rnd), good: s.tr, en: true });
+    });
+    return { type, trans, tr2zh };
+  }
+  // "Type the missing word": a grammar-fill sentence, the hidden word is typed (its meaning is shown as the hint)
+  function missingItem(q, vocab) {
+    const ex = q.ex || {}; const w = vocab.find((v) => v.hanzi === q.word); const m = w ? String(w.meaningEn || '').split(/[;；]/)[0].trim() : '';
+    if (!m || han(q.word).length < 1) return null;
+    const blanked = (q.tokens || []).map((t, i) => (i === q.blank ? '＿＿＿' : t.t) + t.after).join('').replace(/\s+/g, ' ').trim();
+    return { type: 'type', skill: 'write', focus: 'grammar', key: 'tm:' + q.key, title: ['Type the Missing Word', '输入缺少的词'], theme: 'purple', prompt: { zh: blanked, hint: m, blank: true }, say: q.say, answer: han(q.word), shown: q.word, hints: [], good: ex.zh };
+  }
+  // "Complete the dialogue": the lines before a reply are shown as chat bubbles, the learner chooses the reply
+  function dialogueItems(lesson, rnd) {
+    const convs = ((lesson && lesson.conversationsList) || []).map((c) => (c.lines || []).filter((l) => l && l.hanzi)).filter((ls) => ls.length >= 3);
+    const all = [...new Set(convs.flatMap((ls) => ls.map((l) => l.hanzi)))]; const out = [];
+    convs.forEach((ls, ci) => {
+      for (let k = 2; k < ls.length && k <= 5; k++) {
+        const ans = ls[k].hanzi; const dec = shuffle(all.filter((h) => h !== ans && !ls.slice(0, k).some((l) => l.hanzi === h)), rnd).slice(0, 2); if (dec.length < 2) continue;
+        const opts = shuffle([ans, ...dec], rnd); const who = []; const side = (name) => { const n = plain(name); if (!who.includes(n)) who.push(n); return who.indexOf(n) % 2; };
+        out.push({ type: 'choice', skill: 'read', focus: 'sentence', key: 'd:' + ci + ':' + k, title: ['Complete the dialogue', '完成对话'], theme: 'green', prompt: { bubbles: ls.slice(0, k).map((l) => ({ zh: l.hanzi, py: l.pinyin || '', who: plain(l.speaker), right: side(l.speaker) === 1 })) },
+          say: ans, options: opts.map((o) => opt(o)), answer: opts.indexOf(ans), good: ls[k].en ? `${ans} — ${ls[k].en}` : ans });
+      }
+    });
+    return out;
+  }
+
+  // ---------------------------------------------------------------- pools: every kind of item the lesson can give
+  const valid = (it) => !!it && (it.type === 'tiles' ? it.parts && it.parts.length >= 2 && it.parts.length <= 9 && (() => { const b = it.bank.slice(); return it.parts.every((p) => { const k = b.indexOf(p); if (k < 0) return false; b.splice(k, 1); return true; }); })()
+    : it.type === 'choice' ? okChoice(it) : true);
+  function pools(lesson, lang, rnd) {
+    const V = VG(); const L = LG(); const R = RG(); const Gm = GG(); const P = {};
+    const ws = V && V.words ? V.words(lesson) : []; const vocab = (lesson && lesson.vocabList) || [];
+    const safe = (fn) => { try { return fn() || []; } catch (e) { return []; } };
+    const norm = (list, f) => list.map(f).filter(valid);
+    P.wmeaning = V ? norm(safe(() => V.build('meaning', ws, {}, 24, rnd, null, [], [])), fromVocab).filter((i) => i.skill === 'read') : [];
+    P.wlisten = V ? norm(safe(() => V.build('listen', ws, {}, 16, rnd, null, [], [])), fromVocab) : [];
+    P.wwrite = V ? norm(safe(() => V.build('write', ws, {}, 16, rnd, null, [], [])), fromVocab) : [];
+    P.pairs = V ? safe(() => V.build('match', ws, {}, 8, rnd, null, [], [])).map((q) => pairsItem(q, false, rnd)).filter(Boolean) : [];
+    P.spairs = L ? safe(() => L.build(lesson, 8, rnd, lang, null, 'match', null)).map((q) => pairsItem(q, true, rnd)).filter(Boolean) : [];
+    P.llisten = L ? norm(safe(() => L.build(lesson, 24, rnd, lang, null, 'choose', null)), fromListen) : [];
+    P.ltype = L ? norm(safe(() => L.build(lesson, 12, rnd, lang, null, 'type', null)), fromListen) : [];
+    P.rchoose = R ? norm(safe(() => R.build('choose', lesson, 16, rnd, lang, null, null)), fromRead) : [];
+    P.passage = R ? norm(safe(() => R.build('passage', lesson, 10, rnd, lang, null, null)), fromRead) : [];
+    const gfill = Gm ? safe(() => Gm.build('fill', lesson, 12, rnd, lang, null, null)) : [];
+    P.gfill = norm(gfill, (q) => fromGrammar(q, vocab));
+    P.tmiss = gfill.map((q) => missingItem(q, vocab)).filter(Boolean);
+    P.gbuild = Gm ? norm(safe(() => Gm.build('building', lesson, 12, rnd, lang, null, null)), (q) => fromGrammar(q, vocab)) : [];
+    const clips = L && L.clips ? L.clips(lesson, lang) : { words: [], sents: [] };
+    const si = sentenceItems(shuffle(clips.sents, rnd), rnd);
+    P.ttype = si.type.filter(valid); P.ttrans = si.tr2zh.filter(valid); P.tran = si.trans.filter(valid);
+    P.dlg = dialogueItems(lesson, rnd).filter(valid);
+    P.speakw = shuffle(ws, rnd).slice(0, 10).map((w) => speakItem(w.h, w.p, w.m, 'word'));
+    P.speaks = shuffle(clips.sents, rnd).slice(0, 10).map((s) => speakItem(s.zh, s.py, s.tr, 'sentence'));
+    return P;
+  }
+
+  // ---------------------------------------------------------------- nodes of a lesson
+  // Each node = a recipe: the kinds of items in order, chosen so the four skills alternate. A kind with no items falls back to the next kind of FALLBACK.
+  const NODES = [
+    { id: 1, key: 'words', en: 'Words', vi: 'Từ vựng', zh: '词语', n: 10,
+      plan: ['wmeaning', 'wlisten', 'pairs', 'speakw', 'wwrite', 'spairs', 'wmeaning', 'wlisten', 'speakw', 'wwrite'] },
+    { id: 2, key: 'sentences', en: 'Sentences', vi: 'Câu', zh: '句子', n: 10,
+      plan: ['llisten', 'rchoose', 'ltype', 'speaks', 'tran', 'ttype', 'rchoose', 'llisten', 'speaks', 'ttrans'] },
+    { id: 3, key: 'mix', en: 'Listen & Speak', vi: 'Nghe & nói', zh: '听说', n: 10,
+      plan: ['wlisten', 'dlg', 'speaks', 'spairs', 'ttype', 'passage', 'speakw', 'llisten', 'tran', 'speaks'] },
+    { id: 4, key: 'grammar', en: 'Grammar', vi: 'Ngữ pháp', zh: '语法', n: 10,
+      plan: ['gfill', 'gbuild', 'dlg', 'tmiss', 'ltype', 'gbuild', 'gfill', 'tran', 'tmiss', 'speaks'] },
+    { id: 5, key: 'review', en: 'Lesson test', vi: 'Kiểm tra bài', zh: '测验', n: 12, crown: true,
+      plan: ['wmeaning', 'llisten', 'gfill', 'pairs', 'passage', 'gbuild', 'ttype', 'dlg', 'tmiss', 'speaks', 'ttrans', 'llisten'] },
+  ];
+  const FALLBACK = ['wmeaning', 'llisten', 'rchoose', 'wlisten', 'wwrite', 'ltype', 'pairs', 'dlg', 'gfill', 'gbuild', 'tran', 'speakw', 'speaks'];
+  const CHEST_AFTER = 3; // a reward chest sits on the path after node 3
+
+  function availableNodes(lesson, lang) {
+    const P = pools(lesson, lang || 'EN', () => 0.5);
+    return NODES.filter((nd) => nd.key !== 'grammar' || P.gfill.length + P.gbuild.length >= 4).map((nd) => nd.id);
+  }
+  function buildNode(lesson, nodeId, opts) {
+    const o = opts || {}; const rnd = o.rnd || Math.random; const nd = NODES.find((x) => x.id === nodeId); if (!nd) return [];
+    const P = pools(lesson, o.lang || 'EN', rnd); const n = o.n || nd.n;
+    const used = new Set(); const out = []; const taken = {};
+    const take = (kind) => { const list = P[kind] || []; for (let i = taken[kind] || 0; i < list.length; i++) { const it = list[i]; taken[kind] = i + 1; if (!used.has(it.key)) { used.add(it.key); return it; } } return null; };
+    for (const kind of nd.plan.slice(0, n)) {
+      let it = take(kind);
+      for (let k = 0; !it && k < FALLBACK.length; k++) it = take(FALLBACK[k]);
+      if (it) out.push(it);
+    }
+    return out;
+  }
+  const skillsOf = (items) => items.reduce((m, i) => { m[i.skill] = (m[i.skill] || 0) + 1; return m; }, {});
+  const tilesOk = (item, chosen) => chosen.length === item.parts.length && chosen.every((c, i) => c === item.parts[i]);
+  const typedOk = (item, text) => { const t = han(text); return !!t && t === item.answer; };
+  // speech check: how much of the target the recognizer heard (0..1), by Chinese characters in order
+  const heardScore = (target, heard) => {
+    const a = Array.from(han(target)); const b = Array.from(han(heard)); if (!a.length || !b.length) return 0;
+    const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    return dp[a.length][b.length] / a.length;
+  };
+
+  const api = { NODES, CHEST_AFTER, buildNode, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.PathGen = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,751 @@
+{
+ "HSK3_1": {
+  "title": "HSK 1 · Extra Practice 补充练习",
+  "minutes": 20,
+  "source": "Original practice written for this app from HSK 3.0 Level 1 vocabulary (format inspired by common HSK 1 exercise types).",
+  "questions": [
+   {
+    "n": 1,
+    "sec": "L",
+    "part": 1,
+    "title": [
+     "Listen to the question and choose the reply",
+     "听问句，选择合适的回答"
+    ],
+    "stem": "",
+    "opts": [
+     {
+      "t": "三千块",
+      "py": "sān qiān kuài"
+     },
+     {
+      "t": "在桌子上",
+      "py": "zài zhuōzi shang"
+     },
+     {
+      "t": "我不会",
+      "py": "wǒ bú huì"
+     }
+    ],
+    "answer": 0,
+    "explain": "你的电脑多少钱？ (Nǐ de diànnǎo duōshao qián?) → 三千块",
+    "say": "你的电脑多少钱？",
+    "script": "你的电脑多少钱？"
+   },
+   {
+    "n": 2,
+    "sec": "L",
+    "part": 1,
+    "title": [
+     "Listen to the question and choose the reply",
+     "听问句，选择合适的回答"
+    ],
+    "stem": "",
+    "opts": [
+     {
+      "t": "他很忙",
+      "py": "tā hěn máng"
+     },
+     {
+      "t": "王老师",
+      "py": "Wáng lǎoshī"
+     },
+     {
+      "t": "不太冷",
+      "py": "bú tài lěng"
+     }
+    ],
+    "answer": 1,
+    "explain": "谁是你的老师？ (Shéi shì nǐ de lǎoshī?) → 王老师",
+    "say": "谁是你的老师？",
+    "script": "谁是你的老师？"
+   },
+   {
+    "n": 3,
+    "sec": "L",
+    "part": 1,
+    "title": [
+     "Listen to the question and choose the reply",
+     "听问句，选择合适的回答"
+    ],
+    "stem": "",
+    "opts": [
+     {
+      "t": "很漂亮",
+      "py": "hěn piàoliang"
+     },
+     {
+      "t": "一个人",
+      "py": "yí ge rén"
+     },
+     {
+      "t": "六点",
+      "py": "liù diǎn"
+     }
+    ],
+    "answer": 2,
+    "explain": "你什么时候回家？ (Nǐ shénme shíhou huí jiā?) → 六点",
+    "say": "你什么时候回家？",
+    "script": "你什么时候回家？"
+   },
+   {
+    "n": 4,
+    "sec": "L",
+    "part": 1,
+    "title": [
+     "Listen to the question and choose the reply",
+     "听问句，选择合适的回答"
+    ],
+    "stem": "",
+    "opts": [
+     {
+      "t": "我在看书",
+      "py": "wǒ zài kàn shū"
+     },
+     {
+      "t": "我是学生",
+      "py": "wǒ shì xuésheng"
+     },
+     {
+      "t": "不客气",
+      "py": "bú kèqi"
+     }
+    ],
+    "answer": 0,
+    "explain": "你在做什么？ (Nǐ zài zuò shénme?) → 我在看书",
+    "say": "你在做什么？",
+    "script": "你在做什么？"
+   },
+   {
+    "n": 5,
+    "sec": "L",
+    "part": 1,
+    "title": [
+     "Listen to the question and choose the reply",
+     "听问句，选择合适的回答"
+    ],
+    "stem": "",
+    "opts": [
+     {
+      "t": "他有两个",
+      "py": "tā yǒu liǎng ge"
+     },
+     {
+      "t": "很忙",
+      "py": "hěn máng"
+     },
+     {
+      "t": "在医院",
+      "py": "zài yīyuàn"
+     }
+    ],
+    "answer": 1,
+    "explain": "你爸爸工作忙吗？ (Nǐ bàba gōngzuò máng ma?) → 很忙",
+    "say": "你爸爸工作忙吗？",
+    "script": "你爸爸工作忙吗？"
+   },
+   {
+    "n": 6,
+    "sec": "L",
+    "part": 1,
+    "title": [
+     "Listen to the question and choose the reply",
+     "听问句，选择合适的回答"
+    ],
+    "stem": "",
+    "opts": [
+     {
+      "t": "五点半",
+      "py": "wǔ diǎn bàn"
+     },
+     {
+      "t": "我在家",
+      "py": "wǒ zài jiā"
+     },
+     {
+      "t": "很漂亮",
+      "py": "hěn piàoliang"
+     }
+    ],
+    "answer": 2,
+    "explain": "这件衣服怎么样？ (Zhè jiàn yīfu zěnmeyàng?) → 很漂亮",
+    "say": "这件衣服怎么样？",
+    "script": "这件衣服怎么样？"
+   },
+   {
+    "n": 7,
+    "sec": "L",
+    "part": 1,
+    "title": [
+     "Listen to the question and choose the reply",
+     "听问句，选择合适的回答"
+    ],
+    "stem": "",
+    "opts": [
+     {
+      "t": "不客气",
+      "py": "bú kèqi"
+     },
+     {
+      "t": "好吃",
+      "py": "hǎochī"
+     },
+     {
+      "t": "我不知道",
+      "py": "wǒ bù zhīdào"
+     }
+    ],
+    "answer": 0,
+    "explain": "谢谢你！ (Xièxie nǐ!) → 不客气",
+    "say": "谢谢你！",
+    "script": "谢谢你！"
+   },
+   {
+    "n": 8,
+    "sec": "R",
+    "part": 1,
+    "title": [
+     "Choose the word to fill in the blank",
+     "选词填空"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">我想喝一（　　）茶。</div></div>",
+    "opts": [
+     {
+      "t": "杯",
+      "py": "bēi"
+     },
+     {
+      "t": "本",
+      "py": "běn"
+     },
+     {
+      "t": "个",
+      "py": "ge"
+     }
+    ],
+    "answer": 0,
+    "explain": "一杯茶 — 杯 (bēi) is the measure word for drinks."
+   },
+   {
+    "n": 9,
+    "sec": "R",
+    "part": 1,
+    "title": [
+     "Choose the word to fill in the blank",
+     "选词填空"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">他在学校（　　）书。</div></div>",
+    "opts": [
+     {
+      "t": "吃",
+      "py": "chī"
+     },
+     {
+      "t": "开",
+      "py": "kāi"
+     },
+     {
+      "t": "看",
+      "py": "kàn"
+     }
+    ],
+    "answer": 2,
+    "explain": "看书 — to read a book."
+   },
+   {
+    "n": 10,
+    "sec": "R",
+    "part": 1,
+    "title": [
+     "Choose the word to fill in the blank",
+     "选词填空"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">今天天气很好，我们（　　）去商店吧。</div></div>",
+    "opts": [
+     {
+      "t": "不",
+      "py": "bù"
+     },
+     {
+      "t": "一起",
+      "py": "yìqǐ"
+     },
+     {
+      "t": "谁",
+      "py": "shéi"
+     }
+    ],
+    "answer": 1,
+    "explain": "我们一起去 — let's go together."
+   },
+   {
+    "n": 11,
+    "sec": "R",
+    "part": 1,
+    "title": [
+     "Choose the word to fill in the blank",
+     "选词填空"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">你的书（　　）哪儿？</div></div>",
+    "opts": [
+     {
+      "t": "是",
+      "py": "shì"
+     },
+     {
+      "t": "在",
+      "py": "zài"
+     },
+     {
+      "t": "有",
+      "py": "yǒu"
+     }
+    ],
+    "answer": 1,
+    "explain": "在哪儿 — where is it?"
+   },
+   {
+    "n": 12,
+    "sec": "R",
+    "part": 1,
+    "title": [
+     "Choose the word to fill in the blank",
+     "选词填空"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">这个杯子（　　）钱？</div></div>",
+    "opts": [
+     {
+      "t": "什么",
+      "py": "shénme"
+     },
+     {
+      "t": "几",
+      "py": "jǐ"
+     },
+     {
+      "t": "多少",
+      "py": "duōshao"
+     }
+    ],
+    "answer": 2,
+    "explain": "多少钱 — how much?"
+   },
+   {
+    "n": 13,
+    "sec": "R",
+    "part": 1,
+    "title": [
+     "Choose the word to fill in the blank",
+     "选词填空"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">我妈妈（　　）做饭。</div></div>",
+    "opts": [
+     {
+      "t": "会",
+      "py": "huì"
+     },
+     {
+      "t": "很",
+      "py": "hěn"
+     },
+     {
+      "t": "吗",
+      "py": "ma"
+     }
+    ],
+    "answer": 0,
+    "explain": "会做饭 — can cook."
+   },
+   {
+    "n": 14,
+    "sec": "R",
+    "part": 1,
+    "title": [
+     "Choose the word to fill in the blank",
+     "选词填空"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">这个太（　　）了，我不想买。</div></div>",
+    "opts": [
+     {
+      "t": "好",
+      "py": "hǎo"
+     },
+     {
+      "t": "吗",
+      "py": "ma"
+     },
+     {
+      "t": "贵",
+      "py": "guì"
+     }
+    ],
+    "answer": 2,
+    "explain": "太贵了 — too expensive, so I don't want to buy it."
+   },
+   {
+    "n": 15,
+    "sec": "R",
+    "part": 2,
+    "title": [
+     "Choose the best answer to the question",
+     "选择合适的回答"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">你叫什么名字？</div></div>",
+    "opts": [
+     {
+      "t": "我叫王明。",
+      "py": "Wǒ jiào Wáng Míng."
+     },
+     {
+      "t": "我在家。",
+      "py": "Wǒ zài jiā."
+     },
+     {
+      "t": "三个。",
+      "py": "Sān ge."
+     }
+    ],
+    "answer": 0,
+    "explain": "你叫什么名字？ → 我叫王明。"
+   },
+   {
+    "n": 16,
+    "sec": "R",
+    "part": 2,
+    "title": [
+     "Choose the best answer to the question",
+     "选择合适的回答"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">你家有几口人？</div></div>",
+    "opts": [
+     {
+      "t": "在北京。",
+      "py": "Zài Běijīng."
+     },
+     {
+      "t": "四口人。",
+      "py": "Sì kǒu rén."
+     },
+     {
+      "t": "很好吃。",
+      "py": "Hěn hǎochī."
+     }
+    ],
+    "answer": 1,
+    "explain": "你家有几口人？ → 四口人。"
+   },
+   {
+    "n": 17,
+    "sec": "R",
+    "part": 2,
+    "title": [
+     "Choose the best answer to the question",
+     "选择合适的回答"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">你想吃什么？</div></div>",
+    "opts": [
+     {
+      "t": "两点。",
+      "py": "Liǎng diǎn."
+     },
+     {
+      "t": "我不认识他。",
+      "py": "Wǒ bú rènshi tā."
+     },
+     {
+      "t": "我想吃米饭。",
+      "py": "Wǒ xiǎng chī mǐfàn."
+     }
+    ],
+    "answer": 2,
+    "explain": "你想吃什么？ → 我想吃米饭。"
+   },
+   {
+    "n": 18,
+    "sec": "R",
+    "part": 2,
+    "title": [
+     "Choose the best answer to the question",
+     "选择合适的回答"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">现在几点？</div></div>",
+    "opts": [
+     {
+      "t": "下午三点。",
+      "py": "Xiàwǔ sān diǎn."
+     },
+     {
+      "t": "我很高兴。",
+      "py": "Wǒ hěn gāoxìng."
+     },
+     {
+      "t": "他是老师。",
+      "py": "Tā shì lǎoshī."
+     }
+    ],
+    "answer": 0,
+    "explain": "现在几点？ → 下午三点。"
+   },
+   {
+    "n": 19,
+    "sec": "R",
+    "part": 2,
+    "title": [
+     "Choose the best answer to the question",
+     "选择合适的回答"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">你住在哪儿？</div></div>",
+    "opts": [
+     {
+      "t": "不客气。",
+      "py": "Bú kèqi."
+     },
+     {
+      "t": "我住在北京。",
+      "py": "Wǒ zhù zài Běijīng."
+     },
+     {
+      "t": "有一个。",
+      "py": "Yǒu yí ge."
+     }
+    ],
+    "answer": 1,
+    "explain": "你住在哪儿？ → 我住在北京。"
+   },
+   {
+    "n": 20,
+    "sec": "R",
+    "part": 2,
+    "title": [
+     "Choose the best answer to the question",
+     "选择合适的回答"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">这个多少钱？</div></div>",
+    "opts": [
+     {
+      "t": "我会说。",
+      "py": "Wǒ huì shuō."
+     },
+     {
+      "t": "不太冷。",
+      "py": "Bú tài lěng."
+     },
+     {
+      "t": "十块。",
+      "py": "Shí kuài."
+     }
+    ],
+    "answer": 2,
+    "explain": "这个多少钱？ → 十块。"
+   },
+   {
+    "n": 21,
+    "sec": "R",
+    "part": 2,
+    "title": [
+     "Choose the best answer to the question",
+     "选择合适的回答"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">你会说汉语吗？</div></div>",
+    "opts": [
+     {
+      "t": "会，一点儿。",
+      "py": "Huì, yìdiǎnr."
+     },
+     {
+      "t": "在学校。",
+      "py": "Zài xuéxiào."
+     },
+     {
+      "t": "五点半。",
+      "py": "Wǔ diǎn bàn."
+     }
+    ],
+    "answer": 0,
+    "explain": "你会说汉语吗？ → 会，一点儿。"
+   },
+   {
+    "n": 22,
+    "sec": "R",
+    "part": 3,
+    "title": [
+     "Choose the correct way to say or write it",
+     "选择正确的读法或写法"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">26</div></div>",
+    "opts": [
+     {
+      "t": "二十六",
+      "py": "èrshíliù"
+     },
+     {
+      "t": "三十六",
+      "py": "sānshíliù"
+     },
+     {
+      "t": "二十四",
+      "py": "èrshísì"
+     }
+    ],
+    "answer": 0,
+    "explain": "26 = 二十六 (èrshíliù)."
+   },
+   {
+    "n": 23,
+    "sec": "R",
+    "part": 3,
+    "title": [
+     "Choose the correct way to say or write it",
+     "选择正确的读法或写法"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">15</div></div>",
+    "opts": [
+     {
+      "t": "五十",
+      "py": "wǔshí"
+     },
+     {
+      "t": "十五",
+      "py": "shíwǔ"
+     },
+     {
+      "t": "十六",
+      "py": "shíliù"
+     }
+    ],
+    "answer": 1,
+    "explain": "15 = 十五 (shíwǔ)."
+   },
+   {
+    "n": 24,
+    "sec": "R",
+    "part": 3,
+    "title": [
+     "Choose the correct way to say or write it",
+     "选择正确的读法或写法"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">8月15号</div></div>",
+    "opts": [
+     {
+      "t": "八月十五号",
+      "py": "bā yuè shíwǔ hào"
+     },
+     {
+      "t": "五月十八号",
+      "py": "wǔ yuè shíbā hào"
+     },
+     {
+      "t": "八月五十号",
+      "py": "bā yuè wǔshí hào"
+     }
+    ],
+    "answer": 0,
+    "explain": "8月 = 八月, 15号 = 十五号."
+   },
+   {
+    "n": 25,
+    "sec": "R",
+    "part": 3,
+    "title": [
+     "Choose the correct way to say or write it",
+     "选择正确的读法或写法"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">3:30</div></div>",
+    "opts": [
+     {
+      "t": "三点十分",
+      "py": "sān diǎn shí fēn"
+     },
+     {
+      "t": "十三点",
+      "py": "shísān diǎn"
+     },
+     {
+      "t": "三点半",
+      "py": "sān diǎn bàn"
+     }
+    ],
+    "answer": 2,
+    "explain": "半 (bàn) = half past: 三点半."
+   },
+   {
+    "n": 26,
+    "sec": "R",
+    "part": 3,
+    "title": [
+     "Choose the correct way to say or write it",
+     "选择正确的读法或写法"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">Thứ Tư / Wednesday</div></div>",
+    "opts": [
+     {
+      "t": "星期二",
+      "py": "xīngqī èr"
+     },
+     {
+      "t": "星期三",
+      "py": "xīngqī sān"
+     },
+     {
+      "t": "星期四",
+      "py": "xīngqī sì"
+     }
+    ],
+    "answer": 1,
+    "explain": "Wednesday = 星期三 (xīngqī sān)."
+   },
+   {
+    "n": 27,
+    "sec": "R",
+    "part": 3,
+    "title": [
+     "Choose the correct way to say or write it",
+     "选择正确的读法或写法"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">100</div></div>",
+    "opts": [
+     {
+      "t": "一百",
+      "py": "yì bǎi"
+     },
+     {
+      "t": "十百",
+      "py": "shí bǎi"
+     },
+     {
+      "t": "一千",
+      "py": "yì qiān"
+     }
+    ],
+    "answer": 0,
+    "explain": "100 = 一百 (yì bǎi)."
+   },
+   {
+    "n": 28,
+    "sec": "R",
+    "part": 3,
+    "title": [
+     "Choose the correct way to say or write it",
+     "选择正确的读法或写法"
+    ],
+    "stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">18 块 (¥18)</div></div>",
+    "opts": [
+     {
+      "t": "八十块",
+      "py": "bāshí kuài"
+     },
+     {
+      "t": "十八块",
+      "py": "shíbā kuài"
+     },
+     {
+      "t": "一百八",
+      "py": "yì bǎi bā"
+     }
+    ],
+    "answer": 1,
+    "explain": "18 = 十八 (shíbā), money: 块 (kuài)."
+   }
+  ]
+ }
+}

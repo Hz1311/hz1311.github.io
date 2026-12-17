@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard 管理后台 — HanziiNextGen</title>
+  <script src="/js/net-guard.js"></script>
+  <script src="/js/hnx-config.js"></script>
+  <script src="/js/vendor/supabase.js"></script>
+  <script src="/js/vendor/home-stats.js"></script>
+  <script src="/js/vendor/level.js"></script>
+  <script src="/js/hnx-gate.js"></script>
+  <script src="/js/hnx-progress.js"></script>
+  <script src="/js/hnx-backend.js"></script>
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#8B5CF6" />
+  <link rel="apple-touch-icon" href="/assets/brand/pwa/apple-touch-icon.png" />
+  <script src="/js/pwa.js"></script>
+  <!-- Self-hosted fonts (Inter + Noto Sans SC): no Google Fonts CDN -->
+  <link rel="preload" href="/assets/fonts/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles/fonts.css" />
+  <link rel="stylesheet" href="/styles/app.css" />
+  <link rel="stylesheet" href="/styles/admin.css" />
+  <link rel="stylesheet" href="/styles/typography.css" />
+</head>
+<body class="admin-body">
+  <div class="ad-shell" id="ad-shell" hidden>
+    <aside class="ad-side" id="ad-side">
+      <div class="ad-brand"><img src="/assets/brand/logo-mark.png" alt="" /><div><b>Hanzii<span>NextGen</span></b><small>Admin 管理</small></div></div>
+      <div class="ad-label">OVERVIEW 概览</div>
+      <nav class="ad-nav" aria-label="Admin menu">
+        <a href="#/" class="active" data-nav="dashboard"><span aria-hidden="true">🏠</span><span>Dashboard<small>仪表盘</small></span></a>
+        <a href="#/users" data-nav="users"><span aria-hidden="true">👥</span><span>Users<small>用户管理</small></span></a>
+        <a href="#/progress" data-nav="progress"><span aria-hidden="true">📊</span><span>Learning Progress<small>学习进度</small></span></a>
+        <a href="#/settings" data-nav="settings"><span aria-hidden="true">⚙️</span><span>Settings<small>设置</small></span></a>
+        <a href="/#/" class="ad-out"><span aria-hidden="true">🎓</span><span>Open learner app<small>学习应用</small></span></a>
+      </nav>
+      <div class="ad-side-foot"><img src="/assets/mascot/hello.png" alt="" /><div><b id="ad-me-name">Admin</b><small>管理员</small></div></div>
+    </aside>
+
+    <div class="ad-main">
+      <header class="ad-head">
+        <button type="button" class="ad-burger" id="ad-burger" aria-label="Menu 菜单">☰</button>
+        <div class="ad-title"><h1 id="ad-h1">Admin Dashboard <span lang="zh-CN">管理后台</span></h1><p id="ad-sub">Manage learners and track their learning journey.</p></div>
+        <label class="ad-search"><span aria-hidden="true">🔍</span><input id="ad-global-search" type="search" placeholder="Search users…" aria-label="Search users 搜索用户" /></label>
+        <button type="button" class="ad-logout" id="ad-logout">Log out <span lang="zh-CN">退出</span></button>
+      </header>
+
+      <div id="view-dashboard">
+      <section id="ad-dashboard" class="ad-welcome-row" aria-label="Overview">
+        <div class="ad-welcome"><img src="/assets/mascot/cheer.png" alt="" /><div><h2>Welcome, <span id="ad-welcome-name">Admin</span>! <span lang="zh-CN">欢迎管理员！</span></h2><p>Here’s the latest learning overview for HanziiNextGen.</p></div></div>
+        <div class="ad-stats" id="ad-stats" aria-busy="true">
+          <div class="ad-stat"><span class="ad-ico" aria-hidden="true">👥</span><div><small>Total Learners <span lang="zh-CN">总学习者</span></small><b id="st-learners">—</b></div></div>
+          <div class="ad-stat"><span class="ad-ico pink" aria-hidden="true">📅</span><div><small>Active This Week <span lang="zh-CN">本周活跃用户</span></small><b id="st-active">—</b></div></div>
+          <div class="ad-stat"><span class="ad-ico" aria-hidden="true">📖</span><div><small>Lessons Completed <span lang="zh-CN">已完成课程</span></small><b id="st-lessons">—</b></div></div>
+          <div class="ad-stat"><span class="ad-ico pink" aria-hidden="true">📈</span><div><small>Average Progress <span lang="zh-CN">平均学习进度</span></small><b id="st-avg">—</b></div></div>
+        </div>
+      </section>
+
+      <div class="ad-grid">
+        <section id="ad-users" class="ad-card" aria-labelledby="ad-users-h">
+          <h2 id="ad-users-h"><span aria-hidden="true">👥</span> User Management <span lang="zh-CN">用户管理</span></h2>
+          <div class="ad-tools">
+            <label class="ad-field grow"><span class="sr">Search 搜索</span><input id="ad-q" type="search" placeholder="Search users by name or email…" /></label>
+            <label class="ad-field"><span>Role <span lang="zh-CN">角色</span></span>
+              <select id="ad-role"><option value="">All Roles 所有角色</option><option value="LEARNER">Learner 学习者</option><option value="ADMIN">Admin 管理员</option></select></label>
+            <label class="ad-field"><span>Status <span lang="zh-CN">状态</span></span>
+              <select id="ad-status"><option value="">All Status 所有状态</option><option value="ACTIVE">Active 活跃</option><option value="SUSPENDED">Suspended 已停用</option></select></label>
+            <button type="button" class="ad-btn main" id="ad-add">＋ Add User <span lang="zh-CN">添加用户</span></button>
+          </div>
+          <div class="ad-table-wrap"><table class="ad-table">
+            <thead><tr><th>User <span lang="zh-CN">用户</span></th><th>Email <span lang="zh-CN">邮箱</span></th><th>Role <span lang="zh-CN">角色</span></th><th>Level <span lang="zh-CN">学习等级</span></th><th>Progress <span lang="zh-CN">学习进度</span></th><th>Status <span lang="zh-CN">状态</span></th><th class="r">Actions <span lang="zh-CN">操作</span></th></tr></thead>
+            <tbody id="ad-rows"><tr><td colspan="7" class="ad-state">Loading… 加载中</td></tr></tbody>
+          </table></div>
+        </section>
+
+        <aside class="ad-col">
+          <section class="ad-card" aria-labelledby="ad-ov-h">
+            <h2 id="ad-ov-h"><span aria-hidden="true">📘</span> Learning Overview <span lang="zh-CN">学习概览</span></h2>
+            <div id="ad-levels" class="ad-levels"></div>
+          </section>
+          <section class="ad-card" aria-labelledby="ad-na-h">
+            <h2 id="ad-na-h"><span aria-hidden="true">⚠️</span> Needs Attention <span lang="zh-CN">需要关注</span></h2>
+            <p class="ad-note">Learners with low activity in the last 7 days. <span lang="zh-CN">近 7 天学习活动较少的学习者。</span></p>
+            <div id="ad-attn"></div>
+          </section>
+        </aside>
+      </div>
+
+      <section id="ad-progress" class="ad-card" aria-labelledby="ad-pg-h">
+        <h2 id="ad-pg-h"><span aria-hidden="true">📊</span> Learner Progress <span lang="zh-CN">学习进度</span></h2>
+        <div id="ad-pg-body" class="ad-pg"><p class="ad-state">Select a learner to see their progress. 请选择学习者查看进度。</p></div>
+      </section>
+      </div>
+
+      <div id="view-users" hidden>
+        <section class="ad-welcome-row" aria-label="User management overview">
+          <div class="ad-welcome"><img src="/assets/mascot/hello.png" alt="" /><div><h2>Account Overview <span lang="zh-CN">账号概览</span></h2><p>Every learner and admin account at a glance.</p></div></div>
+          <div class="ad-stats" id="um-stats" aria-busy="true">
+            <div class="ad-stat"><span class="ad-ico" aria-hidden="true">👥</span><div><small>Total Users <span lang="zh-CN">总用户数</span></small><b id="um-total">—</b></div></div>
+            <div class="ad-stat"><span class="ad-ico pink" aria-hidden="true">✅</span><div><small>Active <span lang="zh-CN">活跃用户</span></small><b id="um-active">—</b></div></div>
+            <div class="ad-stat"><span class="ad-ico pink" aria-hidden="true">⏸</span><div><small>Suspended <span lang="zh-CN">已停用用户</span></small><b id="um-suspended">—</b></div></div>
+            <div class="ad-stat"><span class="ad-ico" aria-hidden="true">⏳</span><div><small>Pending <span lang="zh-CN">待审核用户</span></small><b id="um-pending">—</b></div></div>
+          </div>
+        </section>
+        <section class="ad-card" aria-labelledby="um-h">
+          <h2 id="um-h"><span aria-hidden="true">👥</span> User Management <span lang="zh-CN">用户管理</span></h2>
+          <p class="ad-note" style="margin:-6px 0 12px">Create, manage and secure learner accounts. <span lang="zh-CN">创建、管理并保护学习者账号。</span></p>
+          <div class="ad-tools">
+            <label class="ad-field grow"><span class="sr">Search 搜索</span><input id="um-q" type="search" placeholder="Search name or email…" /></label>
+            <label class="ad-field"><span>Role <span lang="zh-CN">角色</span></span><select id="um-role"><option value="">All Roles 所有角色</option><option value="LEARNER">Learner 学习者</option><option value="ADMIN">Admin 管理员</option></select></label>
+            <label class="ad-field"><span>Status <span lang="zh-CN">状态</span></span><select id="um-status"><option value="">All Status 所有状态</option><option value="ACTIVE">Active 活跃</option><option value="PENDING">Pending 待审核</option><option value="SUSPENDED">Suspended 已停用</option></select></label>
+            <label class="ad-field"><span>HSK Level <span lang="zh-CN">HSK 等级</span></span><select id="um-level"><option value="">All HSK Levels 所有等级</option></select></label>
+            <button type="button" class="ad-btn" id="um-export">⬇ Export <span lang="zh-CN">导出</span></button>
+            <button type="button" class="ad-btn main" id="um-add">＋ Add User <span lang="zh-CN">添加用户</span></button>
+          </div>
+          <div class="ad-table-wrap"><table class="ad-table um-table">
+            <thead><tr><th class="chk"><input type="checkbox" id="um-all" aria-label="Select all on this page 全选" /></th><th>User <span lang="zh-CN">用户</span></th><th>Email <span lang="zh-CN">邮箱</span></th><th>Role <span lang="zh-CN">角色</span></th><th>HSK Level <span lang="zh-CN">HSK 等级</span></th><th>Last Active <span lang="zh-CN">最近活跃</span></th><th>Lesson Progress <span lang="zh-CN">课程进度</span></th><th>Status <span lang="zh-CN">状态</span></th><th class="r">Actions <span lang="zh-CN">操作</span></th></tr></thead>
+            <tbody id="um-rows"><tr><td colspan="9" class="ad-state">Loading… 加载中</td></tr></tbody>
+          </table></div>
+          <div class="lp-foot"><span id="um-showing" class="ad-note"></span><nav id="um-pager" class="lp-pager" aria-label="Pages"></nav></div>
+        </section>
+      </div>
+
+      <div id="view-settings" hidden></div>
+
+      <div id="view-progress" hidden>
+        <section class="ad-welcome-row" aria-label="Learning progress overview">
+          <div class="ad-welcome"><img src="/assets/mascot/learning.png" alt="" /><div><h2>Learning Progress <span lang="zh-CN">学习进度总览</span></h2><p>Track lesson completion, practice performance, and learner progress.</p></div></div>
+          <div class="ad-stats" id="lp-stats" aria-busy="true">
+            <div class="ad-stat"><span class="ad-ico" aria-hidden="true">👥</span><div><small>Active Learners <span lang="zh-CN">活跃学员</span></small><b id="lp-active">—</b></div></div>
+            <div class="ad-stat"><span class="ad-ico pink" aria-hidden="true">✅</span><div><small>Average Completion <span lang="zh-CN">平均完成率</span></small><b id="lp-completion">—</b></div></div>
+            <div class="ad-stat"><span class="ad-ico" aria-hidden="true">📊</span><div><small>Avg Practice Score <span lang="zh-CN">平均练习得分</span></small><b id="lp-practice">—</b></div></div>
+            <div class="ad-stat"><span class="ad-ico pink" aria-hidden="true">⚠️</span><div><small>At-Risk Learners <span lang="zh-CN">学习风险学员</span></small><b id="lp-risk">—</b></div></div>
+          </div>
+        </section>
+
+        <div class="lp-grid">
+          <div class="lp-left">
+            <section class="ad-card" aria-labelledby="lp-an-h">
+              <div class="lp-head"><h2 id="lp-an-h"><span aria-hidden="true">📈</span> Learning Analytics <span lang="zh-CN">学习分析</span></h2>
+                <label class="ad-field"><span class="sr">Level</span><select id="lp-chart-level" aria-label="Chart level 图表等级"></select></label></div>
+              <div class="lp-legend"><span><i class="c1"></i>Lesson Completion <span lang="zh-CN">课程完成率</span></span><span><i class="c2"></i>Practice Accuracy <span lang="zh-CN">练习正确率</span></span></div>
+              <div class="lp-chart-row">
+                <div class="lp-chart" id="lp-chart" role="img" aria-label="Lesson completion and practice accuracy by lesson"></div>
+                <div class="lp-levels"><h3>Progress by HSK Level <span lang="zh-CN">按 HSK 等级的学习进度</span></h3><div id="lp-levels"></div></div>
+              </div>
+            </section>
+
+            <section class="ad-card" aria-labelledby="lp-tb-h">
+              <h2 id="lp-tb-h"><span aria-hidden="true">👥</span> Learner Progress <span lang="zh-CN">学员学习进度</span></h2>
+              <div class="ad-tools">
+                <label class="ad-field grow"><span class="sr">Search 搜索</span><input id="lp-q" type="search" placeholder="Search learner by name or email…" /></label>
+                <label class="ad-field"><span class="sr">HSK Level</span><select id="lp-level" aria-label="HSK Level 等级"><option value="">HSK Level 所有等级</option></select></label>
+                <label class="ad-field"><span class="sr">Lesson</span><select id="lp-lesson" aria-label="Completed lesson 已完成课程"><option value="">Lesson 所有课程</option></select></label>
+                <label class="ad-field"><span class="sr">Activity</span><select id="lp-activity" aria-label="Activity type 活动类型"><option value="">Activity Type 所有活动类型</option><option value="lessons">Lessons 课程</option><option value="practice">Practice 练习</option><option value="games">Games 游戏</option></select></label>
+                <button type="button" class="ad-btn" id="lp-export">⬇ Export Report <span lang="zh-CN">导出报告</span></button>
+              </div>
+              <div class="ad-table-wrap"><table class="ad-table lp-table">
+                <thead><tr><th>Learner <span lang="zh-CN">学员</span></th><th>Level <span lang="zh-CN">等级</span></th><th>Textbook <span lang="zh-CN">教材进度</span></th><th>Practice Avg <span lang="zh-CN">练习平均得分</span></th><th>Games <span lang="zh-CN">游戏</span></th><th>Last Active <span lang="zh-CN">最近活跃</span></th><th class="r">Actions <span lang="zh-CN">操作</span></th></tr></thead>
+                <tbody id="lp-rows"><tr><td colspan="7" class="ad-state">Loading… 加载中</td></tr></tbody>
+              </table></div>
+              <div class="lp-foot"><span id="lp-showing" class="ad-note"></span><nav id="lp-pager" class="lp-pager" aria-label="Pages"></nav></div>
+            </section>
+          </div>
+
+          <aside class="ad-card lp-detail" id="lp-detail" aria-live="polite"><p class="ad-state">Select a learner to see details. 请选择学员查看详情。</p></aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ad-drawer-root"></div>
+  <div id="ad-modal-root"></div>
+  <div id="ad-toasts" class="ad-toasts" aria-live="polite"></div>
+  <div class="ad-boot" id="ad-boot">Loading… 加载中</div>
+  <script src="/js/admin.js"></script>
+  <script src="/js/admin-progress.js"></script>
+  <script src="/js/admin-users.js"></script>
+  <script src="/js/admin-settings.js"></script>
+</body>
+</html>

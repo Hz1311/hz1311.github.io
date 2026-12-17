@@ -1,0 +1,419 @@
+/* fit.css — layout safety net, loaded last.
+ * Keeps text inside its box (no overlap, no clipping, no horizontal page scroll) at every width and in both
+ * languages: Vietnamese and English labels are longer than the Chinese the original boxes were drawn for.
+ * Rule of thumb used here: boxes may grow in height, never in width; flex/grid children get min-width:0;
+ * long words may break; pill chips never wrap. */
+
+/* ---------- global guards ---------- */
+html, body { max-width: 100%; overflow-x: clip; }
+img, svg, video, canvas { max-width: 100%; }
+.app-content, main, .page, [class$="-grid"] > *, [class*="-grid "] > * { min-width: 0; }
+
+/* ---------- top bar: chips stay on one line, the search box gives way ---------- */
+.topbar-actions { min-width: 0; }
+.topbar-actions > div:not(.mode-pill-container) { flex: none; white-space: nowrap; }
+.topbar-actions > div:not(.mode-pill-container) * { white-space: nowrap; }
+.user-chip { flex: none; max-width: 220px; }
+.user-meta { min-width: 0; }
+.user-meta-name, .user-meta-level { display: block; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-search { min-width: 0; flex-shrink: 1; }
+@media (max-width: 1500px) { #topbar-streak small { display: none; } }
+@media (max-width: 1300px) { #topbar-xp-bar { max-width: 100%; } .topbar-actions > div:not(.mode-pill-container) { padding-left: 9px !important; padding-right: 9px !important; } }
+
+/* ---------- matching exercises (nối từ): vocabulary, listening, reading ---------- */
+body .vp-mcols, body .vp-mcols.m, body .lp-mcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+body .vp-mcols.m { column-gap: clamp(18px, 7vw, 110px); }
+body .lp-mcols { gap: clamp(12px, 3vw, 24px); }
+body .vp-mcols > div, body .lp-mcols > div { min-width: 0; }
+body .vp-mr, body .lp-mr { min-width: 0; height: auto; min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
+body .vp-mr b, body .lp-mr b { min-width: 0; line-height: 1.2; overflow-wrap: anywhere; word-break: normal; }
+body .vp-mr.r b, body .lp-mr b { flex: 1 1 auto; }
+body .vp-mr small, body .lp-mr small { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+body .vp-mr .vp-mi, body .lp-mr .lp-mn, body .lp-dotc, body .vp-dot { flex: none; }
+body .lp-mr.a { min-height: 74px; }
+
+@media (max-width: 900px) {
+  body .vp-mr { font-size: 22px; }
+  body .vp-mr b { font-size: 26px; }
+  body .vp-mr.r b { font-size: 21px; }
+  body .lp-mr.w b { font-size: 24px; }
+  body .vp-mgrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1150px) {
+  body .vp-mcols.m { column-gap: 12px; }
+  body .vp-mr, body .lp-mr { gap: 6px; padding: 6px 8px 6px 6px; margin-bottom: 8px; min-height: 56px; flex-wrap: wrap; align-content: center; border-radius: 22px; }
+  body .vp-mi, body .lp-mn { width: 24px; height: 24px; font-size: 13px; border-width: 2px; }
+  body .vp-mr b { font-size: 20px; flex: 1 1 2.4em; }
+  body .vp-mr.r b, body .lp-mr b { font-size: 14px; line-height: 1.25; }
+  body .lp-mr.w b { font-size: 20px; }
+  body .vp-mr small, body .lp-mr small { flex: 1 1 100%; margin-left: 0; padding-left: 30px; text-align: left; font-size: 11px; line-height: 1.1; }
+  body .lp-mr.a { min-height: 60px; padding: 6px; flex-wrap: nowrap; }
+  body .lp-mplay { width: 36px; height: 36px; font-size: 14px; }
+  body .lp-mw { font-size: 14px; letter-spacing: 0; }
+}
+
+/* ---------- banners of the practice screens ---------- */
+body .lp-banner { flex-wrap: wrap; }
+body .lp-banner > * { min-width: 0; }
+body .lp-banner .cp-bt { flex: 1 1 260px; position: relative; z-index: 1; }
+body .lp-wave { z-index: 0; opacity: .45; }
+body .lp-bimg { max-width: 100%; }
+@media (max-width: 700px) {
+  body .lp-banner { gap: 6px; padding-bottom: 14px; min-height: 0; }
+  body .lp-bimg { height: 150px; margin-inline: auto; }
+  body .lp-wave { display: none; }
+  body .lp-banner .cp-bt { flex-basis: 100%; padding: 0 14px; }
+  body .lp-banner h1 { font-size: clamp(22px, 6.5vw, 30px); overflow-wrap: anywhere; }
+  body .lp-banner .vp-start { max-width: 100%; white-space: normal; height: auto; min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
+}
+
+/* long pills / chips inside cards must not push the card wider */
+body .vp-pill { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+
+/* ---------- home hero on phones ---------- */
+@media (max-width: 560px) {
+  body .hm-cta { max-width: 100%; white-space: normal; text-align: center; justify-content: center; }
+  body .hm-hero { overflow: hidden; }
+}
+
+/* ---------- practice overview hero + header art ---------- */
+@media (max-width: 700px) {
+  body .ov-hero { flex-wrap: wrap; justify-content: center; padding: 12px 16px 18px; gap: 8px; }
+  body .ov-hero > div { min-width: 0; flex: 1 1 220px; }
+  body .ov-hero img { max-width: 140px; height: auto; }
+  body .ov-hero h2 { font-size: 26px; overflow-wrap: anywhere; }
+  body .ov-deco { opacity: .35; }
+  body .ov-head::before { width: 200px; opacity: .45; }
+  body .ov-title { font-size: 26px; overflow-wrap: anywhere; }
+}
+
+
+/* Chinese titles never split in the middle of a phrase; they move to the next line as a whole */
+body .gh-h1t .zh, body .gh-card h3 .zh, body .hm-h3t .zh, body .ov-title .zh { white-space: nowrap; }
+body .gh-hero h1 { flex-wrap: wrap; row-gap: 4px; }
+@media (max-width: 600px) {
+  body .gh-hero h1 { font-size: 34px; }
+  body .gh-u { text-decoration-thickness: 4px; text-underline-offset: 6px; }
+}
+@media (max-width: 1150px) {
+  body .ov-hero { flex-wrap: wrap; justify-content: center; }
+  body .ov-hero > div { min-width: 0; flex: 1 1 220px; }
+}
+
+/* =====================================================================
+ * Whole-app responsive pass (phones portrait/landscape, tablets, laptops)
+ * ===================================================================== */
+
+/* two-column page layouts: the side column drops below the main one on narrow screens */
+body .dashboard-grid > *, body .grid-2col > *, body .grid-3col > *, body .grid-4col > *, body .hanzi-showcase-3col > * { min-width: 0; }
+body .dashboard-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); }
+@media (max-width: 1000px) {
+  body .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  body .grid-3col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body .grid-4col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  body .grid-2col, body .grid-3col { grid-template-columns: minmax(0, 1fr); }
+}
+/* Characters page: canvas / meaning / strokes */
+body .hanzi-showcase-3col { grid-template-columns: 200px minmax(0, 1fr) minmax(0, 220px); }
+@media (max-width: 1200px) {
+  body .hanzi-showcase-3col { grid-template-columns: 190px minmax(0, 1fr); }
+  body .hanzi-strokes-card { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  body .hanzi-showcase-3col { grid-template-columns: minmax(0, 1fr); }
+  body .hanzi-canvas-card { min-height: 0; }
+}
+
+/* vocabulary / character practice banners (same pattern as the listening banner) */
+body .cp-banner { flex-wrap: wrap; }
+body .cp-banner > * { min-width: 0; }
+body .cp-banner .cp-bt { flex: 1 1 260px; }
+body .cp-bimg { max-width: 100%; }
+body .vp-bt { min-width: 0; max-width: 100%; }
+body .vp-banner .vp-start, body .cp-banner .vp-start { white-space: normal; max-width: 100%; }
+@media (max-width: 1150px) { body .vp-banner { padding-left: 230px; } }
+@media (max-width: 700px) {
+  body .cp-banner { gap: 6px; padding-bottom: 14px; min-height: 0; }
+  body .cp-bimg { height: 150px; margin-inline: auto; }
+  body .cp-banner .cp-bt { flex-basis: 100%; padding: 0 14px; }
+  body .cp-banner h1, body .vp-banner h1 { font-size: clamp(22px, 6.5vw, 30px); overflow-wrap: anywhere; }
+  body .vp-banner { min-height: 0; padding: 150px 16px 16px; align-items: flex-start; }
+  body .vp-bmas { left: 50%; transform: translateX(-50%); height: 140px; -webkit-mask-image: none; mask-image: none; }
+  body .vp-bbk { display: none; }
+  body .vp-bbl { opacity: .35; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  body .vp-banner { padding: 14px 16px 14px 180px; min-height: 0; }
+  body .vp-bmas { left: 0; transform: none; height: 100%; }
+  body .cp-bimg, body .lp-bimg { height: 110px; }
+  body .lp-banner, body .cp-banner { min-height: 0; }
+}
+
+/* button rows (e.g. the handwriting / stroke / print actions) wrap instead of running off-screen */
+body div:has(> .btn-canvas-action) { flex-wrap: wrap; row-gap: 8px; }
+body .btn-canvas-action { max-width: 100%; white-space: normal; }
+
+/* vocabulary word list rows */
+body .vh-grid { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+body .vh-hz { width: auto; min-width: 84px; max-width: 46%; overflow: visible; font-size: clamp(20px, 2.2vw, 28px); }
+body .vh-tx { min-width: 0; }
+body .vh-tx b, body .vh-tx small { overflow-wrap: anywhere; }
+
+/* game: Word-Match illustration card must not clip its tiles */
+body .gh-art-wm { overflow: hidden; }
+
+/* landscape phones: short screens — keep fixed bars slim so content stays reachable */
+@media (max-height: 480px) and (orientation: landscape) {
+  html { font-size: 15px; }
+  body .topbar { min-height: 52px; height: 52px; }
+  body .gh-hero, body .hm-hero { min-height: 0; }
+  body .gh-hero-art { transform: scale(.7); transform-origin: right bottom; }
+}
+
+/* "Review words" side card: button on its own line, note below it */
+body .vp-btn.ghost { display: block; width: 100%; margin: 8px 0 6px; }
+
+/* Lesson Game home: art + hero scale with the card they sit in (container units), so nothing spills at any width */
+body .gh-art { height: clamp(150px, 62cqw, 220px); }
+body .gh-t1 { width: 52cqw; height: 30cqw; font-size: clamp(18px, 14cqw, 32px); }
+body .gh-t2 { width: 42cqw; height: 42cqw; font-size: clamp(30px, 23cqw, 58px); }
+body .gh-t3 { width: 60cqw; height: 24cqw; font-size: clamp(14px, 11cqw, 25px); left: 22%; white-space: nowrap; }
+body .gh-b1 { height: 28cqw; max-height: 66px; font-size: clamp(18px, 13cqw, 32px); white-space: nowrap; }
+body .gh-b2 { height: 28cqw; max-height: 68px; font-size: clamp(18px, 13.5cqw, 34px); white-space: nowrap; }
+@media (max-width: 1500px) {
+  body .gh-hero h1 { font-size: clamp(30px, 3vw, 40px); }
+  body .gh-hero-text { max-width: 58%; }
+}
+body .vp-bigbox { width: 100%; max-width: 170px; box-sizing: border-box; }
+@media (max-width: 1150px) { body .vp-banner .vp-start { padding-inline: 18px; } body .vp-banner { padding-right: 12px; } }
+/* hanzi page: the handwriting/stroke/print buttons wrap inside their card */
+body div:has(> div > .btn-canvas-action) { flex-wrap: wrap; min-width: 0; }
+body div:has(> .btn-canvas-action) { min-width: 0; }
+@media (max-width: 1500px) {
+  body .gh-hero h1 { font-size: clamp(26px, 2.5vw, 36px); }
+  body .gh-hero-art { transform: scale(.82); transform-origin: right bottom; right: 18px; }
+}
+body .gh-t1 { top: 24%; }
+body .gh-t3 { bottom: 6%; left: 26%; }
+
+/* hanzi "writing" card: canvas + action column stack when the card is narrow */
+body div:has(> .canvas-wrapper + div) { flex-wrap: wrap; }
+body div:has(> .canvas-wrapper) > div:not(.canvas-wrapper) { flex: 1 1 150px !important; min-width: 0; }
+body div:has(> .btn-canvas-action) > .btn-canvas-action { flex: 1 1 auto !important; }
+
+/* game art tiles: scale with the card but never beyond their drawn size */
+body .gh-t1 { width: min(52cqw, 116px); height: min(30cqw, 66px); }
+body .gh-t2 { width: min(42cqw, 100px); height: min(42cqw, 100px); }
+body .gh-t3 { width: min(60cqw, 150px); height: min(24cqw, 52px); }
+
+/* ============================================================
+   Streak + Level/XP chips on tablet and phone (they used to be hidden below 1100px).
+   iPad (761–1100px): same row as the search, compact. Phone (<=760px): a second row of the top bar, one chip per half.
+   ============================================================ */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .topbar .topbar-actions > div:not(.mode-pill-container) { display: flex !important; }
+  .topbar .topbar-search { flex: 1 1 120px; width: auto; min-width: 110px; }
+  .topbar #topbar-streak .zh { display: none; }
+  .topbar #topbar-xp-bar { width: 100%; }
+  .topbar .topbar-actions > div:nth-of-type(3) > div { width: 38px !important; }
+  .topbar .topbar-actions { gap: 6px; }
+}
+@media (max-width: 760px) {
+  :root { --topbar-height: 104px; }
+  .topbar { height: auto; min-height: 0; flex-wrap: wrap; align-items: center; justify-content: flex-start; row-gap: 6px; padding: 6px 10px 8px; }
+  .topbar::after { content: ''; order: 2; flex: 0 0 100%; height: 0; }            /* line break: chips go to the second row */
+  .topbar .menu-toggle-btn { order: 0; }
+  .topbar .topbar-search { order: 1; flex: 1 1 0; min-width: 0; }
+  .topbar .topbar-actions { display: contents; }                                   /* bell / avatar / logout / chips become top-bar items */
+  .topbar .topbar-actions > #bell-btn, .topbar .topbar-actions > .user-chip, .topbar .topbar-actions > .topbar-icon-btn { order: 1; }
+  .topbar .topbar-actions > div:not(.mode-pill-container) {
+    display: flex !important; order: 3; flex: 1 1 calc(50% - 4px); min-width: 0; justify-content: center; padding: 4px 8px !important;
+  }
+  .topbar .topbar-actions > div:not(.mode-pill-container) * { font-size: 12px !important; }
+  .topbar #topbar-streak .zh { display: inline; margin-left: 2px; }
+  .topbar #topbar-xp-bar { width: 100%; }
+  .topbar .topbar-actions > div:nth-of-type(3) > div { width: 34px !important; flex: none; }
+}
+@media (max-width: 380px) { .topbar #topbar-streak .zh { display: none; } }
+
+/* =====================================================================
+ * Pinyin is ALWAYS on the line below its Chinese (practice screens)
+ * ===================================================================== */
+/* answer options: a column made of the Chinese and its pinyin */
+body .vp-ohzw, body .lp-otw, body .cs-nm { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
+body .vp-opts.l .vp-opt .vp-ohzw small, body .vp-opt .vp-ohzw small, body .lp-o2 .lp-otw small { margin-left: 0; line-height: 1.2; }
+body .cs-nm em { font-style: normal; font-size: 12px; color: #6B5B8E; line-height: 1.1; }
+body .cs-row .cs-nm { min-width: 70px; }
+/* Character Insights: pinyin pill under the big character tile */
+body .vp-ibw { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
+body .vp-ibw .vp-ipy { align-self: center; font-size: clamp(20px, 2.6vw, 30px); padding: 4px 22px; }
+/* matching rows: dot on the left, Chinese on top, pinyin under it */
+body .vp-mr:not(.r), body .lp-mr.w { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 0; align-items: center; align-content: center; }
+body .vp-mr:not(.r) > .vp-mi, body .lp-mr.w > .lp-dotc { grid-column: 1; grid-row: 1 / span 2; }
+body .vp-mr:not(.r) > b, body .lp-mr.w > b { grid-column: 2; grid-row: 1; margin: 0; text-align: left; }
+body .vp-mr:not(.r) > small, body .lp-mr.w > small { grid-column: 2; grid-row: 2; margin: 0; padding: 0; text-align: left; flex: none; }
+/* Fill in the Word: tile, its pinyin under it, meaning beside */
+body .vp-brow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "hz mean play" "py mean play"; column-gap: 12px; row-gap: 2px; align-items: center; }
+body .vp-brow > .vp-bh { grid-area: hz; justify-self: center; }
+body .vp-brow > .vp-bt2 { display: contents; }
+body .vp-brow .vp-bt2 > b { grid-area: py; justify-self: center; text-align: center; font-size: 15px; }
+body .vp-brow .vp-bt2 > small { grid-area: mean; align-self: center; }
+body .vp-brow > .vp-wp { grid-area: play; }
+/* Speaking Call lobby preview */
+body .sc-pv small { flex: 1 1 100%; }
+
+/* Character analysis: glyphs must fit inside their boxes */
+body .hza-glyph{font-size:68px;line-height:1;overflow:hidden;padding:0;box-sizing:content-box;width:110px;height:110px;letter-spacing:0;white-space:nowrap}
+body .hza-glyph svg{width:110px;height:110px;max-width:none;max-height:none;display:block}
+body .hza-comps{flex-wrap:wrap}
+body .hza-comp{min-width:0;flex:1 1 96px;overflow:hidden;box-sizing:border-box}
+body .hza-comp-ch{font-size:36px;line-height:1.1;margin:6px 0 4px;overflow:hidden;text-overflow:clip;white-space:nowrap}
+body .hza-comp-py{font-size:14px;overflow-wrap:anywhere}
+body .hza-comp-def{overflow-wrap:anywhere}
+body .hza-tabs button{font-size:20px;line-height:1.2}
+@media(max-width:520px){body .hza-comp-ch{font-size:30px}}
+
+/* Hanzi inside boxes: a 1.5 line-height makes the glyph sit low / off-centre in its cell. 1 = the glyph's own em box, centred. */
+body .cb-slot,body .cb-result,body .cb-tile,body .pm-q2,body .pm-opt,body .pm-big span,body .cp-big,body .cp-cmp span,body .cp-lch,
+body .vp-tile,body .vp-ftile,body .vp-mi,body .vp-mw,body .vp-mwt,body .cs-num,body .hza-comp-ch,body .hza-glyph,body .hza-tabs button{line-height:1}
+body .cb-slot,body .cb-result,body .cb-tile,body .pm-q2,body .pm-opt,body .cp-big{display:grid;place-items:center;text-align:center;padding-top:0;padding-bottom:0}
+body .cb-tile,body .pm-opt{display:grid;place-items:center}
+
+/* workbook: scanned page images (Level 2 Workbook) */
+body .w2-fig { margin: 8px 0 14px; text-align: center; }
+body .w2-fig img { max-width: min(100%, 900px); height: auto; border: 1px solid #E4DDF5; border-radius: 12px; box-shadow: 0 4px 14px rgba(124, 58, 237, .10); background: #fff; }
+body .w2-fig figcaption { font-size: 13px; color: #6B5B8E; margin-top: 4px; }
+
+/* ---- Workbook 2 exercises built from the printed pages (picture options, word banks, word cards, fill-in) ---- */
+body .w2-palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+body .w2-palette figure { margin: 0; text-align: center; background: #fff; border: 1px solid #E4DDF5; border-radius: 12px; padding: 6px; }
+body .w2-palette img { width: 100%; height: 110px; object-fit: contain; border-radius: 8px; background: #fff; }
+body .w2-palette figcaption { font-weight: 800; color: #7C3AED; margin-top: 2px; }
+body .w2-bank { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+body .w2-bank > div { display: flex; flex-direction: column; background: #F5F0FF; border: 1px solid #DCCFF8; border-radius: 12px; padding: 6px 12px; min-width: 0; max-width: 100%; }
+body .w2-bank b { color: #7C3AED; font-size: 13px; }
+body .w2-bank small, body .mcq-opts small { color: #8A5A5A; font-size: 12px; }
+body .mcq-oimg { width: 100%; max-width: 220px; height: 120px; object-fit: cover; border-radius: 8px; margin: 4px 0; }
+body .mcq-opts .wb-opt.has-img { flex-wrap: wrap; align-items: center; }
+body .mcq-opts.row { flex-direction: row; flex-wrap: wrap; }
+body .mcq-sub { margin: 6px 0 4px; }
+body .mcq-q .mcq-zh { line-height: 1.5; overflow-wrap: anywhere; }
+body .mcq-q .mcq-py { overflow-wrap: anywhere; }
+body .w2-fill { width: 100%; box-sizing: border-box; font-size: 22px; padding: 8px 10px; border: 2px solid #DCCFF8; border-radius: 10px; text-align: center; }
+body .w2-fill.ok { border-color: #22A06B; background: #E8F8F0; } body .w2-fill.bad { border-color: #E5484D; background: #FFF0F0; }
+body .w2-wcards { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 14px; }
+body .w2-wcards button { display: flex; flex-direction: column; align-items: center; background: #fff; border: 1.5px solid #DCCFF8; border-radius: 12px; padding: 8px 14px; cursor: pointer; }
+body .w2-wcards .zh { font-size: 24px; } body .w2-wcards small { color: #8A5A5A; font-size: 12px; }
+body .w2-combos { display: grid; gap: 10px; margin: 8px 0 14px; }
+body .w2-combo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body .w2-combo .zh { display: flex; flex-direction: column; align-items: center; font-size: 22px; background: #fff; border: 1px solid #E4DDF5; border-radius: 10px; padding: 6px 12px; }
+body .w2-combo small { font-size: 12px; color: #8A5A5A; font-weight: 400; }
+body .w2-combo .res { color: #fff; background: #F26B3A; border: 0; cursor: pointer; } body .w2-combo .res small { color: #FFE9DF; }
+body .w2-combo i { font-style: normal; font-weight: 800; color: #7C3AED; }
+body .w2-trace { display: grid; gap: 10px; margin: 8px 0 14px; }
+body .w2-trace-row { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid #E4DDF5; border-radius: 12px; padding: 8px 12px; }
+body .w2-trace-row .big { font-size: 46px; color: #F26B3A; background: none; border: 0; cursor: pointer; padding: 0 6px; }
+body .w2-trace-row > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; } body .w2-trace-row b { font-size: 20px; } body .w2-trace-row span { font-size: 16px; color: #4B3D6B; overflow-wrap: anywhere; }
+body .wb-qcard.mcq-q { padding-top: 40px; }
+body .wb-qcard.mcq-q .mcq-zh { font-size: 21px; }
+body .mcq-opts.row .wb-opt.has-img { flex: 1 1 120px; flex-direction: column; align-items: flex-start; min-width: 0; }
+body .mcq-opts.row .wb-opt.has-img .mcq-oimg { max-width: 100%; height: 96px; }
+body .mcq-opts.row .wb-opt.has-img { flex: 1 1 28%; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 6px; padding: 6px; }
+body .mcq-opts.row .wb-opt.has-img .mcq-oimg { flex: 1 0 100%; width: 100%; max-width: none; height: 92px; margin: 2px 0 0; }
+body .mcq-q > img { max-width: 230px; }
+body .mcq-oimg { object-fit: contain; background: #fff; }
+
+/* Question progress segments: many questions wrap onto further lines instead of stretching the screen */
+body .lp-moderow{min-width:0}
+body .lp-qseg{display:flex;flex-wrap:wrap;align-items:center;white-space:nowrap;row-gap:8px;column-gap:12px;min-width:0;max-width:100%;border-radius:18px;box-sizing:border-box}
+body .lp-segs{display:flex;flex-wrap:wrap;gap:6px 5px;flex:1 1 180px;min-width:0;white-space:normal}
+body .lp-seg{flex:none;width:clamp(14px,2.2vw,28px)}
+
+/* html/body must not become scroll containers (overflow-x:hidden turns overflow-y into auto), otherwise position:sticky (app bar, Back bar) never sticks. `clip` hides the horizontal overflow without that side effect. */
+@supports (overflow: clip){html,body{overflow-x:clip;overflow-y:visible}}
+
+/* Workbook writing prompts with a hidden sample answer */
+body .w2-samples{display:grid;gap:12px;margin:8px 0 14px}
+body .w2-sample{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #E4DDF5;border-radius:16px;padding:10px 14px}
+body .w2-sn{width:34px;height:34px;border-radius:50%;background:#7C3AED;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+body .w2-sample img{width:170px;max-width:100%;height:auto;border-radius:10px}
+body .w2-sb{flex:1 1 220px;min-width:0;display:grid;gap:6px}
+body .w2-sw b{font-size:24px;color:#BE185D}body .w2-sp{font-size:18px}
+body .w2-sample summary{cursor:pointer;color:#5B21B6;font-weight:700}
+body .w2-sa{font-size:21px;margin-top:6px;padding:8px 12px;background:#F0FDF4;border-radius:10px;overflow-wrap:anywhere}
+
+/* "Task" box: what the learner has to do (Workbook player) */
+body .wp-task{background:linear-gradient(110deg,#FFF7E6,#FFF1F7);border:2px solid #F9C74F;border-radius:16px;padding:10px 16px;margin:0 0 12px}
+body .wp-task b{display:block;color:#92400E;font-size:14px;letter-spacing:.2px;margin-bottom:2px}
+body .wp-task p{margin:2px 0;font-size:18px;line-height:1.45;color:#2D1B4E;overflow-wrap:anywhere}body .wp-task p.zh{font-size:16px;color:#6B5B8E}
+
+/* Workbook audio: seek bar (replaces the old tip line) */
+body .lp-audio2{flex-wrap:wrap}
+body .wp-seekrow{flex:1 1 100%;display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px;font-weight:700;color:#6B5B8E}
+body .wp-seek{flex:1;min-width:0;height:8px;border-radius:99px;-webkit-appearance:none;appearance:none;cursor:pointer;background:linear-gradient(90deg,#7C3AED var(--p,0%),#E4DAFB var(--p,0%))}
+body .wp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid #7C3AED;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+body .wp-seek::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:4px solid #7C3AED}
+body .wp-tcur,body .wp-tdur{min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* Feature explanations are hidden: the subtitle under each practice title, the description inside each practice-mode card and the banner blurb. */
+body .vp-head p, body .vp-mode p, body .cp-mode p, body .pr2-banner p, body .vh-mode p, body .gp-head p, body .gp-mode p, body .lp-mode p, body .rp-mode p, body .lp-banner p, body .ov-sub { display: none !important; }
+body .vp-mode, body .cp-mode { min-height: 0; }
+
+/* Practice overview: no explanatory lines (hero blurb, skill-card descriptions, Smart Review / HSK Exam / Weekly progress notes). Numbers stay. */
+body .ov-hero p, body .ov-sf > span, body .ov-card > small, body .ov-card .ov-due + small { display: none !important; }
+body .ov-sf { justify-content: flex-end; }
+
+/* Vocabulary practice home: no level/lesson selector row, no "Lesson words" list, no "Skill:" chips, no explanatory notes. */
+body .vp-sel, body .vp-side > .vp-card:first-child, body .vp-chip, body .vp-ring + small, body .vp-side .vp-card > small { display: none !important; }
+
+/* Vocabulary practice home: the right column (progress ring + mistakes to review) is hidden, the mode cards take the full width. */
+body .vp-grid:not(.q) { grid-template-columns: minmax(0, 1fr) !important; }
+body .vp-grid:not(.q) > .vp-side { display: none !important; }
+
+/* Practice overview now has a single column (the exam moved to its own menu item). */
+body .ov-grid { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* Vocabulary exercises: no instruction line under the question title, no sound-effects bell, no side panel in Word Match. */
+body .vp-sub, body button[data-vp="sfx"], body .vp-mside { display: none !important; }
+body .vp-mgrid { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* Vocabulary exercises: hide how-to hints (Sentence Building, Write the Word, listening/choice footers, tip lines under the question). */
+body .vb-h small, body .vb-foot, body .vp-hint, body .vp-tipt, body .vw-imehint, body .vw-tips { display: none !important; }
+
+/* Sentence Building: no "Word tip" card. */
+body .vp-card:has(.vb-tip) { display: none !important; }
+
+/* Sentence Building: the side column is gone, so the exercise uses the full width of the frame. */
+body .vp.vb .vp-grid.q { grid-template-columns: minmax(0, 1fr) !important; }
+body .vp.vb .vp-grid.q > .vp-side { display: none !important; }
+
+/* Write the Word: no banner subtitle / instruction / Enter hint, no side column (progress grid, input guide, answer explanation); the exercise uses the full width. */
+body .vw-bt p, body .vw-instr, body .vw-press { display: none !important; }
+body .vp.vw .vp-grid.q { grid-template-columns: minmax(0, 1fr) !important; }
+body .vp.vw .vp-grid.q > .vp-side { display: none !important; }
+
+/* Character Insights: no side column (related characters, stroke practice); the exercise uses the full width. */
+body .vp-grid.q:has(> .vp-side .vp-strokebtn) { grid-template-columns: minmax(0, 1fr) !important; }
+body .vp-grid.q > .vp-side:has(.vp-strokebtn) { display: none !important; }
+
+/* Every exercise screen (vocabulary, characters, grammar…): the side column is gone, the exercise uses the full width of the frame. */
+body .vp-grid.q:not(:has(> .vp-side .lp-rl)) { grid-template-columns: minmax(0, 1fr) !important; }
+body .vp-grid.q > .vp-side:not(:has(.lp-rl)) { display: none !important; }
+/* (the mock exam keeps its Question Navigator, it is how you jump between questions) */
+
+/* Listening / Reading / Speaking: keep only the Pinyin switch of the (otherwise hidden) side column, shown under the exercise. */
+body .vp-grid.q > .vp-side:has(.lp-py) { display: flex !important; justify-content: flex-end; }
+body .vp-grid.q > .vp-side:has(.lp-py) > :not(.lp-py) { display: none !important; }
+
+/* Practice-mode cards of every skill (Grammar, Listening, Reading, Speaking, Characters, Vocabulary): no description line under the card title. */
+body .gp-desc, body .lp-desc, body .sp-desc, body .cp-desc, body .vp-desc, body .rp-desc, body .gp-mode > span:not(.vp-go), body .lp-mode > span:not(.vp-go), body .rp-mode > span:not(.vp-go) { display: none !important; }
+
+/* Listening / Reading / Speaking exercises: no "related review" badge, no "listen carefully" tip bubble (level/lesson selectors were removed from the top bar; the Pinyin switch sits there instead). */
+body .pr-rel, body .lp-tipb { display: none !important; }
+
+/* Pinyin tick on mode cards: sit below the card artwork instead of covering it */
+body .vp-mode .vp-pyt, body .cp-mode .vp-pyt, body .gp-mode .vp-pyt, body .lp-mode .vp-pyt, body .rp-mode .vp-pyt { margin-top: 22px; align-self: flex-start; }
+body .lp-mode .vp-pyt { margin-top: 44px; }
+body .cp-mode .vp-pyt { margin-top: 30px; }

@@ -1,0 +1,230 @@
+/* ============================================================
+   HANZIINEXTGEN — LOGIN PAGE
+   Scoped styles for /login.html. Reuses design tokens from app.css
+   (:root variables, .brand-mascot-avatar, .brand-name, .btn-primary-cta).
+   ============================================================ */
+
+.login-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at top left, var(--coral-light) 0%, var(--bg-app) 45%);
+}
+
+.login-wrap {
+  width: 100%;
+  max-width: 380px;
+}
+
+.login-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 36px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.login-mascot {
+  width: 64px;
+  height: 64px;
+  font-size: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-full);
+  margin-bottom: 4px;
+}
+
+.login-brand-name {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.login-subtitle {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.login-field input {
+  font-family: var(--font-family);
+  font-size: 14px;
+  padding: 11px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  width: 100%;
+}
+
+.login-field input:focus {
+  border-color: var(--coral-primary);
+  background: var(--bg-card);
+}
+
+.login-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.login-password-wrap input {
+  padding-right: 44px;
+}
+
+.login-toggle-pw {
+  position: absolute;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  font-size: 15px;
+  opacity: 0.7;
+}
+
+.login-toggle-pw:hover {
+  opacity: 1;
+  background: var(--bg-subtle);
+}
+
+.login-error {
+  background: var(--coral-light);
+  border: 1px solid var(--coral-border);
+  color: var(--coral-hover);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+}
+
+.login-submit {
+  width: 100%;
+  justify-content: center;
+  font-size: 15px;
+  padding: 12px 22px;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---- Role tabs (Học viên / Admin) ---- */
+
+.login-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+}
+
+.login-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.login-tab:hover {
+  color: var(--text-primary);
+}
+
+.login-tab.is-active {
+  background: var(--bg-card);
+  color: var(--coral-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* When the Admin tab is active, its own panel restyles the accent to blue
+   so the admin login visually reads as a distinct, more "official" area —
+   without a second page or a separate visual language. */
+#tab-admin.is-active {
+  color: var(--blue-primary);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.login-form[hidden] {
+  display: none;
+}
+
+.login-admin-badge {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue-primary);
+  background: var(--blue-light);
+  border: 1px solid var(--blue-border);
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+}
+
+.login-form--admin .login-field input:focus {
+  border-color: var(--blue-primary);
+}
+
+.login-form--admin .login-error {
+  background: var(--blue-light);
+  border-color: var(--blue-border);
+  color: var(--blue-hover);
+}
+
+.login-submit--admin {
+  background: var(--blue-primary);
+}
+
+.login-submit--admin:hover {
+  background: var(--blue-hover);
+}
+
+@media (max-width: 420px) {
+  .login-card {
+    padding: 28px 22px 26px;
+  }
+}

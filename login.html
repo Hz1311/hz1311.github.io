@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập — HanziiNextGen</title>
+  <!-- Self-hosted fonts (Inter + Noto Sans SC): no Google Fonts CDN -->
+  <link rel="preload" href="/assets/fonts/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles/fonts.css" />
+  <script src="/js/net-guard.js"></script>
+  <script src="/js/hnx-config.js"></script>
+  <script src="/js/vendor/supabase.js"></script>
+  <script src="/js/vendor/home-stats.js"></script>
+  <script src="/js/vendor/level.js"></script>
+  <script src="/js/hnx-gate.js"></script>
+  <script src="/js/hnx-progress.js"></script>
+  <script src="/js/hnx-backend.js"></script>
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#8B5CF6" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HanziiNextGen" />
+  <link rel="apple-touch-icon" href="/assets/brand/pwa/apple-touch-icon.png" />
+  <script src="/js/pwa.js"></script>
+  <link rel="stylesheet" href="/styles/app.css" />
+  <link rel="stylesheet" href="/styles/login.css" />
+  <link rel="stylesheet" href="/styles/typography.css" />
+</head>
+<body class="login-body">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <img class="login-logo" src="/assets/brand/logo.png" alt="HanziiNextGen — Learn Chinese · Practice · Pass HSK" style="width:210px;max-width:70%;height:auto;">
+        <div class="login-subtitle">Đăng nhập để tiếp tục học tiếng Trung</div>
+      </div>
+
+      <div class="login-tabs" role="tablist">
+        <button type="button" class="login-tab is-active" id="tab-learner" role="tab" aria-selected="true" aria-controls="panel-learner">
+          Đăng nhập học viên
+        </button>
+        <button type="button" class="login-tab" id="tab-admin" role="tab" aria-selected="false" aria-controls="panel-admin">
+          Đăng nhập Admin
+        </button>
+      </div>
+
+      <form class="login-form" id="panel-learner" role="tabpanel" aria-labelledby="tab-learner" data-role="LEARNER" novalidate>
+        <div class="login-field">
+          <label for="learner-username">Tên đăng nhập</label>
+          <input type="text" id="learner-username" name="username" autocomplete="username" placeholder="Nhập tên đăng nhập" required />
+        </div>
+
+        <div class="login-field">
+          <label for="learner-password">Mật khẩu</label>
+          <div class="login-password-wrap">
+            <input type="password" id="learner-password" name="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required />
+            <button type="button" class="login-toggle-pw" data-toggle-for="learner-password" aria-label="Hiện/ẩn mật khẩu">👁️</button>
+          </div>
+        </div>
+
+        <div class="login-error" data-error-for="learner" role="alert" hidden></div>
+
+        <button type="submit" class="btn-primary-cta login-submit" data-submit-for="learner">Đăng nhập</button>
+      </form>
+
+      <form class="login-form login-form--admin" id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" data-role="ADMIN" hidden novalidate>
+        <div class="login-admin-badge">🔐 Khu vực quản trị</div>
+
+        <div class="login-field">
+          <label for="admin-username">Tên đăng nhập</label>
+          <input type="text" id="admin-username" name="username" autocomplete="username" placeholder="Nhập tên đăng nhập admin" required />
+        </div>
+
+        <div class="login-field">
+          <label for="admin-password">Mật khẩu</label>
+          <div class="login-password-wrap">
+            <input type="password" id="admin-password" name="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required />
+            <button type="button" class="login-toggle-pw" data-toggle-for="admin-password" aria-label="Hiện/ẩn mật khẩu">👁️</button>
+          </div>
+        </div>
+
+        <div class="login-error" data-error-for="admin" role="alert" hidden></div>
+
+        <button type="submit" class="btn-primary-cta login-submit login-submit--admin" data-submit-for="admin">Đăng nhập Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+/* quiet.css — hide the explanatory sub-lines (taglines, banner subtitles, card descriptions, "how it works" hints) on every screen size.
+ * Titles, questions, answers and feedback are untouched. Delete a selector below to bring its text back. */
+body .brand-sub,
+body .vp-head p, body .cp-head p, body .gp-head p, body .ov-sub, body .lh-en,
+body .lp-banner p, body .pr2-banner p, body .rp-sub, body .page-banner p, body .hm-hero p,
+body .gh-hero-text p, body .gh-card > p,
+body .lp-desc, body .rp-desc, body .gp-desc, body .sp-desc, body .cp-desc, body .vp-desc,
+body .vp-mode p, body .cp-mode p, body .gp-mode p, body .lp-mode p, body .rp-mode p, body .vh-mode p,
+body .lp-mode > span:not(.vp-go), body .rp-mode > span:not(.vp-go), body .gp-mode > span:not(.vp-go),
+body .lp-auto, body .ex-test > span, body .ex-mode > span, body .ex-rules { display: none !important; }
+
+/* Home: no motivational line, weekly progress, today's goal or daily challenge cards. */
+body .hm-greet p, body .hm-card.hm-week, body .hm-card.hm-goal, body .hm-card.hm-chal { display: none !important; }

@@ -1,0 +1,163 @@
+/* ============================================================================
+   HanziiNextGen — Typography system
+   Inter          : English UI, Pinyin (with tone marks), menus, buttons, forms, scores, statistics
+   Noto Sans SC   : Simplified Chinese — dialogues, vocabulary, example sentences, questions, answers, flashcards
+   Fonts are self-hosted (see fonts.css). This file is loaded LAST so it wins over component styles.
+   Only typography is set here: no colours, no layout, no behaviour.
+   ============================================================================ */
+
+:root {
+  /* families — Chinese falls through to Noto Sans SC automatically in mixed English + Chinese text,
+     because Inter has no CJK glyphs; Latin text inside Chinese components falls back to Inter. */
+  --font-ui: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-chinese: 'Noto Sans SC', 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-pinyin: 'Inter', 'Noto Sans SC', sans-serif;
+  --font-family: var(--font-ui);       /* legacy token used by existing components */
+
+  /* scale (desktop) */
+  --fs-page-title: 30px;   --fw-page-title: 700;
+  --fs-section: 24px;      --fw-section: 700;
+  --fs-card-title: 20px;   --fw-card-title: 600;
+  --fs-subheading: 18px;   --fw-subheading: 600;
+  --fs-body: 15px;         --fw-body: 400;
+  --fs-menu: 16px;         --fw-menu: 500;   /* sidebar menu follows the lesson body size (was 14px) */
+  --fs-tab: 14px;          --fw-tab: 600;
+  --fs-button: 14px;       --fw-button: 600;
+  --fs-input: 14px;        --fw-input: 400;
+  --fs-caption: 12px;      --fw-caption: 400;
+  --fs-zh-dialogue: 28px;  --fw-zh-dialogue: 500;
+  --fs-zh-vocab: 30px;     --fw-zh-vocab: 600;
+  --fs-zh-flash: 56px;     --fw-zh-flash: 600;
+  --fs-zh-question: 28px;  --fw-zh-question: 500;
+  --fs-zh-answer: 22px;    --fw-zh-answer: 500;
+  --fs-zh-label: 14px;     --fw-zh-label: 500;
+  --fs-pinyin: 18px;       --fw-pinyin: 500;
+  --fs-meaning: 15px;      --fw-meaning: 400;
+  --lh-body: 1.5;
+  --lh-zh: 1.4;            /* CJK glyphs are taller: avoids clipped / cramped lines */
+}
+
+/* tablet */
+@media (max-width: 1024px) {
+  :root {
+    --fs-page-title: 28px; --fs-section: 22px; --fs-card-title: 19px;
+    --fs-zh-dialogue: 26px; --fs-zh-vocab: 28px; --fs-zh-flash: 52px; --fs-zh-question: 26px; --fs-zh-answer: 21px; --fs-pinyin: 17px;
+  }
+}
+/* phone: smaller, but Chinese stays comfortably readable (>= 20px for answers, >= 22px for sentences) */
+@media (max-width: 640px) {
+  :root {
+    --fs-page-title: 24px; --fs-section: 20px; --fs-card-title: 18px; --fs-subheading: 17px;
+    --fs-zh-dialogue: 22px; --fs-zh-vocab: 26px; --fs-zh-flash: 44px; --fs-zh-question: 22px; --fs-zh-answer: 20px; --fs-pinyin: 16px;
+  }
+}
+
+/* ---------- base ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-body);
+  line-height: var(--lh-body);
+  font-synthesis: none;            /* never fake bold / italic: use the real weights */
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+button, input, select, textarea, optgroup { font-family: inherit; }
+
+/* Chinese text: explicit (lang / class) and the existing Chinese components */
+:lang(zh), :lang(zh-CN), .chinese-text { font-family: var(--font-chinese); line-height: var(--lh-zh); }
+.pinyin-text { font-family: var(--font-pinyin); font-style: normal; }
+/* pinyin must stay Inter even when it sits inside a Chinese component */
+:lang(zh) .pinyin-text, .chinese-text .pinyin-text { font-family: var(--font-pinyin); }
+
+/* icons and emoji keep their own glyphs */
+.nav-icon, .topbar-icon-btn span, [aria-hidden="true"] { font-synthesis: none; }
+
+/* ---------- headings ---------- */
+h1, .banner-title, .page-title { font-size: var(--fs-page-title); font-weight: var(--fw-page-title); line-height: 1.25; }
+h2, .lesson-sec-title, .section-title { font-size: var(--fs-section); font-weight: var(--fw-section); line-height: 1.3; }
+h3, .card-title, .gm-card h2, .gm-card h3, .vp-head-title { font-size: var(--fs-card-title); font-weight: var(--fw-card-title); line-height: 1.35; }
+h4, .lesson-sub-title { font-size: var(--fs-subheading); font-weight: var(--fw-subheading); line-height: 1.4; }
+.banner-subtitle, .banner-content p { font-size: var(--fs-body); font-weight: var(--fw-body); }
+
+/* ---------- navigation, tabs, buttons, forms ---------- */
+.nav-item, .nav-label { font-size: var(--fs-menu); font-weight: var(--fw-menu); }
+.subnav-tab, .pr2-tab, .wb-tab, .vp-filter, .lesson-tab, .mode-pill-btn, #study-tabs a { font-size: var(--fs-tab); font-weight: var(--fw-tab); }
+.btn-primary-cta, .btn-canvas-action, .btn-canvas-primary, .gm-btn, .pr2-btn, .wb-check, .wb-reset, .wb-chk, .wb-next, .card-link-action, .vl-more, .vl-toggle {
+  font-size: var(--fs-button); font-weight: var(--fw-button);
+}
+input, select, textarea, .topbar-search input, .pr2-lesson, .gm-filters select { font-size: var(--fs-input); font-weight: var(--fw-input); }
+.brand-sub, .gm-small, .gm-note, .banner-badge, .metric-percent, kbd, small { font-size: var(--fs-caption); font-weight: var(--fw-caption); }
+.gm-note, .gm-small { font-size: 13px; } /* helper text stays readable */
+
+/* ---------- Chinese: dialogue ---------- */
+.dlg-hanzi, .tt-line, .gm-bubble, .xy-zh, .bc-zh, .hza-glyph + div { font-family: var(--font-chinese); line-height: var(--lh-zh); }
+.dlg-hanzi, .tt-line, .gm-bubble { font-size: var(--fs-zh-dialogue); font-weight: var(--fw-zh-dialogue); }
+.gm-bubble b, .dlg-speaker { font-family: var(--font-ui); }   /* speaker names are Latin-script labels */
+
+/* ---------- Chinese: vocabulary ---------- */
+.vp-item-hanzi, .dlg-word-hanzi, .vl-screen-hz + div, .big-hanzi-display { font-family: var(--font-chinese); line-height: var(--lh-zh); }
+.vp-item-hanzi, .dlg-word-hanzi { font-size: var(--fs-zh-vocab); font-weight: var(--fw-zh-vocab); }
+.vp-ex-zh, .act-zh, .obj-zh { font-size: var(--fs-zh-answer); font-weight: var(--fw-zh-answer); line-height: var(--lh-zh); }
+
+/* ---------- Chinese: flashcard + large display ---------- */
+.fc-zh, .gm-zh, .pr2-hz { font-family: var(--font-chinese); font-size: var(--fs-zh-flash); font-weight: var(--fw-zh-flash); line-height: 1.2; }
+.fc-en { font-size: var(--fs-subheading); font-weight: var(--fw-meaning); }
+
+/* ---------- Chinese: question + answer ---------- */
+.ex-hz, .pr2-sent, .gm-zh.sent { font-family: var(--font-chinese); font-size: var(--fs-zh-question); font-weight: var(--fw-zh-question); line-height: var(--lh-zh); }
+.gm-opt, .pr2-opt, .wb-opt, .ex-opt, .gm-chip-btn, .gm-slot, .gm-tcard, .gm-mm, .mt-hz {
+  font-family: var(--font-chinese); font-size: var(--fs-zh-answer); font-weight: var(--fw-zh-answer); line-height: var(--lh-zh);
+}
+.gm-opt b, .pr2-opt b, .gm-chip-btn em { font-family: var(--font-ui); }
+.gm-slot.role-pinyin, .gm-tcard.role-pinyin { font-family: var(--font-pinyin); }
+.gm-slot.role-en, .gm-tcard.role-en { font-family: var(--font-ui); }
+
+/* ---------- Chinese labels + titles beside English ---------- */
+.dlg-head-zh, .tb-section-label-zh, .dlg-words-title span, .vp-head-title span, .tt-title span, .bc-card em, .wb-card em {
+  font-family: var(--font-chinese); font-weight: var(--fw-zh-label);
+}
+.tb-header-zh, .banner-title-chinese, .hero-lesson-zh { font-family: var(--font-chinese); line-height: var(--lh-zh); }
+
+/* ---------- Pinyin (Inter, with tone marks) ---------- */
+.dlg-pinyin, .vp-item-pinyin, .vp-ex-py, .dlg-word-pinyin, .gm-py, .pr2-py, .ex-py, .fc-py, .tb-header-pinyin, .wb-py, .vl-screen-py, rt {
+  font-family: var(--font-pinyin); font-weight: var(--fw-pinyin); font-style: normal; font-variant-east-asian: normal;
+}
+.fc-py, .pr2-py, .vp-item-pinyin, .dlg-pinyin, .tb-header-pinyin { font-size: var(--fs-pinyin); }
+.gm-py { font-size: 14px; }
+
+/* ---------- English meaning ---------- */
+.vp-item-meaning, .dlg-word-mean, .dlg-word-en, .fc-ex small { font-family: var(--font-ui); font-size: var(--fs-meaning); font-weight: var(--fw-meaning); }
+
+/* Chinese must stay legible in tight spots (game cards, chips): never below the answer size on phones */
+@media (max-width: 640px) {
+  .gm-opt, .gm-chip-btn, .gm-slot, .gm-tcard { line-height: 1.35; }
+}
+
+/* ---------- components whose CSS is injected by a script after this file (Practice, Vocabulary list) ----------
+   "html" in front raises specificity so the system scale wins over the injected rules. */
+html .vl-hz { font-family: var(--font-chinese); font-size: var(--fs-zh-vocab); font-weight: var(--fw-zh-vocab); line-height: var(--lh-zh); }
+html .pr2-hz { font-family: var(--font-chinese); font-size: var(--fs-zh-flash); font-weight: var(--fw-zh-flash); line-height: 1.2; }
+html .pr2-sent { font-family: var(--font-chinese); font-size: var(--fs-zh-question); font-weight: var(--fw-zh-question); line-height: var(--lh-zh); }
+html .pr2-opt { font-family: var(--font-chinese); font-size: var(--fs-zh-answer); font-weight: var(--fw-zh-answer); line-height: var(--lh-zh); }
+html .pr2-opt b { font-family: var(--font-ui); }
+html .pr2-py { font-family: var(--font-pinyin); font-size: var(--fs-pinyin); font-weight: var(--fw-pinyin); }
+html .pr2-pass .hz { font-family: var(--font-chinese); font-size: var(--fs-zh-dialogue); font-weight: var(--fw-zh-dialogue); line-height: var(--lh-zh); }
+html .pr2-banner h1 { font-size: var(--fs-page-title); font-weight: var(--fw-page-title); }
+html .pr2-tab, html .pr2-btn { font-size: var(--fs-tab); font-weight: var(--fw-tab); }
+html .pr2-qhead h2 { font-size: var(--fs-card-title); font-weight: var(--fw-card-title); }
+
+/* ---------- sidebar menu sized to match the lesson content ---------- */
+.nav-item { padding: 11px 14px; line-height: 1.3; }
+.nav-icon { font-size: 20px; width: 26px; }
+.brand-sub { font-size: 12.5px; }
+
+/* Vietnamese learners: draw the Latin letters of Chinese-styled components (answer options, game cards,
+   dialogue lines) with Inter, so diacritics come from one font instead of a Noto Sans SC / Inter mix.
+   Chinese characters still fall through to Noto Sans SC because Inter has no CJK glyphs. */
+:root[data-content-lang="vi"] {
+  --font-chinese: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}

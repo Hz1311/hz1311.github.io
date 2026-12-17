@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HanziiNextGen — Learn Chinese for HSK 3.0 · 学习中文 HSK 3.0</title>
+  <!-- Self-hosted fonts (Inter + Noto Sans SC): no Google Fonts CDN -->
+  <link rel="preload" href="/assets/fonts/inter/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/styles/fonts.css" />
+  <script src="/js/net-guard.js"></script>
+  <script src="/js/hnx-config.js"></script>
+  <script src="/js/vendor/supabase.js"></script>
+  <script src="/js/vendor/home-stats.js"></script>
+  <script src="/js/vendor/level.js"></script>
+  <script src="/js/hnx-gate.js"></script>
+  <script src="/js/hnx-progress.js"></script>
+  <script src="/js/hnx-backend.js"></script>
+  <script src="/js/user-sync.js"></script>
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#8B5CF6" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="HanziiNextGen" />
+  <link rel="apple-touch-icon" href="/assets/brand/pwa/apple-touch-icon.png" />
+  <script src="/js/pwa.js"></script>
+  <link rel="stylesheet" href="/styles/app.css" />
+  <link rel="stylesheet" href="/styles/game.css" />
+  <link rel="stylesheet" href="/styles/home.css" />
+  <link rel="stylesheet" href="/styles/learn.css" />
+  <link rel="stylesheet" href="/styles/lesson-hub.css" />
+  <link rel="stylesheet" href="/styles/typography.css" />
+  <link rel="stylesheet" href="/styles/call.css" />
+  <link rel="stylesheet" href="/styles/fit.css" />
+  <link rel="stylesheet" href="/styles/path.css" />
+  <link rel="stylesheet" href="/styles/path-player.css" />
+  <link rel="stylesheet" href="/styles/mobile.css" />
+  <link rel="stylesheet" href="/styles/quiet.css" />
+</head>
+<body>
+  <div id="app" class="app-layout">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+    <!-- Fixed Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-header">
+        <div class="brand-mascot-avatar"><img src="/assets/brand/logo-mark.png" alt="HanziiNextGen logo"></div>
+        <div class="brand-text">
+          <div class="brand-name">Hanzii<span class="brand-tag">NextGen</span></div>
+          <div class="brand-sub">Tiếng Trung thế hệ mới cho người Việt</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="nav-menu">
+        <a href="#/" class="nav-item" data-route="home">
+          <span class="nav-icon"><img src="/assets/nav/nav-home.png" alt=""></span>
+          <span class="nav-label">Trang chủ</span>
+        </a>
+        <a href="#/curriculum" class="nav-item active" data-route="curriculum">
+          <span class="nav-icon"><img src="/assets/nav/nav-study.png" alt=""></span>
+          <span class="nav-label">Học</span>
+        </a>
+        <a href="#/practice" class="nav-item" data-route="practice">
+          <span class="nav-icon"><img src="/assets/nav/nav-practice.png" alt=""></span>
+          <span class="nav-label">Luyện tập</span>
+        </a>
+        <a href="#/exam" class="nav-item" data-route="exam">
+          <span class="nav-icon"><img src="/assets/practice/ic-exam.png" alt=""></span>
+          <span class="nav-label">Thi thử</span>
+        </a>
+        <a href="#/vocabulary" class="nav-item" data-route="vocabulary">
+          <span class="nav-icon"><img src="/assets/nav/nav-vocab.png" alt=""></span>
+          <span class="nav-label">Từ vựng</span>
+        </a>
+        <a href="#/radicals" class="nav-item" data-route="radicals">
+          <span class="nav-icon"><img src="/assets/nav/nav-radicals.png" alt=""></span>
+          <span class="nav-label">Bộ thủ</span>
+        </a>
+        <a href="#/grammar" class="nav-item" data-route="grammar">
+          <span class="nav-icon">📑</span>
+          <span class="nav-label">Ngữ pháp</span>
+        </a>
+        <a href="#/conversation" class="nav-item" data-route="conversation">
+          <span class="nav-icon">💬</span>
+          <span class="nav-label">Hội thoại</span>
+        </a>
+        <a href="#/path" class="nav-item nav-item-path" data-route="path">
+          <span class="nav-icon"><img src="/assets/nav/nav-study.png" alt=""></span>
+          <span class="nav-label">Lộ trình</span>
+        </a>
+        <a href="#/game" class="nav-item" data-route="game">
+          <span class="nav-icon"><img src="/assets/nav/nav-game.png" alt=""></span>
+          <span class="nav-label">Trò chơi</span>
+        </a>
+        <a href="#/dictionary" class="nav-item" data-route="dictionary">
+          <span class="nav-icon"><img src="/assets/nav/nav-dictionary.png" alt=""></span>
+          <span class="nav-label">Từ điển</span>
+        </a>
+        <a href="#/settings" class="nav-item" data-route="settings">
+          <span class="nav-icon"><img src="/assets/nav/nav-settings.png" alt=""></span>
+          <span class="nav-label">Cài đặt</span>
+        </a>
+        <a href="/admin.html" class="nav-item nav-item-admin" data-route="admin">
+          <span class="nav-icon">🛡️</span>
+          <span class="nav-label">Quản trị</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Bottom Motivational Panda Card -->
+      <div style="margin-top: auto; padding: 14px 4px 6px 4px;">
+        <div style="background: rgba(255,255,255,.35); border: 1px solid rgba(124,58,237,.18); border-radius: 18px; padding: 14px 10px 12px; text-align: center; position: relative; backdrop-filter: blur(2px);">
+          <div style="margin-bottom: 4px;"><img src="/assets/mascot/cheer.png" alt="" style="height:96px;width:auto;filter:drop-shadow(0 4px 8px rgba(124,58,237,.25));"></div>
+          <div style="font-size: 15px; font-weight: 800; color: #4C1D95; letter-spacing:-.2px;">Học từng bước</div>
+          <div style="font-size: 12.5px; font-weight: 600; color: #7C3AED; margin-top: 2px;">Tiến bộ mỗi ngày! 加油!</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Container -->
+    <div class="main-wrapper">
+      <!-- Topbar Header -->
+      <header class="topbar">
+        <button type="button" class="menu-toggle-btn" id="menu-toggle" aria-label="Mở menu">☰</button>
+        <button type="button" class="focus-toggle-btn" id="focus-toggle" aria-label="Ẩn/hiện menu" title="Ẩn/hiện menu trái · Hide/show the left menu (Ctrl+B)">⇤</button>
+
+        <div class="topbar-actions">
+          <!-- Dual Mode Toggle Pill -->
+          <div class="mode-pill-container" title="Chuyển đổi chế độ học">
+            <button type="button" class="mode-pill-btn active" id="btn-mode-a" onclick="window.App.setLearningMode('MODE_A')">
+              Chỉ Hán tự (Pure Hanzi)
+            </button>
+            <button type="button" class="mode-pill-btn" id="btn-mode-b" onclick="window.App.setLearningMode('MODE_B')">
+              Trung – Anh
+            </button>
+          </div>
+
+          <!-- Streak Stat -->
+          <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #EA580C; background: #FFF7ED; padding: 5px 12px; border-radius: 9999px; border: 1px solid #FFEDD5;">
+            <span>🔥</span>
+            <span id="topbar-streak"><b>0</b>-day streak <small class="zh">连续0天</small></span>
+          </div>
+
+          <!-- Level & XP Stat -->
+          <div style="display: flex; align-items: center; gap: 8px; background: #EFF6FF; padding: 5px 12px; border-radius: 9999px; border: 1px solid #DBEAFE;">
+            <span style="font-size: 13px;">🏆</span>
+            <span style="font-size: 12.5px; font-weight: 800; color: #1D4ED8;" id="topbar-level">Lv. 0</span>
+            <div style="width: 50px; height: 6px; background: #BFDBFE; border-radius: 9999px; overflow: hidden;">
+              <div id="topbar-xp-bar" style="width: 0%; height: 100%; background: #2563EB; border-radius: 9999px;"></div>
+            </div>
+            <span style="font-size: 11px; font-weight: 600; color: #60A5FA;" id="topbar-xp">0 / 500 XP</span>
+          </div>
+
+          <!-- Notification Bell with Count -->
+          <button type="button" id="bell-btn" class="topbar-icon-btn" title="Reminders 提醒" aria-label="Reminders 提醒" aria-haspopup="true" aria-expanded="false" style="position: relative;" onclick="window.App.toggleReminders(event)">
+            <span>🔔</span>
+            <span id="bell-badge" hidden style="position: absolute; top: 2px; right: 2px; background: #EF4444; color: #FFFFFF; font-size: 10px; font-weight: 800; min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 9999px; display: flex; align-items: center; justify-content: center; border: 2px solid #FFFFFF;">0</span>
+          </button>
+
+          <!-- User Chip -->
+          <a href="#/settings" class="user-chip" title="Hồ sơ cá nhân">
+            <div class="user-avatar-circle" style="background: #E0E7FF; font-size: 16px;">👨‍🎓</div>
+            <div class="user-meta">
+              <span class="user-meta-name" id="topbar-user-name">Nguyễn Văn A</span>
+              <span class="user-meta-level" id="topbar-user-level">Học viên</span>
+            </div>
+            <span class="user-chevron">∨</span>
+          </a>
+
+          <!-- Logout -->
+          <button type="button" class="topbar-icon-btn" title="Đăng xuất" onclick="window.App.logout()">
+            <span>🚪</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic View Container -->
+      <div id="study-tabs" role="tablist" hidden></div>
+      <main class="content-container" id="main-content">
+        <div class="loading-spinner">Đang tải dữ liệu HanziiNextGen...</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Client Application Script -->
+  <script>
+    (function () {
+      var b = document.body;
+      var close = function () { b.classList.remove('sidebar-open'); };
+      document.getElementById('menu-toggle').addEventListener('click', function () { b.classList.toggle('sidebar-open'); });
+      document.getElementById('sidebar-backdrop').addEventListener('click', close);
+      document.getElementById('sidebar').addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
+      window.addEventListener('hashchange', close);
+      window.addEventListener('resize', function () { if (window.innerWidth > 900) close(); });
+    })();
+  </script>
+  <script src="/js/pinyin-tone-hanzi.js"></script>
+  <script>try { window.I18N_LANG = localStorage.getItem('hnx_lang') === 'VI' ? 'VI' : 'EN'; } catch (e) { window.I18N_LANG = 'EN'; }</script>
+  <script src="/js/bundle.js"></script>
+  <script src="/js/mobile-nav.js"></script>
+  <script>
+  // Hide the left menu for a full-width lesson (remembered in this browser; Ctrl+B toggles)
+  (function () {
+    var KEY = 'hanzii_sidebar_hidden', btn = document.getElementById('focus-toggle');
+    function get() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+    function apply(on, save) {
+      document.body.classList.toggle('sidebar-hidden', on);
+      if (btn) { btn.textContent = on ? '⇥' : '⇤'; var vi = window.I18N_LANG === 'VI'; btn.title = on ? (vi ? 'Hiện menu trái (Ctrl+B)' : 'Show the left menu (Ctrl+B)') : (vi ? 'Ẩn menu trái (Ctrl+B)' : 'Hide the left menu (Ctrl+B)'); }
+      if (save) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} }
+      setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 260);
+    }
+    apply(get(), false);
+    if (btn) btn.addEventListener('click', function () { apply(!document.body.classList.contains('sidebar-hidden'), true); });
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'b') { e.preventDefault(); apply(!document.body.classList.contains('sidebar-hidden'), true); }
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1390 @@
+{
+"HSK3_1": {
+"title": "HSK 1 · Official Sample Paper 官方样卷",
+"minutes": 35,
+"audio": "/exam-audio/hsk1",
+"source": "HSK（一级）样卷 — 中外语言交流合作中心 (CLEC), answers from 样卷答案",
+"questions": [
+{
+"n": 1,
+"sec": "L",
+"part": 1,
+"title": [
+"Listen to the phrase and choose the picture",
+"听短语，选择正确图片"
+],
+"stem": "",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p03_04.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p03_05.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p03_06.jpg",
+"t": "C"
+}
+],
+"answer": 2,
+"explain": "坐飞机。",
+"clip": [
+93.6,
+106.0
+],
+"script": "坐飞机。"
+},
+{
+"n": 2,
+"sec": "L",
+"part": 1,
+"title": [
+"Listen to the phrase and choose the picture",
+"听短语，选择正确图片"
+],
+"stem": "",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p03_07.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p03_08.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p03_09.jpg",
+"t": "C"
+}
+],
+"answer": 0,
+"explain": "不想听。",
+"clip": [
+116.1,
+122.1
+],
+"script": "不想听。"
+},
+{
+"n": 3,
+"sec": "L",
+"part": 1,
+"title": [
+"Listen to the phrase and choose the picture",
+"听短语，选择正确图片"
+],
+"stem": "",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p03_10.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p03_11.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p03_12.jpg",
+"t": "C"
+}
+],
+"answer": 1,
+"explain": "在椅子上。",
+"clip": [
+132.5,
+139.3
+],
+"script": "在椅子上。"
+},
+{
+"n": 4,
+"sec": "L",
+"part": 1,
+"title": [
+"Listen to the phrase and choose the picture",
+"听短语，选择正确图片"
+],
+"stem": "",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p04_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p04_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p04_03.jpg",
+"t": "C"
+}
+],
+"answer": 0,
+"explain": "一杯茶。",
+"clip": [
+149.5,
+155.6
+],
+"script": "一杯茶。"
+},
+{
+"n": 5,
+"sec": "L",
+"part": 1,
+"title": [
+"Listen to the phrase and choose the picture",
+"听短语，选择正确图片"
+],
+"stem": "",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p04_04.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p04_05.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p04_06.jpg",
+"t": "C"
+}
+],
+"answer": 2,
+"explain": "很高兴。",
+"clip": [
+165.9,
+172.2
+],
+"script": "很高兴。"
+},
+{
+"n": 6,
+"sec": "L",
+"part": 2,
+"title": [
+"Listen to the question and choose the right reply",
+"听问题，选择正确回答"
+],
+"stem": "",
+"opts": [
+{
+"t": "星期四",
+"py": "xīngqīsì"
+},
+{
+"t": "三块钱",
+"py": "sān kuài qián"
+},
+{
+"t": "五口人",
+"py": "wǔ kǒu rén"
+}
+],
+"answer": 2,
+"explain": "你家有几口人？",
+"clip": [
+217.2,
+231.0
+],
+"script": "你家有几口人？"
+},
+{
+"n": 7,
+"sec": "L",
+"part": 2,
+"title": [
+"Listen to the question and choose the right reply",
+"听问题，选择正确回答"
+],
+"stem": "",
+"opts": [
+{
+"t": "前边",
+"py": "qiánbian"
+},
+{
+"t": "做饭",
+"py": "zuò fàn"
+},
+{
+"t": "不客气",
+"py": "bú kèqi"
+}
+],
+"answer": 0,
+"explain": "",
+"clip": [
+246.0,
+252.1
+],
+"script": ""
+},
+{
+"n": 8,
+"sec": "L",
+"part": 2,
+"title": [
+"Listen to the question and choose the right reply",
+"听问题，选择正确回答"
+],
+"stem": "",
+"opts": [
+{
+"t": "不会",
+"py": "bú huì"
+},
+{
+"t": "写字",
+"py": "xiě zì"
+},
+{
+"t": "昨天晚上",
+"py": "zuótiān wǎnshang"
+}
+],
+"answer": 0,
+"explain": "你会开车吗？",
+"clip": [
+267.2,
+274.5
+],
+"script": "你会开车吗？"
+},
+{
+"n": 9,
+"sec": "L",
+"part": 2,
+"title": [
+"Listen to the question and choose the right reply",
+"听问题，选择正确回答"
+],
+"stem": "",
+"opts": [
+{
+"t": "好玩儿",
+"py": "hǎowánr"
+},
+{
+"t": "玩电脑",
+"py": "wán diànnǎo"
+},
+{
+"t": "上大学了",
+"py": "shàng dàxué le"
+}
+],
+"answer": 1,
+"explain": "儿子在做什么呢？",
+"clip": [
+289.5,
+297.5
+],
+"script": "儿子在做什么呢？"
+},
+{
+"n": 10,
+"sec": "L",
+"part": 2,
+"title": [
+"Listen to the question and choose the right reply",
+"听问题，选择正确回答"
+],
+"stem": "",
+"opts": [
+{
+"t": "汉语课",
+"py": "Hànyǔ kè"
+},
+{
+"t": "男学生",
+"py": "nán xuésheng"
+},
+{
+"t": "我也不认识",
+"py": "wǒ yě bú rènshi"
+}
+],
+"answer": 2,
+"explain": "这个汉字怎么读？",
+"clip": [
+312.6,
+321.1
+],
+"script": "这个汉字怎么读？"
+},
+{
+"n": 11,
+"sec": "L",
+"part": 3,
+"title": [
+"Listen to the dialogue and choose the matching picture",
+"听对话，选择最匹配的图片"
+],
+"stem": "",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p06_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p06_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p06_03.jpg",
+"t": "C"
+},
+{
+"img": "/assets/exam/hsk1/p06_04.jpg",
+"t": "D"
+},
+{
+"img": "/assets/exam/hsk1/p06_05.jpg",
+"t": "E"
+},
+{
+"img": "/assets/exam/hsk1/p06_06.jpg",
+"t": "F"
+}
+],
+"answer": 4,
+"explain": "这家超市的东西很便宜。/ 对，东西也很多！",
+"clip": [
+375.8,
+398.8
+],
+"script": "这家超市的东西很便宜。/ 对，东西也很多！"
+},
+{
+"n": 12,
+"sec": "L",
+"part": 3,
+"title": [
+"Listen to the dialogue and choose the matching picture",
+"听对话，选择最匹配的图片"
+],
+"stem": "",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p06_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p06_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p06_03.jpg",
+"t": "C"
+},
+{
+"img": "/assets/exam/hsk1/p06_04.jpg",
+"t": "D"
+},
+{
+"img": "/assets/exam/hsk1/p06_05.jpg",
+"t": "E"
+},
+{
+"img": "/assets/exam/hsk1/p06_06.jpg",
+"t": "F"
+}
+],
+"answer": 5,
+"explain": "七点了，起床吧！/ 我还想睡呢！/ 我们今天不上课！",
+"clip": [
+414.6,
+433.7
+],
+"script": "七点了，起床吧！/ 我还想睡呢！/ 我们今天不上课！"
+},
+{
+"n": 13,
+"sec": "L",
+"part": 3,
+"title": [
+"Listen to the dialogue and choose the matching picture",
+"听对话，选择最匹配的图片"
+],
+"stem": "",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p06_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p06_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p06_03.jpg",
+"t": "C"
+},
+{
+"img": "/assets/exam/hsk1/p06_04.jpg",
+"t": "D"
+},
+{
+"img": "/assets/exam/hsk1/p06_05.jpg",
+"t": "E"
+},
+{
+"img": "/assets/exam/hsk1/p06_06.jpg",
+"t": "F"
+}
+],
+"answer": 1,
+"explain": "你喜欢吗？/ 喜欢，谢谢！",
+"clip": [
+448.7,
+460.1
+],
+"script": "你喜欢吗？/ 喜欢，谢谢！"
+},
+{
+"n": 14,
+"sec": "L",
+"part": 3,
+"title": [
+"Listen to the dialogue and choose the matching picture",
+"听对话，选择最匹配的图片"
+],
+"stem": "",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p06_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p06_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p06_03.jpg",
+"t": "C"
+},
+{
+"img": "/assets/exam/hsk1/p06_04.jpg",
+"t": "D"
+},
+{
+"img": "/assets/exam/hsk1/p06_05.jpg",
+"t": "E"
+},
+{
+"img": "/assets/exam/hsk1/p06_06.jpg",
+"t": "F"
+}
+],
+"answer": 3,
+"explain": "看，这里有一只猫。/ 我看见了，它真小！",
+"clip": [
+475.2,
+490.9
+],
+"script": "看，这里有一只猫。/ 我看见了，它真小！"
+},
+{
+"n": 15,
+"sec": "L",
+"part": 3,
+"title": [
+"Listen to the dialogue and choose the matching picture",
+"听对话，选择最匹配的图片"
+],
+"stem": "",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p06_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p06_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p06_03.jpg",
+"t": "C"
+},
+{
+"img": "/assets/exam/hsk1/p06_04.jpg",
+"t": "D"
+},
+{
+"img": "/assets/exam/hsk1/p06_05.jpg",
+"t": "E"
+},
+{
+"img": "/assets/exam/hsk1/p06_06.jpg",
+"t": "F"
+}
+],
+"answer": 0,
+"explain": "老师，我有一个问题。/ 好的，你请说！",
+"clip": [
+505.8,
+519.2
+],
+"script": "老师，我有一个问题。/ 好的，你请说！"
+},
+{
+"n": 16,
+"sec": "L",
+"part": 4,
+"title": [
+"Listen to the sentence and question, choose the answer",
+"听句子和问题，选择正确答案"
+],
+"stem": "",
+"opts": [
+{
+"t": "病了",
+"py": "bìng le"
+},
+{
+"t": "没来上学",
+"py": "méi lái shàngxué"
+},
+{
+"t": "不想睡觉",
+"py": "bù xiǎng shuìjiào"
+}
+],
+"answer": 0,
+"explain": "小张生病了，今天没来公司。问：小张怎么了？",
+"clip": [
+586.3,
+612.7
+],
+"script": "小张生病了，今天没来公司。问：小张怎么了？"
+},
+{
+"n": 17,
+"sec": "L",
+"part": 4,
+"title": [
+"Listen to the sentence and question, choose the answer",
+"听句子和问题，选择正确答案"
+],
+"stem": "",
+"opts": [
+{
+"t": "卖车",
+"py": "mài chē"
+},
+{
+"t": "打电话",
+"py": "dǎ diànhuà"
+},
+{
+"t": "找手机",
+"py": "zhǎo shǒujī"
+}
+],
+"answer": 1,
+"explain": "喂，您好，是王月女士吗？问：说话人正在做什么？",
+"clip": [
+628.0,
+648.6
+],
+"script": "喂，您好，是王月女士吗？问：说话人正在做什么？"
+},
+{
+"n": 18,
+"sec": "L",
+"part": 4,
+"title": [
+"Listen to the sentence and question, choose the answer",
+"听句子和问题，选择正确答案"
+],
+"stem": "",
+"opts": [
+{
+"t": "很新",
+"py": "hěn xīn"
+},
+{
+"t": "太贵了",
+"py": "tài guì le"
+},
+{
+"t": "不好看",
+"py": "bù hǎokàn"
+}
+],
+"answer": 2,
+"explain": "这件衣服不好看。问：那件衣服怎么样？",
+"clip": [
+664.1,
+681.6
+],
+"script": "这件衣服不好看。问：那件衣服怎么样？"
+},
+{
+"n": 19,
+"sec": "L",
+"part": 4,
+"title": [
+"Listen to the sentence and question, choose the answer",
+"听句子和问题，选择正确答案"
+],
+"stem": "",
+"opts": [
+{
+"t": "学校里边",
+"py": "xuéxiào lǐbian"
+},
+{
+"t": "医院后边",
+"py": "yīyuàn hòubian"
+},
+{
+"t": "超市后面",
+"py": "chāoshì hòumiàn"
+}
+],
+"answer": 0,
+"explain": "那家饺子店在学校里边。问：那家店在哪儿？",
+"clip": [
+696.8,
+716.3
+],
+"script": "那家饺子店在学校里边。问：那家店在哪儿？"
+},
+{
+"n": 20,
+"sec": "L",
+"part": 4,
+"title": [
+"Listen to the sentence and question, choose the answer",
+"听句子和问题，选择正确答案"
+],
+"stem": "",
+"opts": [
+{
+"t": "一个月",
+"py": "yí gè yuè"
+},
+{
+"t": "三个月",
+"py": "sān gè yuè"
+},
+{
+"t": "六个月",
+"py": "liù gè yuè"
+}
+],
+"answer": 2,
+"explain": "哥哥去中国学习半年了，我很想他。问：哥哥去中国几个月了？",
+"clip": [
+731.4,
+756.4
+],
+"script": "哥哥去中国学习半年了，我很想他。问：哥哥去中国几个月了？"
+},
+{
+"n": 21,
+"sec": "R",
+"part": 1,
+"title": [
+"Read the sentence and choose the picture",
+"看句子，选择正确图片"
+],
+"stem": "<div class=\"ex-zh\">王先生，再见。</div><div class=\"ex-py\">Wáng xiānsheng, zàijiàn.</div>",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p10_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p10_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p10_03.jpg",
+"t": "C"
+},
+{
+"img": "/assets/exam/hsk1/p10_04.jpg",
+"t": "D"
+},
+{
+"img": "/assets/exam/hsk1/p10_05.jpg",
+"t": "E"
+},
+{
+"img": "/assets/exam/hsk1/p10_06.jpg",
+"t": "F"
+}
+],
+"answer": 5,
+"explain": "王先生，再见。"
+},
+{
+"n": 22,
+"sec": "R",
+"part": 1,
+"title": [
+"Read the sentence and choose the picture",
+"看句子，选择正确图片"
+],
+"stem": "<div class=\"ex-zh\">弟弟很爱唱歌。</div><div class=\"ex-py\">Dìdi hěn ài chàng gē.</div>",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p10_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p10_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p10_03.jpg",
+"t": "C"
+},
+{
+"img": "/assets/exam/hsk1/p10_04.jpg",
+"t": "D"
+},
+{
+"img": "/assets/exam/hsk1/p10_05.jpg",
+"t": "E"
+},
+{
+"img": "/assets/exam/hsk1/p10_06.jpg",
+"t": "F"
+}
+],
+"answer": 0,
+"explain": "弟弟很爱唱歌。"
+},
+{
+"n": 23,
+"sec": "R",
+"part": 1,
+"title": [
+"Read the sentence and choose the picture",
+"看句子，选择正确图片"
+],
+"stem": "<div class=\"ex-zh\">早饭吃鸡蛋和牛奶，怎么样？</div><div class=\"ex-py\">Zǎofàn chī jīdàn hé niúnǎi, zěnmeyàng?</div>",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p10_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p10_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p10_03.jpg",
+"t": "C"
+},
+{
+"img": "/assets/exam/hsk1/p10_04.jpg",
+"t": "D"
+},
+{
+"img": "/assets/exam/hsk1/p10_05.jpg",
+"t": "E"
+},
+{
+"img": "/assets/exam/hsk1/p10_06.jpg",
+"t": "F"
+}
+],
+"answer": 3,
+"explain": "早饭吃鸡蛋和牛奶，怎么样？"
+},
+{
+"n": 24,
+"sec": "R",
+"part": 1,
+"title": [
+"Read the sentence and choose the picture",
+"看句子，选择正确图片"
+],
+"stem": "<div class=\"ex-zh\">今天是妹妹上小学的第一天。</div><div class=\"ex-py\">Jīntiān shì mèimei shàng xiǎoxué de dì-yī tiān.</div>",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p10_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p10_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p10_03.jpg",
+"t": "C"
+},
+{
+"img": "/assets/exam/hsk1/p10_04.jpg",
+"t": "D"
+},
+{
+"img": "/assets/exam/hsk1/p10_05.jpg",
+"t": "E"
+},
+{
+"img": "/assets/exam/hsk1/p10_06.jpg",
+"t": "F"
+}
+],
+"answer": 1,
+"explain": "今天是妹妹上小学的第一天。"
+},
+{
+"n": 25,
+"sec": "R",
+"part": 1,
+"title": [
+"Read the sentence and choose the picture",
+"看句子，选择正确图片"
+],
+"stem": "<div class=\"ex-zh\">早上下雨了，有点儿冷。</div><div class=\"ex-py\">Zǎoshang xià yǔ le, yǒudiǎnr lěng.</div>",
+"opts": [
+{
+"img": "/assets/exam/hsk1/p10_01.jpg",
+"t": "A"
+},
+{
+"img": "/assets/exam/hsk1/p10_02.jpg",
+"t": "B"
+},
+{
+"img": "/assets/exam/hsk1/p10_03.jpg",
+"t": "C"
+},
+{
+"img": "/assets/exam/hsk1/p10_04.jpg",
+"t": "D"
+},
+{
+"img": "/assets/exam/hsk1/p10_05.jpg",
+"t": "E"
+},
+{
+"img": "/assets/exam/hsk1/p10_06.jpg",
+"t": "F"
+}
+],
+"answer": 2,
+"explain": "早上下雨了，有点儿冷。"
+},
+{
+"n": 26,
+"sec": "R",
+"part": 2,
+"title": [
+"Choose the best reply",
+"选择正确的回答"
+],
+"stem": "<div class=\"ex-zh\">她是谁？</div><div class=\"ex-py\">Tā shì shéi?</div>",
+"opts": [
+{
+"t": "2500元。",
+"py": "2500 yuán."
+},
+{
+"t": "坐出租车。",
+"py": "Zuò chūzūchē."
+},
+{
+"t": "十岁了。",
+"py": "Shí suì le."
+},
+{
+"t": "我女朋友。",
+"py": "Wǒ nǚpéngyou."
+},
+{
+"t": "没关系。",
+"py": "Méi guānxi."
+},
+{
+"t": "好的，谢谢！",
+"py": "Hǎo de, xièxie!"
+}
+],
+"answer": 3,
+"explain": "她是谁？"
+},
+{
+"n": 27,
+"sec": "R",
+"part": 2,
+"title": [
+"Choose the best reply",
+"选择正确的回答"
+],
+"stem": "<div class=\"ex-zh\">对不起。</div><div class=\"ex-py\">Duìbuqǐ.</div>",
+"opts": [
+{
+"t": "2500元。",
+"py": "2500 yuán."
+},
+{
+"t": "坐出租车。",
+"py": "Zuò chūzūchē."
+},
+{
+"t": "十岁了。",
+"py": "Shí suì le."
+},
+{
+"t": "我女朋友。",
+"py": "Wǒ nǚpéngyou."
+},
+{
+"t": "没关系。",
+"py": "Méi guānxi."
+},
+{
+"t": "好的，谢谢！",
+"py": "Hǎo de, xièxie!"
+}
+],
+"answer": 4,
+"explain": "对不起。"
+},
+{
+"n": 28,
+"sec": "R",
+"part": 2,
+"title": [
+"Choose the best reply",
+"选择正确的回答"
+],
+"stem": "<div class=\"ex-zh\">你女儿多大了？</div><div class=\"ex-py\">Nǐ nǚ'ér duō dà le?</div>",
+"opts": [
+{
+"t": "2500元。",
+"py": "2500 yuán."
+},
+{
+"t": "坐出租车。",
+"py": "Zuò chūzūchē."
+},
+{
+"t": "十岁了。",
+"py": "Shí suì le."
+},
+{
+"t": "我女朋友。",
+"py": "Wǒ nǚpéngyou."
+},
+{
+"t": "没关系。",
+"py": "Méi guānxi."
+},
+{
+"t": "好的，谢谢！",
+"py": "Hǎo de, xièxie!"
+}
+],
+"answer": 2,
+"explain": "你女儿多大了？"
+},
+{
+"n": 29,
+"sec": "R",
+"part": 2,
+"title": [
+"Choose the best reply",
+"选择正确的回答"
+],
+"stem": "<div class=\"ex-zh\">你怎么回学校？</div><div class=\"ex-py\">Nǐ zěnme huí xuéxiào?</div>",
+"opts": [
+{
+"t": "2500元。",
+"py": "2500 yuán."
+},
+{
+"t": "坐出租车。",
+"py": "Zuò chūzūchē."
+},
+{
+"t": "十岁了。",
+"py": "Shí suì le."
+},
+{
+"t": "我女朋友。",
+"py": "Wǒ nǚpéngyou."
+},
+{
+"t": "没关系。",
+"py": "Méi guānxi."
+},
+{
+"t": "好的，谢谢！",
+"py": "Hǎo de, xièxie!"
+}
+],
+"answer": 1,
+"explain": "你怎么回学校？"
+},
+{
+"n": 30,
+"sec": "R",
+"part": 2,
+"title": [
+"Choose the best reply",
+"选择正确的回答"
+],
+"stem": "<div class=\"ex-zh\">请问，这个电视多少钱？</div><div class=\"ex-py\">Qǐngwèn, zhège diànshì duōshao qián?</div>",
+"opts": [
+{
+"t": "2500元。",
+"py": "2500 yuán."
+},
+{
+"t": "坐出租车。",
+"py": "Zuò chūzūchē."
+},
+{
+"t": "十岁了。",
+"py": "Shí suì le."
+},
+{
+"t": "我女朋友。",
+"py": "Wǒ nǚpéngyou."
+},
+{
+"t": "没关系。",
+"py": "Méi guānxi."
+},
+{
+"t": "好的，谢谢！",
+"py": "Hǎo de, xièxie!"
+}
+],
+"answer": 0,
+"explain": "请问，这个电视多少钱？"
+},
+{
+"n": 31,
+"sec": "R",
+"part": 3,
+"title": [
+"Choose the word that fits the blank",
+"选词填空"
+],
+"stem": "<div class=\"ex-zh\">今天书店里有（　）多小朋友。</div><div class=\"ex-py\">Jīntiān shūdiàn lǐ yǒu (   ) duō xiǎopéngyou.</div>",
+"opts": [
+{
+"t": "上午",
+"py": "shàngwǔ"
+},
+{
+"t": "漂亮",
+"py": "piàoliang"
+},
+{
+"t": "休息",
+"py": "xiūxi"
+},
+{
+"t": "叫",
+"py": "jiào"
+},
+{
+"t": "事",
+"py": "shì"
+},
+{
+"t": "很",
+"py": "hěn"
+}
+],
+"answer": 5,
+"explain": "今天书店里有【很】多小朋友。"
+},
+{
+"n": 32,
+"sec": "R",
+"part": 3,
+"title": [
+"Choose the word that fits the blank",
+"选词填空"
+],
+"stem": "<div class=\"ex-zh\">他们（　）学了中文。</div><div class=\"ex-py\">Tāmen (   ) xué le Zhōngwén.</div>",
+"opts": [
+{
+"t": "上午",
+"py": "shàngwǔ"
+},
+{
+"t": "漂亮",
+"py": "piàoliang"
+},
+{
+"t": "休息",
+"py": "xiūxi"
+},
+{
+"t": "叫",
+"py": "jiào"
+},
+{
+"t": "事",
+"py": "shì"
+},
+{
+"t": "很",
+"py": "hěn"
+}
+],
+"answer": 0,
+"explain": "他们【上午】学了中文。"
+},
+{
+"n": 33,
+"sec": "R",
+"part": 3,
+"title": [
+"Choose the word that fits the blank",
+"选词填空"
+],
+"stem": "<div class=\"ex-zh\">我觉得第二个杯子（　），买那个吧。</div><div class=\"ex-py\">Wǒ juéde dì-èr gè bēizi (   ), mǎi nàge ba.</div>",
+"opts": [
+{
+"t": "上午",
+"py": "shàngwǔ"
+},
+{
+"t": "漂亮",
+"py": "piàoliang"
+},
+{
+"t": "休息",
+"py": "xiūxi"
+},
+{
+"t": "叫",
+"py": "jiào"
+},
+{
+"t": "事",
+"py": "shì"
+},
+{
+"t": "很",
+"py": "hěn"
+}
+],
+"answer": 1,
+"explain": "我觉得第二个杯子【漂亮】，买那个吧。"
+},
+{
+"n": 34,
+"sec": "R",
+"part": 3,
+"title": [
+"Choose the word that fits the blank",
+"选词填空"
+],
+"stem": "<div class=\"ex-zh\">下课，同学们（　）一下。</div><div class=\"ex-py\">Xiàkè, tóngxuémen (   ) yíxià.</div>",
+"opts": [
+{
+"t": "上午",
+"py": "shàngwǔ"
+},
+{
+"t": "漂亮",
+"py": "piàoliang"
+},
+{
+"t": "休息",
+"py": "xiūxi"
+},
+{
+"t": "叫",
+"py": "jiào"
+},
+{
+"t": "事",
+"py": "shì"
+},
+{
+"t": "很",
+"py": "hěn"
+}
+],
+"answer": 2,
+"explain": "下课，同学们【休息】一下。"
+},
+{
+"n": 35,
+"sec": "R",
+"part": 3,
+"title": [
+"Choose the word that fits the blank",
+"选词填空"
+],
+"stem": "<div class=\"ex-zh\">A：你说什么？我没听见。<br>B：我说，我明天白天有（　），不能来了。</div><div class=\"ex-py\">A: Nǐ shuō shénme? Wǒ méi tīngjiàn. B: Wǒ shuō, wǒ míngtiān báitiān yǒu (   ), bù néng lái le.</div>",
+"opts": [
+{
+"t": "上午",
+"py": "shàngwǔ"
+},
+{
+"t": "漂亮",
+"py": "piàoliang"
+},
+{
+"t": "休息",
+"py": "xiūxi"
+},
+{
+"t": "叫",
+"py": "jiào"
+},
+{
+"t": "事",
+"py": "shì"
+},
+{
+"t": "很",
+"py": "hěn"
+}
+],
+"answer": 4,
+"explain": "A：你说什么？我没听见。<br>B：我说，我明天白天有【事】，不能来了。"
+},
+{
+"n": 36,
+"sec": "R",
+"part": 4,
+"title": [
+"Read the text and answer the question",
+"阅读短文，选择正确答案"
+],
+"stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">它叫多多，是我的好朋友，也是我的家人。</div><div class=\"ex-py\">Tā jiào Duōduo, shì wǒ de hǎopéngyou, yě shì wǒ de jiārén.</div></div><div class=\"ex-q\">★ “多多”是：</div>",
+"opts": [
+{
+"t": "小学生",
+"py": "xiǎoxuéshēng"
+},
+{
+"t": "他的家人",
+"py": "tā de jiārén"
+},
+{
+"t": "他男朋友",
+"py": "tā nánpéngyou"
+}
+],
+"answer": 1,
+"explain": "它叫多多，是我的好朋友，也是我的家人。"
+},
+{
+"n": 37,
+"sec": "R",
+"part": 4,
+"title": [
+"Read the text and answer the question",
+"阅读短文，选择正确答案"
+],
+"stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">我星期天不上班，要和孩子去看电影。</div><div class=\"ex-py\">Wǒ xīngqītiān bú shàngbān, yào hé háizi qù kàn diànyǐng.</div></div><div class=\"ex-q\">★ 他星期天要：</div>",
+"opts": [
+{
+"t": "上班",
+"py": "shàngbān"
+},
+{
+"t": "看电影",
+"py": "kàn diànyǐng"
+},
+{
+"t": "见同学",
+"py": "jiàn tóngxué"
+}
+],
+"answer": 1,
+"explain": "我星期天不上班，要和孩子去看电影。"
+},
+{
+"n": 38,
+"sec": "R",
+"part": 4,
+"title": [
+"Read the text and answer the question",
+"阅读短文，选择正确答案"
+],
+"stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">妈妈中午做了面条儿，大家都觉得好吃。</div><div class=\"ex-py\">Māma zhōngwǔ zuòle miàntiáor, dàjiā dōu juéde hǎochī.</div></div><div class=\"ex-q\">★ 大家觉得什么好吃？</div>",
+"opts": [
+{
+"t": "包子",
+"py": "bāozi"
+},
+{
+"t": "面包",
+"py": "miànbāo"
+},
+{
+"t": "面条儿",
+"py": "miàntiáor"
+}
+],
+"answer": 2,
+"explain": "妈妈中午做了面条儿，大家都觉得好吃。"
+},
+{
+"n": 39,
+"sec": "R",
+"part": 4,
+"title": [
+"Read the text and answer the question",
+"阅读短文，选择正确答案"
+],
+"stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">八点太早了，我们九点半见吧。</div><div class=\"ex-py\">Bā diǎn tài zǎo le, wǒmen jiǔ diǎn bàn jiàn ba.</div></div><div class=\"ex-q\">★ 他想几点见？</div>",
+"opts": [
+{
+"t": "8:00",
+"py": ""
+},
+{
+"t": "9:00",
+"py": ""
+},
+{
+"t": "9:30",
+"py": ""
+}
+],
+"answer": 2,
+"explain": "八点太早了，我们九点半见吧。"
+},
+{
+"n": 40,
+"sec": "R",
+"part": 4,
+"title": [
+"Read the text and answer the question",
+"阅读短文，选择正确答案"
+],
+"stem": "<div class=\"ex-pass\"><div class=\"ex-zh2\">我姐姐是医生，她工作很忙。</div><div class=\"ex-py\">Wǒ jiějie shì yīshēng, tā gōngzuò hěn máng.</div></div><div class=\"ex-q\">★ 姐姐：</div>",
+"opts": [
+{
+"t": "工作忙",
+"py": "gōngzuò máng"
+},
+{
+"t": "还在读书",
+"py": "hái zài dúshū"
+},
+{
+"t": "到国外了",
+"py": "dào guówài le"
+}
+],
+"answer": 0,
+"explain": "我姐姐是医生，她工作很忙。"
+}
+]
+}
+}

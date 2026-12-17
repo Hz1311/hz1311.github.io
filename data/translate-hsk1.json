@@ -1,0 +1,903 @@
+{
+ "source": "LUYỆN DỊCH HSK1 THEO CHỦ ĐỀ (trunghoctiengtrung) — reference answers; English lines written for this app",
+ "topics": [
+  {
+   "id": "intro",
+   "title": {
+    "vi": "Giới thiệu bản thân",
+    "en": "Introducing yourself",
+    "zh": "自我介绍"
+   },
+   "sents": [
+    {
+     "vi": "Chào mọi người, tôi là Tiểu Mai.",
+     "en": "Hello everyone, I'm Xiaomei.",
+     "zh": "大家好，我是小梅。",
+     "py": "Dàjiā hǎo, wǒ shì Xiǎoméi.",
+     "tok": [
+      "大家好",
+      "我",
+      "是",
+      "小梅"
+     ]
+    },
+    {
+     "vi": "Năm nay tôi 22 tuổi.",
+     "en": "I'm 22 years old this year.",
+     "zh": "今年我二十二岁。",
+     "py": "Jīnnián wǒ èrshí'èr suì.",
+     "tok": [
+      "今年",
+      "我",
+      "二十二",
+      "岁"
+     ]
+    },
+    {
+     "vi": "Tôi là người Việt Nam.",
+     "en": "I'm Vietnamese.",
+     "zh": "我是越南人。",
+     "py": "Wǒ shì Yuènán rén.",
+     "tok": [
+      "我",
+      "是",
+      "越南",
+      "人"
+     ]
+    },
+    {
+     "vi": "Quê tôi ở Bắc Giang, hiện tại đang sống ở Hà Nội.",
+     "en": "My hometown is Bac Giang, and I now live in Hanoi.",
+     "zh": "我的老家是北江，现在住在河内。",
+     "py": "Wǒ de lǎojiā shì Běijiāng, xiànzài zhù zài Hénèi.",
+     "tok": [
+      "我",
+      "的",
+      "老家",
+      "是",
+      "北江",
+      "现在",
+      "住",
+      "在",
+      "河内"
+     ]
+    },
+    {
+     "vi": "Gia đình tôi gồm có 4 người: bố, mẹ, em gái và tôi.",
+     "en": "There are four people in my family: Dad, Mom, my younger sister and me.",
+     "zh": "我家有四口人：爸爸、妈妈、妹妹和我。",
+     "py": "Wǒ jiā yǒu sì kǒu rén: bàba, māma, mèimei hé wǒ.",
+     "tok": [
+      "我",
+      "家",
+      "有",
+      "四",
+      "口",
+      "人",
+      "爸爸",
+      "妈妈",
+      "妹妹",
+      "和",
+      "我"
+     ]
+    },
+    {
+     "vi": "Bố tôi là giáo viên, mẹ tôi là bác sĩ còn em gái và tôi đều là học sinh.",
+     "en": "My dad is a teacher, my mom is a doctor, and my sister and I are both students.",
+     "zh": "我爸爸是老师、妈妈是医生、妹妹和我都是学生。",
+     "py": "Wǒ bàba shì lǎoshī, māma shì yīshēng, mèimei hé wǒ dōu shì xuéshēng.",
+     "tok": [
+      "我",
+      "爸爸",
+      "是",
+      "老师",
+      "妈妈",
+      "是",
+      "医生",
+      "妹妹",
+      "和",
+      "我",
+      "都",
+      "是",
+      "学生"
+     ]
+    },
+    {
+     "vi": "Tôi có nhiều sở thích như nghe nhạc, hát, đọc sách, chụp ảnh.",
+     "en": "I have many hobbies, such as listening to music, singing, reading and taking photos.",
+     "zh": "我有很多爱好，比如：听音乐、唱歌、看书、拍照。",
+     "py": "Wǒ yǒu hěn duō àihào, bǐrú: tīng yīnyuè, chànggē, kànshū, pāizhào.",
+     "tok": [
+      "我",
+      "有",
+      "很多",
+      "爱好",
+      "比如",
+      "听",
+      "音乐",
+      "唱歌",
+      "看书",
+      "拍照"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "family",
+   "title": {
+    "vi": "Giới thiệu gia đình",
+    "en": "My family",
+    "zh": "介绍家人"
+   },
+   "sents": [
+    {
+     "vi": "Tôi là Châu Minh.",
+     "en": "I'm Zhou Ming.",
+     "zh": "我是周明。",
+     "py": "Wǒ shì Zhōu Míng.",
+     "tok": [
+      "我",
+      "是",
+      "周明"
+     ]
+    },
+    {
+     "vi": "Năm nay tôi 24 tuổi.",
+     "en": "I'm 24 years old this year.",
+     "zh": "今年二十四岁。",
+     "py": "Jīnnián èrshísì suì.",
+     "tok": [
+      "今年",
+      "二十四",
+      "岁"
+     ]
+    },
+    {
+     "vi": "Nhà tôi gồm có 5 người: bố, mẹ, chị gái, anh trai và tôi.",
+     "en": "There are five people in my family: Dad, Mom, my older sister, my older brother and me.",
+     "zh": "我家有五口人：爸爸、妈妈、姐姐、哥哥和我。",
+     "py": "Wǒ jiā yǒu wǔ kǒu rén: bàba, māma, jiějie, gēge hé wǒ.",
+     "tok": [
+      "我",
+      "家",
+      "有",
+      "五",
+      "口",
+      "人",
+      "爸爸",
+      "妈妈",
+      "姐姐",
+      "哥哥",
+      "和",
+      "我"
+     ]
+    },
+    {
+     "vi": "Bố tôi năm nay 60 tuổi, là giáo viên đã nghỉ hưu.",
+     "en": "My dad is 60 this year, a retired teacher.",
+     "zh": "我爸爸今年六十岁，是退休老师。",
+     "py": "Wǒ bàba jīnnián liùshí suì, shì tuìxiū lǎoshī.",
+     "tok": [
+      "我",
+      "爸爸",
+      "今年",
+      "六十",
+      "岁",
+      "是",
+      "退休",
+      "老师"
+     ]
+    },
+    {
+     "vi": "Mẹ tôi 56 tuổi.",
+     "en": "My mom is 56.",
+     "zh": "我妈妈五十六岁。",
+     "py": "Wǒ māma wǔshíliù suì.",
+     "tok": [
+      "我",
+      "妈妈",
+      "五十六",
+      "岁"
+     ]
+    },
+    {
+     "vi": "Bà ấy là y tá.",
+     "en": "She is a nurse.",
+     "zh": "她是护士。",
+     "py": "Tā shì hùshì.",
+     "tok": [
+      "她",
+      "是",
+      "护士"
+     ]
+    },
+    {
+     "vi": "Chị cả tôi năm nay 32 tuổi.",
+     "en": "My eldest sister is 32 this year.",
+     "zh": "我大姐今年三十二岁。",
+     "py": "Wǒ dàjiě jīnnián sānshí'èr suì.",
+     "tok": [
+      "我",
+      "大姐",
+      "今年",
+      "三十二",
+      "岁"
+     ]
+    },
+    {
+     "vi": "Anh trai tôi năm nay 29 tuổi.",
+     "en": "My brother is 29 this year.",
+     "zh": "我哥哥今年二十九岁。",
+     "py": "Wǒ gēge jīnnián èrshíjiǔ suì.",
+     "tok": [
+      "我",
+      "哥哥",
+      "今年",
+      "二十九",
+      "岁"
+     ]
+    },
+    {
+     "vi": "Họ đều là giáo viên.",
+     "en": "They are all teachers.",
+     "zh": "他们都是老师。",
+     "py": "Tāmen dōu shì lǎoshī.",
+     "tok": [
+      "他们",
+      "都",
+      "是",
+      "老师"
+     ]
+    },
+    {
+     "vi": "Tôi rất yêu gia đình của tôi.",
+     "en": "I love my family very much.",
+     "zh": "我很爱我的家。",
+     "py": "Wǒ hěn ài wǒ de jiā.",
+     "tok": [
+      "我",
+      "很",
+      "爱",
+      "我",
+      "的",
+      "家"
+     ]
+    },
+    {
+     "vi": "Mỗi cuối tuần chúng tôi thường cùng nhau ăn cơm hoặc đi du lịch.",
+     "en": "Every weekend we often eat together or go travelling.",
+     "zh": "每个周末我们常常一起吃饭或者去旅行。",
+     "py": "Měi gè zhōumò wǒmen chángcháng yìqǐ chīfàn huòzhě qù lǚxíng.",
+     "tok": [
+      "每",
+      "个",
+      "周末",
+      "我们",
+      "常常",
+      "一起",
+      "吃饭",
+      "或者",
+      "去",
+      "旅行"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hobby",
+   "title": {
+    "vi": "Nói về sở thích",
+    "en": "Talking about hobbies",
+    "zh": "谈爱好"
+   },
+   "sents": [
+    {
+     "vi": "Tôi có rất nhiều sở thích.",
+     "en": "I have many hobbies.",
+     "zh": "我有很多爱好。",
+     "py": "Wǒ yǒu hěn duō àihào.",
+     "tok": [
+      "我",
+      "有",
+      "很多",
+      "爱好"
+     ]
+    },
+    {
+     "vi": "Tôi thích nhất là nghe nhạc và đọc sách.",
+     "en": "I like listening to music and reading best.",
+     "zh": "我最喜欢听音乐和看书。",
+     "py": "Wǒ zuì xǐhuan tīng yīnyuè hé kànshū.",
+     "tok": [
+      "我",
+      "最",
+      "喜欢",
+      "听",
+      "音乐",
+      "和",
+      "看书"
+     ]
+    },
+    {
+     "vi": "Mỗi ngày tôi đều nghe nhạc vì âm nhạc khiến tôi vui vẻ.",
+     "en": "I listen to music every day because music makes me happy.",
+     "zh": "我每天都听音乐，因为音乐让我很快乐。",
+     "py": "Wǒ měitiān dōu tīng yīnyuè, yīnwèi yīnyuè ràng wǒ hěn kuàilè.",
+     "tok": [
+      "我",
+      "每天",
+      "都",
+      "听",
+      "音乐",
+      "因为",
+      "音乐",
+      "让",
+      "我",
+      "很",
+      "快乐"
+     ]
+    },
+    {
+     "vi": "Tôi cũng thích đọc sách, đặc biệt là tiểu thuyết văn học.",
+     "en": "I also like reading, especially literary novels.",
+     "zh": "我也喜欢看书，特别是文学小说。",
+     "py": "Wǒ yě xǐhuan kànshū, tèbié shì wénxué xiǎoshuō.",
+     "tok": [
+      "我",
+      "也",
+      "喜欢",
+      "看书",
+      "特别",
+      "是",
+      "文学",
+      "小说"
+     ]
+    },
+    {
+     "vi": "Mỗi cuối tuần, tôi đều cùng bạn bè đến công viên chơi.",
+     "en": "Every weekend I go to the park with my friends.",
+     "zh": "每个周末，我都会和朋友一起去公园玩。",
+     "py": "Měi gè zhōumò, wǒ dōu huì hé péngyou yìqǐ qù gōngyuán wán.",
+     "tok": [
+      "每",
+      "个",
+      "周末",
+      "我",
+      "都",
+      "会",
+      "和",
+      "朋友",
+      "一起",
+      "去",
+      "公园",
+      "玩"
+     ]
+    },
+    {
+     "vi": "Chúng tôi thích chơi bóng và chạy bộ.",
+     "en": "We like playing ball and running.",
+     "zh": "我们喜欢打球和跑步。",
+     "py": "Wǒmen xǐhuan dǎqiú hé pǎobù.",
+     "tok": [
+      "我们",
+      "喜欢",
+      "打球",
+      "和",
+      "跑步"
+     ]
+    },
+    {
+     "vi": "Tập thể dục mang lại nhiều lợi ích cho sức khỏe.",
+     "en": "Exercise does a lot of good for your health.",
+     "zh": "运动对身体有很多好处。",
+     "py": "Yùndòng duì shēntǐ yǒu hěnduō hǎochù.",
+     "tok": [
+      "运动",
+      "对",
+      "身体",
+      "有",
+      "很多",
+      "好处"
+     ]
+    },
+    {
+     "vi": "Sở thích của bạn là gì?",
+     "en": "What are your hobbies?",
+     "zh": "你有什么爱好？",
+     "py": "Nǐ yǒu shénme àihào?",
+     "tok": [
+      "你",
+      "有",
+      "什么",
+      "爱好"
+     ]
+    },
+    {
+     "vi": "Bạn thích môn thể thao nào?",
+     "en": "Which sport do you like?",
+     "zh": "你喜欢什么运动？",
+     "py": "Nǐ xǐhuan shénme yùndòng?",
+     "tok": [
+      "你",
+      "喜欢",
+      "什么",
+      "运动"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "daily",
+   "title": {
+    "vi": "Hoạt động hàng ngày",
+    "en": "A day in my life",
+    "zh": "日常生活"
+   },
+   "sents": [
+    {
+     "vi": "Mỗi sáng tôi dậy lúc 6 giờ, sau đó tôi ăn sáng.",
+     "en": "I get up at six every morning, then I have breakfast.",
+     "zh": "我每天早上六点起床，然后我吃早餐。",
+     "py": "Wǒ měitiān zǎoshang liù diǎn qǐchuáng, ránhòu wǒ chī zǎocān.",
+     "tok": [
+      "我",
+      "每天",
+      "早上",
+      "六",
+      "点",
+      "起床",
+      "然后",
+      "我",
+      "吃",
+      "早餐"
+     ]
+    },
+    {
+     "vi": "Tôi thích ăn bánh mì và uống sữa vào bữa sáng.",
+     "en": "For breakfast I like bread and milk.",
+     "zh": "我早餐喜欢吃面包和喝牛奶。",
+     "py": "Wǒ zǎocān xǐhuan chī miànbāo hé hē niúnǎi.",
+     "tok": [
+      "我",
+      "早餐",
+      "喜欢",
+      "吃",
+      "面包",
+      "和",
+      "喝",
+      "牛奶"
+     ]
+    },
+    {
+     "vi": "Tôi đến trường lúc bảy rưỡi.",
+     "en": "I go to school at half past seven.",
+     "zh": "七点半我去学校。",
+     "py": "Qī diǎn bàn wǒ qù xuéxiào.",
+     "tok": [
+      "七",
+      "点",
+      "半",
+      "我",
+      "去",
+      "学校"
+     ]
+    },
+    {
+     "vi": "Ở trường, tôi học tiếng Trung, toán và tiếng Anh.",
+     "en": "At school I study Chinese, maths and English.",
+     "zh": "在学校，我学习中文、数学和英语。",
+     "py": "Zài xuéxiào, wǒ xuéxí Zhōngwén, shùxué hé Yīngyǔ.",
+     "tok": [
+      "在",
+      "学校",
+      "我",
+      "学习",
+      "中文",
+      "数学",
+      "和",
+      "英语"
+     ]
+    },
+    {
+     "vi": "Vào buổi trưa, tôi ăn trưa cùng bạn bè.",
+     "en": "At noon I have lunch with my friends.",
+     "zh": "中午，我和朋友一起吃午饭。",
+     "py": "Zhōngwǔ, wǒ hé péngyǒu yìqǐ chī wǔfàn.",
+     "tok": [
+      "中午",
+      "我",
+      "和",
+      "朋友",
+      "一起",
+      "吃",
+      "午饭"
+     ]
+    },
+    {
+     "vi": "Sau bữa trưa, chúng tôi cùng nhau chơi trò chơi.",
+     "en": "After lunch we play games together.",
+     "zh": "午饭后，我们一起玩游戏。",
+     "py": "Wǔfàn hòu, wǒmen yìqǐ wán yóuxì.",
+     "tok": [
+      "午饭",
+      "后",
+      "我们",
+      "一起",
+      "玩",
+      "游戏"
+     ]
+    },
+    {
+     "vi": "Ba giờ chiều tan học, tôi về nhà làm bài tập.",
+     "en": "School ends at three in the afternoon, and I go home to do my homework.",
+     "zh": "下午三点放学，我回家做作业。",
+     "py": "Xiàwǔ sān diǎn fàngxué, wǒ huí jiā zuò zuòyè.",
+     "tok": [
+      "下午",
+      "三",
+      "点",
+      "放学",
+      "我",
+      "回家",
+      "做",
+      "作业"
+     ]
+    },
+    {
+     "vi": "Buổi tối, tôi ăn tối, xem tivi, và cuối cùng đi ngủ.",
+     "en": "In the evening I have dinner, watch TV and finally go to bed.",
+     "zh": "晚上，我吃晚饭，看电视，最后去睡觉。",
+     "py": "Wǎnshang, wǒ chī wǎnfàn, kàn diànshì, zuìhòu qù shuìjiào.",
+     "tok": [
+      "晚上",
+      "我",
+      "吃",
+      "晚饭",
+      "看",
+      "电视",
+      "最后",
+      "去",
+      "睡觉"
+     ]
+    },
+    {
+     "vi": "Một ngày của tôi rất bận rộn, nhưng tôi rất vui.",
+     "en": "My day is very busy, but I'm very happy.",
+     "zh": "我的一天很忙，但是我很快乐。",
+     "py": "Wǒ de yītiān hěn máng, dànshì wǒ hěn kuàilè.",
+     "tok": [
+      "我",
+      "的",
+      "一天",
+      "很",
+      "忙",
+      "但是",
+      "我",
+      "很",
+      "快乐"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "friend",
+   "title": {
+    "vi": "Giới thiệu bạn bè",
+    "en": "Introducing a friend",
+    "zh": "介绍朋友"
+   },
+   "sents": [
+    {
+     "vi": "Tôi có một người bạn tốt, anh ấy tên là Tiểu Hoa.",
+     "en": "I have a good friend; his name is Xiaohua.",
+     "zh": "我有一个好朋友，他叫小华。",
+     "py": "Wǒ yǒu yí ge hǎo péngyou, tā jiào Xiǎohuá.",
+     "tok": [
+      "我",
+      "有",
+      "一个",
+      "好",
+      "朋友",
+      "他",
+      "叫",
+      "小华"
+     ]
+    },
+    {
+     "vi": "Năm nay Tiểu Hoa 19 tuổi, đến từ Thượng Hải.",
+     "en": "Xiaohua is 19 this year and comes from Shanghai.",
+     "zh": "小华今年十九岁，来自上海。",
+     "py": "Xiǎohuá jīnnián shíjiǔ suì, láizì Shànghǎi.",
+     "tok": [
+      "小华",
+      "今年",
+      "十九",
+      "岁",
+      "来自",
+      "上海"
+     ]
+    },
+    {
+     "vi": "Chúng tôi học ở cùng một trường.",
+     "en": "We study at the same school.",
+     "zh": "我们在同一个学校学习。",
+     "py": "Wǒmen zài tóng yí ge xuéxiào xuéxí.",
+     "tok": [
+      "我们",
+      "在",
+      "同",
+      "一个",
+      "学校",
+      "学习"
+     ]
+    },
+    {
+     "vi": "Tiểu Hoa rất thông minh, môn toán và tiếng Anh đều rất tốt.",
+     "en": "Xiaohua is very smart; he is good at both maths and English.",
+     "zh": "小华很聪明，数学和英语都很好。",
+     "py": "Xiǎohuá hěn cōngmíng, shùxué hé Yīngyǔ dōu hěn hǎo.",
+     "tok": [
+      "小华",
+      "很",
+      "聪明",
+      "数学",
+      "和",
+      "英语",
+      "都",
+      "很",
+      "好"
+     ]
+    },
+    {
+     "vi": "Anh ấy thích thể thao, đặc biệt là chơi bóng rổ.",
+     "en": "He likes sports, especially basketball.",
+     "zh": "他喜欢运动，特别是打篮球。",
+     "py": "Tā xǐhuan yùndòng, tèbié shì dǎ lánqiú.",
+     "tok": [
+      "他",
+      "喜欢",
+      "运动",
+      "特别",
+      "是",
+      "打",
+      "篮球"
+     ]
+    },
+    {
+     "vi": "Cuối tuần, chúng tôi thường cùng nhau đi công viên chơi bóng rổ.",
+     "en": "On weekends we often go to the park together to play basketball.",
+     "zh": "每个周末，我们常常一起去公园打篮球。",
+     "py": "Měi gè zhōumò, wǒmen chángcháng yìqǐ qù gōngyuán dǎ lánqiú.",
+     "tok": [
+      "每",
+      "个",
+      "周末",
+      "我们",
+      "常常",
+      "一起",
+      "去",
+      "公园",
+      "打",
+      "篮球"
+     ]
+    },
+    {
+     "vi": "Ngoài thể thao, Tiểu Hoa còn thích đọc sách.",
+     "en": "Besides sports, Xiaohua also likes reading.",
+     "zh": "除了运动，小华还喜欢看书。",
+     "py": "Chúle yùndòng, Xiǎohuá hái xǐhuan kànshū.",
+     "tok": [
+      "除了",
+      "运动",
+      "小华",
+      "还",
+      "喜欢",
+      "看书"
+     ]
+    },
+    {
+     "vi": "Anh ấy thích đọc những câu chuyện phiêu lưu.",
+     "en": "He likes reading adventure stories.",
+     "zh": "他喜欢读冒险故事。",
+     "py": "Tā xǐhuan dú màoxiǎn gùshi.",
+     "tok": [
+      "他",
+      "喜欢",
+      "读",
+      "冒险",
+      "故事"
+     ]
+    },
+    {
+     "vi": "Chúng tôi thường cùng nhau thảo luận về nội dung trong sách ở trường.",
+     "en": "At school we often discuss what is in the books together.",
+     "zh": "我们常常在学校一起讨论书里的内容。",
+     "py": "Wǒmen chángcháng zài xuéxiào yìqǐ tǎolùn shū lǐ de nèiróng.",
+     "tok": [
+      "我们",
+      "常常",
+      "在",
+      "学校",
+      "一起",
+      "讨论",
+      "书",
+      "里",
+      "的",
+      "内容"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chinese",
+   "title": {
+    "vi": "Học tiếng Trung",
+    "en": "Learning Chinese",
+    "zh": "学汉语"
+   },
+   "sents": [
+    {
+     "vi": "Tôi là học sinh.",
+     "en": "I'm a student.",
+     "zh": "我是一个学生。",
+     "py": "Wǒ shì yí ge xuéshēng.",
+     "tok": [
+      "我",
+      "是",
+      "一个",
+      "学生"
+     ]
+    },
+    {
+     "vi": "Hiện tại tôi đang học tiếng Trung.",
+     "en": "I'm studying Chinese now.",
+     "zh": "我现在学习汉语。",
+     "py": "Wǒ xiànzài xuéxí Hànyǔ.",
+     "tok": [
+      "我",
+      "现在",
+      "学习",
+      "汉语"
+     ]
+    },
+    {
+     "vi": "Mỗi ngày từ thứ 2 đến thứ 6 tôi đều đến trường.",
+     "en": "I go to school every day from Monday to Friday.",
+     "zh": "每天从星期一到星期五我都去学校。",
+     "py": "Měitiān cóng xīngqī yī dào xīngqī wǔ wǒ dōu qù xuéxiào.",
+     "tok": [
+      "每天",
+      "从",
+      "星期一",
+      "到",
+      "星期五",
+      "我",
+      "都",
+      "去",
+      "学校"
+     ]
+    },
+    {
+     "vi": "Giáo viên dạy chúng tôi đọc và viết.",
+     "en": "The teacher teaches us to read and write.",
+     "zh": "老师教我们读书和写字。",
+     "py": "Lǎoshī jiāo wǒmen dúshū hé xiězì.",
+     "tok": [
+      "老师",
+      "教",
+      "我们",
+      "读书",
+      "和",
+      "写字"
+     ]
+    },
+    {
+     "vi": "Tôi đã học được rất nhiều chữ Hán như 1, 2, 3.",
+     "en": "I've learned many Chinese characters, such as 一, 二, 三.",
+     "zh": "我学会了很多汉字，比如一、二、三。",
+     "py": "Wǒ xuéhuì le hěnduō Hànzì, bǐrú yī, èr, sān.",
+     "tok": [
+      "我",
+      "学会",
+      "了",
+      "很多",
+      "汉字",
+      "比如",
+      "一",
+      "二",
+      "三"
+     ]
+    },
+    {
+     "vi": "Tôi cũng học được cách nói “xin chào”, “cảm ơn”.",
+     "en": "I've also learned to say “hello” and “thank you”.",
+     "zh": "我也学会了说“你好”和“谢谢”。",
+     "py": "Wǒ yě xuéhuì le shuō “nǐ hǎo” hé “xièxie”.",
+     "tok": [
+      "我",
+      "也",
+      "学会",
+      "了",
+      "说",
+      "你好",
+      "和",
+      "谢谢"
+     ]
+    },
+    {
+     "vi": "Ở trường tôi còn học được một số từ chỉ màu sắc như đỏ, đen, xanh.",
+     "en": "At school I've also learned some colour words, such as red, black and blue.",
+     "zh": "在学校我还学到了一些颜色的单词，比如红色、黑色、蓝色。",
+     "py": "Zài xuéxiào wǒ hái xué dào le yìxiē yánsè de dāncí, bǐrú hóngsè, hēisè, lánsè.",
+     "tok": [
+      "在",
+      "学校",
+      "我",
+      "还",
+      "学到",
+      "了",
+      "一些",
+      "颜色",
+      "的",
+      "单词",
+      "比如",
+      "红色",
+      "黑色",
+      "蓝色"
+     ]
+    },
+    {
+     "vi": "Học tiếng Trung rất thú vị.",
+     "en": "Learning Chinese is very interesting.",
+     "zh": "学习汉语很有意思。",
+     "py": "Xuéxí Hànyǔ hěn yǒu yìsi.",
+     "tok": [
+      "学习",
+      "汉语",
+      "很",
+      "有意思"
+     ]
+    },
+    {
+     "vi": "Tôi cảm thấy tiếng Trung không quá khó.",
+     "en": "I think Chinese isn't too difficult.",
+     "zh": "我觉得汉语不太难。",
+     "py": "Wǒ juéde Hànyǔ bù tài nán.",
+     "tok": [
+      "我",
+      "觉得",
+      "汉语",
+      "不",
+      "太",
+      "难"
+     ]
+    },
+    {
+     "vi": "Còn các bạn thì sao?",
+     "en": "What about you?",
+     "zh": "你们呢？",
+     "py": "Nǐmen ne?",
+     "tok": [
+      "你们",
+      "呢"
+     ]
+    },
+    {
+     "vi": "Bạn thấy học tiếng Trung có khó không?",
+     "en": "Do you find learning Chinese difficult?",
+     "zh": "你们觉得学习汉语难不难？",
+     "py": "Nǐmen juéde xuéxí Hànyǔ nán bu nán?",
+     "tok": [
+      "你们",
+      "觉得",
+      "学习",
+      "汉语",
+      "难",
+      "不",
+      "难"
+     ]
+    }
+   ]
+  }
+ ]
+}
