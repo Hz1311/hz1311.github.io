@@ -13,10 +13,13 @@
   const KEY = 'path_v1';
   const OFFS = [0, -42, -68, -42, 0, 42, 68, 42]; // horizontal wiggle (px) of the nodes, Duolingo-like
   const LEVEL = /^hsk3c1-l\d+$/;                  // HSK 3.0 Level 1 ("HSK1"); other levels join later
-  const S = { root: null, lessons: [], stats: null, sheet: false, busy: false };
+  const S = { root: null, lessons: [], stats: null, sheet: false, busy: false, parts: {}, lessonData: {} };
 
   const store = () => { const s = lsGet(KEY, {}); s.done = s.done || {}; s.chest = s.chest || {}; return s; };
-  const nodeDone = (st, lid, n) => !!(st.done[lid] && st.done[lid][n]);
+  const entry = (st, lid, n) => (st.done[lid] && st.done[lid][n]) || null;
+  // a node is finished when all its parts (sessions) are played; entries from before the parts existed count as finished
+  const nodeDone = (st, lid, n) => { const e = entry(st, lid, n); return !!e && (e.total == null || (e.part || 0) >= e.total); };
+  const partsFor = (st, lid, n) => { const e = entry(st, lid, n); return { part: (e && e.part) || 0, total: (e && e.total) || (S.parts[lid] && S.parts[lid][n]) || 0 }; };
 
   function lessons() {
     const out = [];
@@ -39,7 +42,7 @@
       const state = done ? 'done' : unlocked && current ? 'current' : 'locked';
       if (state === 'current') current = false;
       prevDone = done;
-      return { ...s, state, stars: done ? st.done[s.lesson.id][s.n].stars || 1 : 0 };
+      return { ...s, state, stars: done ? st.done[s.lesson.id][s.n].stars || 1 : 0, ...partsFor(st, s.lesson.id, s.n) };
     });
   }
 
@@ -50,27 +53,39 @@
   };
   const svg = (d, cls) => `<svg class="${cls || 'pa-svg'}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
   const CHEST = '<svg class="pa-chest" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="21" width="36" height="19" rx="3" fill="#A24B9B"/><path d="M6 23a18 13 0 0 1 36 0z" fill="#C45BA3"/><rect x="4" y="21" width="40" height="5" rx="2" fill="#FACC15"/><rect x="4" y="34" width="40" height="3" fill="#F5B800"/><rect x="20" y="22" width="8" height="11" rx="2.5" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/><circle cx="24" cy="27" r="1.6" fill="#92400E"/></svg>';
-  const STEP_H = 160; const NODE_CY = 73; const PAD = 10;
+  const STEP_H = 190; const NODE_CY = 73; const PAD = 10;
+  const CUBE = '<svg class="pa-cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 6.9v10.2L12 22l8.5-4.9V6.9z" fill="#38B6FF"/><path d="M12 2 3.5 6.9 12 12l8.5-5.1z" fill="#8AD8FF"/><path d="M12 12v10l8.5-4.9V6.9z" fill="#1B8EE6"/></svg>';
   const chip = (icon, v, cls) => `<span class="pa-chip ${cls || ''}"><i>${icon}</i><b>${v}</b></span>`;
   function topbar() {
     const s = S.stats || {};
     return `<header class="pa-top"><div class="pa-logo"><img src="/assets/brand/pwa/icon-192.png" alt="" onerror="this.style.display='none'"><span>HanziiNextGen</span></div>
-      <div class="pa-chips">${chip('🔥', s.streak != null ? s.streak : 0, 'fire')}${chip('💎', (s.xpBalance != null ? s.xpBalance : s.xp || 0).toLocaleString('en-US'), 'gem')}${chip('❤️', 5, 'heart')}</div></header>`;
+      <div class="pa-chips">${chip('🔥', s.streak != null ? s.streak : 0, 'fire')}${chip(CUBE, (s.xp || 0).toLocaleString('en-US'), 'xp')}</div></header>`;
   }
-  const title = (l) => (App.lang === 'VI' ? l.vi || l.zh : l.zh) || l.zh;
+  const clean = (t) => String(t || '').replace(/^\s*(Lesson|Bài)\s*\d+\s*[:：]\s*/i, '').replace(/\s*[(（][^)）]*[)）]\s*$/, '').trim();
+  const title = (l) => clean((App.lang === 'VI' ? l.vi || l.zh : l.zh) || l.zh);
+  // ring around the current node: one arc per part (session); the played parts are filled
+  function ringSvg(part, total) {
+    const n = Math.max(1, total); const R = 60; const C = 66; const gap = n > 1 ? 14 : 0; const pt = (a) => [C + R * Math.cos((a - 90) * Math.PI / 180), C + R * Math.sin((a - 90) * Math.PI / 180)];
+    const arcs = []; for (let i = 0; i < n; i++) {
+      const a0 = (360 / n) * i + gap / 2; const a1 = (360 / n) * (i + 1) - gap / 2; const [x0, y0] = pt(a0); const [x1, y1] = n === 1 ? pt(a0 + 359.9) : pt(a1);
+      arcs.push(`<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 ${(a1 - a0) > 180 || n === 1 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${i < part ? '#7C3AED' : '#CDBBF0'}" stroke-width="10" stroke-linecap="round"/>`);
+    }
+    return `<svg class="pa-ring" viewBox="0 0 132 132" aria-hidden="true">${arcs.join('')}</svg>`;
+  }
   function nodeHtml(s, idx) {
     const off = OFFS[idx % OFFS.length];
-    const done = (S.st.done[s.lesson.id] && Object.keys(S.st.done[s.lesson.id]).length) || 0; const ring = Math.round((done / PG.NODES.length) * 100);
-    if (s.kind === 'chest') {
+        if (s.kind === 'chest') {
       return `<div class="pa-step" style="--x:${off}px"><button type="button" class="pa-node chest ${s.state}" data-a="chest" data-l="${s.lesson.id}" aria-label="${T('Rương', 'Chest')}">${CHEST}</button></div>`;
     }
     const crown = s.nd.crown; const label = T(s.nd.vi, s.nd.en);
     const PIC = { 1: 'book', 2: 'chat', 3: 'headphones', 4: 'puzzle', 5: 'clipboard' };
     const pic = s.state === 'locked' ? 'lock' : (crown && s.state === 'done') ? 'trophy' : PIC[s.n] || 'book';
     const face = `<img class="pa-pic" src="assets/path/${pic}.png" alt="" draggable="false">`;
-    const bubble = s.state === 'current' ? `<div class="pa-bubble">${crown ? svg(ICO.crown, 'pa-svg crown') : T('BẮT ĐẦU', 'START')}</div>` : '';
+    const bubble = '';
     const stars = s.state === 'done' ? `<div class="pa-stars">${[1, 2, 3].map((n) => `<i class="${n <= s.stars ? 'on' : ''}">★</i>`).join('')}</div>` : '';
-    return `<div class="pa-step" style="--x:${off}px">${bubble}<button type="button" class="pa-node img ${s.state} ${crown ? 'crown' : ''}" ${s.state === 'current' ? `style="--ring:${ring}"` : ''} data-a="node" data-l="${s.lesson.id}" data-n="${s.n}" aria-label="${esc(label)}">${face}</button>${stars}<div class="pa-lab">${esc(label)}</div></div>`;
+    const ring = s.state === 'current' ? ringSvg(s.part, s.total || 1) : '';
+    const sub = '';
+    return `<div class="pa-step" style="--x:${off}px">${bubble}<button type="button" class="pa-node img ${s.state} ${crown ? 'crown' : ''}" data-a="node" data-l="${s.lesson.id}" data-n="${s.n}" aria-label="${esc(label)}">${ring}${face}</button>${stars}${sub}<div class="pa-lab">${esc(label)}</div></div>`;
   }
   // the soft winding ribbon behind the nodes of one lesson
   function ribbon(count, w) {
@@ -81,13 +96,16 @@
   function pathHtml() {
     const list = states(steps(S.lessons), S.st); const w = Math.min(480, (S.root && S.root.clientWidth) || window.innerWidth || 390);
     const byLesson = []; list.forEach((s) => { const g = byLesson[byLesson.length - 1]; if (g && g.lesson.id === s.lesson.id) g.steps.push(s); else byLesson.push({ lesson: s.lesson, steps: [s] }); });
-    return byLesson.map((g) => `<section class="pa-sec" id="pa-${g.lesson.id}" data-l="${g.lesson.id}"><div class="pa-ban"><div class="pa-ban-t"><h2>${T('Bài', 'Lesson')} ${g.lesson.no}</h2><p>${esc(title(g.lesson))}</p></div><i class="pa-pagoda"></i><button type="button" class="pa-menu" data-a="menu" aria-label="${T('Danh sách bài', 'Lessons')}"><span></span><span></span><span></span></button></div>
-      <div class="pa-nodes" style="height:${g.steps.length * STEP_H + PAD + 24}px">${ribbon(g.steps.length, w)}${g.steps.map((s, i) => nodeHtml(s, i)).join('')}<img class="pa-mascot" src="/assets/mascot/${(g.lesson.no % 2) ? 'hello' : 'like'}.png" alt=""></div></section>`).join('');
+    const ROCKET = '<svg class="pa-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3.5 2 5.5 6 5 11l-2.5 2.5h-5L7 13c-.5-5 1.5-9 5-11z" fill="#8B5CF6"/><circle cx="12" cy="9" r="2" fill="#fff"/><path d="M7 13l-3 3 1 3 3-1zM17 13l3 3-1 3-3-1z" fill="#F472B6"/><path d="M10 17h4l-2 5z" fill="#FBBF24"/></svg>';
+    return byLesson.map((g, gi) => { const next = byLesson[gi + 1]; const nodes = g.steps.filter((x) => x.kind === 'node'); const doneN = nodes.filter((x) => x.state === 'done').length; const stars3 = doneN >= nodes.length ? 3 : doneN >= 4 ? 2 : doneN >= 2 ? 1 : 0;
+      return `<section class="pa-sec" id="pa-${g.lesson.id}" data-l="${g.lesson.id}"><div class="pa-ban"><div class="pa-ban-t"><small>HSK 1 · ${T('BÀI', 'LESSON')} ${g.lesson.no}</small><h2>${esc(title(g.lesson))}</h2></div><button type="button" class="pa-menu" data-a="menu" aria-label="${T('Danh sách bài', 'Lessons')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 4v2h2V7zm4 0v2h6V7zM6 11v2h2v-2zm4 0v2h6v-2zM6 15v2h2v-2zm4 0v2h6v-2z"/></svg></button></div>
+      <div class="pa-nodes" style="height:${g.steps.length * STEP_H + PAD + 24}px">${ribbon(g.steps.length, w)}${g.steps.map((s, i) => nodeHtml(s, i)).join('')}<div class="pa-mascot"><img src="/assets/mascot/${(g.lesson.no % 2) ? 'hello' : 'like'}.png" alt=""><div class="pa-mst">${[1, 2, 3].map((n) => `<i class="${n <= stars3 ? 'on' : ''}">★</i>`).join('')}</div></div></div>
+      ${next ? `<div class="pa-foot"><div class="pa-next"><span></span><b>${esc(title(next.lesson))}</b><span></span></div><button type="button" class="pa-skip" data-a="skip" data-l="${next.lesson.id}">${ROCKET}${T('HỌC VƯỢT?', 'SKIP AHEAD?')}</button></div>` : ''}</section>`; }).join('');
   }
   function sheetHtml() {
     if (!S.sheet) return '';
     return `<div class="pa-sheet" data-a="sheetclose"><div class="pa-sheet-in"><h3>${T('Chọn bài', 'Choose a lesson')}</h3>${S.lessons.map((l) => {
-      const n = (S.st.done[l.id] && Object.keys(S.st.done[l.id]).length) || 0;
+      const n = PG.NODES.filter((nd) => nodeDone(S.st, l.id, nd.id)).length;
       return `<button type="button" class="pa-row" data-a="goto" data-l="${l.id}"><b>${l.no}</b><span>${esc(title(l))}<small>${esc((App.lang === 'VI' ? l.vi : l.en) || '')}</small></span><em>${n}/${PG.NODES.length}</em></button>`;
     }).join('')}</div></div>`;
   }
@@ -95,6 +113,7 @@
     if (!S.root) return; S.st = store();
     S.root.innerHTML = `<div class="pa" data-no-i18n>${topbar()}<div class="pa-scroll">${S.lessons.length ? pathHtml() : `<p class="pa-empty">${T('Chưa có bài học.', 'No lessons yet.')}</p>`}</div>${sheetHtml()}</div>`;
     if (scroll) scrollToCurrent();
+    const cur = S.root.querySelector('.pa-node.current'); if (cur) ensureParts(cur.dataset.l);
   }
   function scrollToCurrent() {
     const el = S.root && S.root.querySelector('.pa-node.current'); if (!el) return;
@@ -102,16 +121,34 @@
   }
 
   // ---------------------------------------------------------------- actions
-  async function startNode(lid, n) {
+  async function lessonData(lid) {
+    if (S.lessonData[lid]) return S.lessonData[lid];
+    const res = await fetch(`/api/lessons/${encodeURIComponent(lid)}`); const json = await res.json();
+    if (!json.success || !json.data) throw new Error('lesson');
+    return (S.lessonData[lid] = json.data);
+  }
+  const langNow = () => (App.lang === 'VI' ? 'VI' : 'EN');
+  // number of parts of every node of a lesson (needs the lesson itself, so it is fetched once for the lesson the learner is on)
+  async function ensureParts(lid) {
+    if (S.parts[lid] || S.pending === lid) return; S.pending = lid;
+    try { const les = await lessonData(lid); S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(les, nd.id, { lang: langNow() }); }); paint(); } catch (e) { /* the ring stays whole until the lesson loads */ } finally { S.pending = null; }
+  }
+  function markAll(lid, r) { const st = store(); st.done[lid] = st.done[lid] || {}; PG.NODES.forEach((nd) => { const old = st.done[lid][nd.id] || {}; st.done[lid][nd.id] = { stars: Math.max(r.stars || 1, old.stars || 0), best: Math.max(r.accuracy || 0, old.best || 0), at: Date.now(), part: 1, total: 1 }; }); lsSet(KEY, st); }
+  async function startNode(lid, n, skip) {
     if (S.busy) return; S.busy = true;
     try {
-      const res = await fetch(`/api/lessons/${encodeURIComponent(lid)}`); const json = await res.json();
-      if (!json.success || !json.data) throw new Error('lesson');
-      const lang = App.lang === 'VI' ? 'VI' : 'EN';
-      const items = PG.buildNode(json.data, n, { lang });
+      const data = await lessonData(lid); const lang = langNow();
+      const st0 = store(); const done0 = nodeDone(st0, lid, n); const total = PG.partsOf(data, n, { lang });
+      const part = skip || done0 ? 0 : Math.min(partsFor(st0, lid, n).part, total - 1);
+      const make = () => PG.buildNode(data, n, { lang, part });
+      const items = make();
       if (items.length < 4) { toast(T('Bài này chưa đủ câu hỏi.', 'Not enough questions for this step yet.')); return; }
-      const save = (r) => { const st = store(); st.done[lid] = st.done[lid] || {}; const old = st.done[lid][n]; st.done[lid][n] = { stars: Math.max(r.stars, (old && old.stars) || 0), best: Math.max(r.accuracy, (old && old.best) || 0), at: Date.now() }; lsSet(KEY, st); };
-      const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(PG.buildNode(json.data, n, { lang })) });
+      const save = (r) => {
+        if (skip) { if (r.accuracy >= 0.8) { markAll(lid, r); toast(T('Giỏi lắm! Bạn đã học vượt bài này.', 'Great! You skipped ahead past this lesson.')); } else toast(T('Cần đúng từ 80% để học vượt. Thử lại nhé!', 'You need 80% to skip ahead. Try again!')); return; }
+        const st = store(); st.done[lid] = st.done[lid] || {}; const old = st.done[lid][n] || {}; const wasDone = nodeDone(st, lid, n);
+        st.done[lid][n] = { stars: Math.max(r.stars, old.stars || 0), best: Math.max(r.accuracy, old.best || 0), at: Date.now(), total, part: wasDone ? total : Math.min(total, (old.part || 0) + 1) }; lsSet(KEY, st);
+      };
+      const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(make()) });
       open(items);
     } catch (e) { toast(T('Không tải được bài. Kiểm tra mạng.', 'Could not load the lesson. Check your connection.')); } finally { S.busy = false; }
   }
@@ -122,6 +159,7 @@
     if (a === 'sheetclose') { if (e.target === b) { S.sheet = false; paint(); } return; }
     if (a === 'menu') { S.sheet = true; paint(); return; }
     if (a === 'goto') { S.sheet = false; paint(); const el = document.getElementById('pa-' + b.dataset.l); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); return; }
+    if (a === 'skip') return startNode(b.dataset.l, PG.NODES[PG.NODES.length - 1].id, true);
     if (a === 'node') {
       if (b.classList.contains('locked')) return toast(T('Hoàn thành bước trước để mở khóa.', 'Finish the previous step to unlock this one.'));
       return startNode(b.dataset.l, Number(b.dataset.n));

@@ -28265,8 +28265,8 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     const si = sentenceItems(shuffle(clips.sents, rnd), rnd);
     P.ttype = si.type.filter(valid); P.ttrans = si.tr2zh.filter(valid); P.tran = si.trans.filter(valid);
     P.dlg = dialogueItems(lesson, rnd).filter(valid);
-    P.speakw = shuffle(ws, rnd).slice(0, 10).map((w) => speakItem(w.h, w.p, w.m, 'word'));
-    P.speaks = shuffle(clips.sents, rnd).slice(0, 10).map((s) => speakItem(s.zh, s.py, s.tr, 'sentence'));
+    P.speakw = shuffle(ws, rnd).map((w) => speakItem(w.h, w.p, w.m, 'word'));
+    P.speaks = shuffle(clips.sents, rnd).map((s) => speakItem(s.zh, s.py, s.tr, 'sentence'));
     return P;
   }
 
@@ -28291,17 +28291,43 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     const P = pools(lesson, lang || 'EN', () => 0.5);
     return NODES.filter((nd) => nd.key !== 'grammar' || P.gfill.length + P.gbuild.length >= 4).map((nd) => nd.id);
   }
-  function buildNode(lesson, nodeId, opts) {
-    const o = opts || {}; const rnd = o.rnd || Math.random; const nd = NODES.find((x) => x.id === nodeId); if (!nd) return [];
-    const P = pools(lesson, o.lang || 'EN', rnd); const n = o.n || nd.n;
-    const used = new Set(); const out = []; const taken = {};
-    const take = (kind) => { const list = P[kind] || []; for (let i = taken[kind] || 0; i < list.length; i++) { const it = list[i]; taken[kind] = i + 1; if (!used.has(it.key)) { used.add(it.key); return it; } } return null; };
-    for (const kind of nd.plan.slice(0, n)) {
-      let it = take(kind);
-      for (let k = 0; !it && k < FALLBACK.length; k++) it = take(FALLBACK[k]);
-      if (it) out.push(it);
+  // seeded random: the pools of a node are the same on every visit, so the sessions of a node cover its items one after the other
+  function seeded(str) { let h = 1779033703 ^ String(str).length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } let a = h >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const MIN_SESSION = 6; const MAX_PARTS = 6;
+  const UNITS = { 1: 5, 2: 4, 3: 4, 4: 3 }; // how many words / sentences / grammar examples a session teaches, per node
+  // the word or sentence an item is about: items of one unit go into the same session
+  const unitOf = (it) => han(it.say || (it.left && it.left[0] && it.left[0].say) || (it.prompt && it.prompt.zh) || '') || it.key;
+  const dedupe = (it) => `${it.key}|${it.type}|${(it.title && it.title[0]) || ''}`;
+  function unitsOf(P, nd) { const out = []; nd.plan.forEach((k) => (P[k] || []).forEach((it) => { const u = unitOf(it); if (u && !out.includes(u)) out.push(u); })); return out; }
+  // one session of a node from ready pools: the questions about the units of part `part` (0-based); a short last part is filled up with other questions of the node
+  function build(P, nd, n, part) {
+    const per = UNITS[nd.id]; const used = new Set(); const out = []; const taken = {};
+    let chunk = null;
+    if (per && !nd.crown) { const units = unitsOf(P, nd); chunk = new Set(units.slice(part * per, (part + 1) * per)); if (!chunk.size) chunk = new Set(units.slice(0, per)); }
+    const take = (kind, restrict) => { const list = P[kind] || []; for (let i = taken[kind + restrict] || 0; i < list.length; i++) { const it = list[i]; if (used.has(dedupe(it)) || (restrict && chunk && !chunk.has(unitOf(it)))) continue; taken[kind + restrict] = i + 1; used.add(dedupe(it)); return it; } return null; };
+    for (const restrict of chunk ? [true, false] : [false]) {
+      for (const kind of nd.plan.slice(0, n)) {
+        if (out.length >= n || (!restrict && chunk && out.length >= MIN_SESSION)) break;
+        let it = take(kind, restrict);
+        for (let k = 0; !it && k < FALLBACK.length; k++) it = take(FALLBACK[k], restrict);
+        if (it) out.push(it);
+      }
+      if (out.length >= MIN_SESSION) break;
     }
     return out;
+  }
+  const seedOf = (lesson, nodeId) => `${(lesson && lesson.id) || ''}:${nodeId}`;
+  // a node: one session (about n questions) = one part of the lesson's words / sentences. Options: { lang, part (0-based), rnd, n }
+  function buildNode(lesson, nodeId, opts) {
+    const o = opts || {}; const nd = NODES.find((x) => x.id === nodeId); if (!nd) return [];
+    const rnd = o.rnd || seeded(seedOf(lesson, nodeId));
+    return build(pools(lesson, o.lang || 'EN', rnd), nd, o.n || nd.n, o.part || 0);
+  }
+  // how many sessions the node has: the ring around a node is split in this many parts (20 words, 5 per session -> 4 parts)
+  function partsOf(lesson, nodeId, opts) {
+    const o = opts || {}; const nd = NODES.find((x) => x.id === nodeId); if (!nd || nd.crown) return 1;
+    const P = pools(lesson, o.lang || 'EN', seeded(seedOf(lesson, nodeId)));
+    return Math.max(1, Math.min(MAX_PARTS, Math.ceil(unitsOf(P, nd).length / UNITS[nd.id])));
   }
   const skillsOf = (items) => items.reduce((m, i) => { m[i.skill] = (m[i.skill] || 0) + 1; return m; }, {});
   const tilesOk = (item, chosen) => chosen.length === item.parts.length && chosen.every((c, i) => c === item.parts[i]);
@@ -28314,7 +28340,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     return dp[a.length][b.length] / a.length;
   };
 
-  const api = { NODES, CHEST_AFTER, buildNode, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
+  const api = { NODES, CHEST_AFTER, buildNode, partsOf, seeded, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PathGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -28654,10 +28680,13 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   const KEY = 'path_v1';
   const OFFS = [0, -42, -68, -42, 0, 42, 68, 42]; // horizontal wiggle (px) of the nodes, Duolingo-like
   const LEVEL = /^hsk3c1-l\d+$/;                  // HSK 3.0 Level 1 ("HSK1"); other levels join later
-  const S = { root: null, lessons: [], stats: null, sheet: false, busy: false };
+  const S = { root: null, lessons: [], stats: null, sheet: false, busy: false, parts: {}, lessonData: {} };
 
   const store = () => { const s = lsGet(KEY, {}); s.done = s.done || {}; s.chest = s.chest || {}; return s; };
-  const nodeDone = (st, lid, n) => !!(st.done[lid] && st.done[lid][n]);
+  const entry = (st, lid, n) => (st.done[lid] && st.done[lid][n]) || null;
+  // a node is finished when all its parts (sessions) are played; entries from before the parts existed count as finished
+  const nodeDone = (st, lid, n) => { const e = entry(st, lid, n); return !!e && (e.total == null || (e.part || 0) >= e.total); };
+  const partsFor = (st, lid, n) => { const e = entry(st, lid, n); return { part: (e && e.part) || 0, total: (e && e.total) || (S.parts[lid] && S.parts[lid][n]) || 0 }; };
 
   function lessons() {
     const out = [];
@@ -28680,7 +28709,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
       const state = done ? 'done' : unlocked && current ? 'current' : 'locked';
       if (state === 'current') current = false;
       prevDone = done;
-      return { ...s, state, stars: done ? st.done[s.lesson.id][s.n].stars || 1 : 0 };
+      return { ...s, state, stars: done ? st.done[s.lesson.id][s.n].stars || 1 : 0, ...partsFor(st, s.lesson.id, s.n) };
     });
   }
 
@@ -28691,27 +28720,39 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   };
   const svg = (d, cls) => `<svg class="${cls || 'pa-svg'}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
   const CHEST = '<svg class="pa-chest" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="21" width="36" height="19" rx="3" fill="#A24B9B"/><path d="M6 23a18 13 0 0 1 36 0z" fill="#C45BA3"/><rect x="4" y="21" width="40" height="5" rx="2" fill="#FACC15"/><rect x="4" y="34" width="40" height="3" fill="#F5B800"/><rect x="20" y="22" width="8" height="11" rx="2.5" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/><circle cx="24" cy="27" r="1.6" fill="#92400E"/></svg>';
-  const STEP_H = 160; const NODE_CY = 73; const PAD = 10;
+  const STEP_H = 190; const NODE_CY = 73; const PAD = 10;
+  const CUBE = '<svg class="pa-cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 6.9v10.2L12 22l8.5-4.9V6.9z" fill="#38B6FF"/><path d="M12 2 3.5 6.9 12 12l8.5-5.1z" fill="#8AD8FF"/><path d="M12 12v10l8.5-4.9V6.9z" fill="#1B8EE6"/></svg>';
   const chip = (icon, v, cls) => `<span class="pa-chip ${cls || ''}"><i>${icon}</i><b>${v}</b></span>`;
   function topbar() {
     const s = S.stats || {};
     return `<header class="pa-top"><div class="pa-logo"><img src="/assets/brand/pwa/icon-192.png" alt="" onerror="this.style.display='none'"><span>HanziiNextGen</span></div>
-      <div class="pa-chips">${chip('🔥', s.streak != null ? s.streak : 0, 'fire')}${chip('💎', (s.xpBalance != null ? s.xpBalance : s.xp || 0).toLocaleString('en-US'), 'gem')}${chip('❤️', 5, 'heart')}</div></header>`;
+      <div class="pa-chips">${chip('🔥', s.streak != null ? s.streak : 0, 'fire')}${chip(CUBE, (s.xp || 0).toLocaleString('en-US'), 'xp')}</div></header>`;
   }
-  const title = (l) => (App.lang === 'VI' ? l.vi || l.zh : l.zh) || l.zh;
+  const clean = (t) => String(t || '').replace(/^\s*(Lesson|Bài)\s*\d+\s*[:：]\s*/i, '').replace(/\s*[(（][^)）]*[)）]\s*$/, '').trim();
+  const title = (l) => clean((App.lang === 'VI' ? l.vi || l.zh : l.zh) || l.zh);
+  // ring around the current node: one arc per part (session); the played parts are filled
+  function ringSvg(part, total) {
+    const n = Math.max(1, total); const R = 60; const C = 66; const gap = n > 1 ? 14 : 0; const pt = (a) => [C + R * Math.cos((a - 90) * Math.PI / 180), C + R * Math.sin((a - 90) * Math.PI / 180)];
+    const arcs = []; for (let i = 0; i < n; i++) {
+      const a0 = (360 / n) * i + gap / 2; const a1 = (360 / n) * (i + 1) - gap / 2; const [x0, y0] = pt(a0); const [x1, y1] = n === 1 ? pt(a0 + 359.9) : pt(a1);
+      arcs.push(`<path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 ${(a1 - a0) > 180 || n === 1 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${i < part ? '#7C3AED' : '#CDBBF0'}" stroke-width="10" stroke-linecap="round"/>`);
+    }
+    return `<svg class="pa-ring" viewBox="0 0 132 132" aria-hidden="true">${arcs.join('')}</svg>`;
+  }
   function nodeHtml(s, idx) {
     const off = OFFS[idx % OFFS.length];
-    const done = (S.st.done[s.lesson.id] && Object.keys(S.st.done[s.lesson.id]).length) || 0; const ring = Math.round((done / PG.NODES.length) * 100);
-    if (s.kind === 'chest') {
+        if (s.kind === 'chest') {
       return `<div class="pa-step" style="--x:${off}px"><button type="button" class="pa-node chest ${s.state}" data-a="chest" data-l="${s.lesson.id}" aria-label="${T('Rương', 'Chest')}">${CHEST}</button></div>`;
     }
     const crown = s.nd.crown; const label = T(s.nd.vi, s.nd.en);
     const PIC = { 1: 'book', 2: 'chat', 3: 'headphones', 4: 'puzzle', 5: 'clipboard' };
     const pic = s.state === 'locked' ? 'lock' : (crown && s.state === 'done') ? 'trophy' : PIC[s.n] || 'book';
     const face = `<img class="pa-pic" src="assets/path/${pic}.png" alt="" draggable="false">`;
-    const bubble = s.state === 'current' ? `<div class="pa-bubble">${crown ? svg(ICO.crown, 'pa-svg crown') : T('BẮT ĐẦU', 'START')}</div>` : '';
+    const bubble = '';
     const stars = s.state === 'done' ? `<div class="pa-stars">${[1, 2, 3].map((n) => `<i class="${n <= s.stars ? 'on' : ''}">★</i>`).join('')}</div>` : '';
-    return `<div class="pa-step" style="--x:${off}px">${bubble}<button type="button" class="pa-node img ${s.state} ${crown ? 'crown' : ''}" ${s.state === 'current' ? `style="--ring:${ring}"` : ''} data-a="node" data-l="${s.lesson.id}" data-n="${s.n}" aria-label="${esc(label)}">${face}</button>${stars}<div class="pa-lab">${esc(label)}</div></div>`;
+    const ring = s.state === 'current' ? ringSvg(s.part, s.total || 1) : '';
+    const sub = '';
+    return `<div class="pa-step" style="--x:${off}px">${bubble}<button type="button" class="pa-node img ${s.state} ${crown ? 'crown' : ''}" data-a="node" data-l="${s.lesson.id}" data-n="${s.n}" aria-label="${esc(label)}">${ring}${face}</button>${stars}${sub}<div class="pa-lab">${esc(label)}</div></div>`;
   }
   // the soft winding ribbon behind the nodes of one lesson
   function ribbon(count, w) {
@@ -28722,13 +28763,16 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   function pathHtml() {
     const list = states(steps(S.lessons), S.st); const w = Math.min(480, (S.root && S.root.clientWidth) || window.innerWidth || 390);
     const byLesson = []; list.forEach((s) => { const g = byLesson[byLesson.length - 1]; if (g && g.lesson.id === s.lesson.id) g.steps.push(s); else byLesson.push({ lesson: s.lesson, steps: [s] }); });
-    return byLesson.map((g) => `<section class="pa-sec" id="pa-${g.lesson.id}" data-l="${g.lesson.id}"><div class="pa-ban"><div class="pa-ban-t"><h2>${T('Bài', 'Lesson')} ${g.lesson.no}</h2><p>${esc(title(g.lesson))}</p></div><i class="pa-pagoda"></i><button type="button" class="pa-menu" data-a="menu" aria-label="${T('Danh sách bài', 'Lessons')}"><span></span><span></span><span></span></button></div>
-      <div class="pa-nodes" style="height:${g.steps.length * STEP_H + PAD + 24}px">${ribbon(g.steps.length, w)}${g.steps.map((s, i) => nodeHtml(s, i)).join('')}<img class="pa-mascot" src="/assets/mascot/${(g.lesson.no % 2) ? 'hello' : 'like'}.png" alt=""></div></section>`).join('');
+    const ROCKET = '<svg class="pa-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3.5 2 5.5 6 5 11l-2.5 2.5h-5L7 13c-.5-5 1.5-9 5-11z" fill="#8B5CF6"/><circle cx="12" cy="9" r="2" fill="#fff"/><path d="M7 13l-3 3 1 3 3-1zM17 13l3 3-1 3-3-1z" fill="#F472B6"/><path d="M10 17h4l-2 5z" fill="#FBBF24"/></svg>';
+    return byLesson.map((g, gi) => { const next = byLesson[gi + 1]; const nodes = g.steps.filter((x) => x.kind === 'node'); const doneN = nodes.filter((x) => x.state === 'done').length; const stars3 = doneN >= nodes.length ? 3 : doneN >= 4 ? 2 : doneN >= 2 ? 1 : 0;
+      return `<section class="pa-sec" id="pa-${g.lesson.id}" data-l="${g.lesson.id}"><div class="pa-ban"><div class="pa-ban-t"><small>HSK 1 · ${T('BÀI', 'LESSON')} ${g.lesson.no}</small><h2>${esc(title(g.lesson))}</h2></div><button type="button" class="pa-menu" data-a="menu" aria-label="${T('Danh sách bài', 'Lessons')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 4v2h2V7zm4 0v2h6V7zM6 11v2h2v-2zm4 0v2h6v-2zM6 15v2h2v-2zm4 0v2h6v-2z"/></svg></button></div>
+      <div class="pa-nodes" style="height:${g.steps.length * STEP_H + PAD + 24}px">${ribbon(g.steps.length, w)}${g.steps.map((s, i) => nodeHtml(s, i)).join('')}<div class="pa-mascot"><img src="/assets/mascot/${(g.lesson.no % 2) ? 'hello' : 'like'}.png" alt=""><div class="pa-mst">${[1, 2, 3].map((n) => `<i class="${n <= stars3 ? 'on' : ''}">★</i>`).join('')}</div></div></div>
+      ${next ? `<div class="pa-foot"><div class="pa-next"><span></span><b>${esc(title(next.lesson))}</b><span></span></div><button type="button" class="pa-skip" data-a="skip" data-l="${next.lesson.id}">${ROCKET}${T('HỌC VƯỢT?', 'SKIP AHEAD?')}</button></div>` : ''}</section>`; }).join('');
   }
   function sheetHtml() {
     if (!S.sheet) return '';
     return `<div class="pa-sheet" data-a="sheetclose"><div class="pa-sheet-in"><h3>${T('Chọn bài', 'Choose a lesson')}</h3>${S.lessons.map((l) => {
-      const n = (S.st.done[l.id] && Object.keys(S.st.done[l.id]).length) || 0;
+      const n = PG.NODES.filter((nd) => nodeDone(S.st, l.id, nd.id)).length;
       return `<button type="button" class="pa-row" data-a="goto" data-l="${l.id}"><b>${l.no}</b><span>${esc(title(l))}<small>${esc((App.lang === 'VI' ? l.vi : l.en) || '')}</small></span><em>${n}/${PG.NODES.length}</em></button>`;
     }).join('')}</div></div>`;
   }
@@ -28736,6 +28780,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     if (!S.root) return; S.st = store();
     S.root.innerHTML = `<div class="pa" data-no-i18n>${topbar()}<div class="pa-scroll">${S.lessons.length ? pathHtml() : `<p class="pa-empty">${T('Chưa có bài học.', 'No lessons yet.')}</p>`}</div>${sheetHtml()}</div>`;
     if (scroll) scrollToCurrent();
+    const cur = S.root.querySelector('.pa-node.current'); if (cur) ensureParts(cur.dataset.l);
   }
   function scrollToCurrent() {
     const el = S.root && S.root.querySelector('.pa-node.current'); if (!el) return;
@@ -28743,16 +28788,34 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   }
 
   // ---------------------------------------------------------------- actions
-  async function startNode(lid, n) {
+  async function lessonData(lid) {
+    if (S.lessonData[lid]) return S.lessonData[lid];
+    const res = await fetch(`/api/lessons/${encodeURIComponent(lid)}`); const json = await res.json();
+    if (!json.success || !json.data) throw new Error('lesson');
+    return (S.lessonData[lid] = json.data);
+  }
+  const langNow = () => (App.lang === 'VI' ? 'VI' : 'EN');
+  // number of parts of every node of a lesson (needs the lesson itself, so it is fetched once for the lesson the learner is on)
+  async function ensureParts(lid) {
+    if (S.parts[lid] || S.pending === lid) return; S.pending = lid;
+    try { const les = await lessonData(lid); S.parts[lid] = {}; PG.NODES.forEach((nd) => { S.parts[lid][nd.id] = PG.partsOf(les, nd.id, { lang: langNow() }); }); paint(); } catch (e) { /* the ring stays whole until the lesson loads */ } finally { S.pending = null; }
+  }
+  function markAll(lid, r) { const st = store(); st.done[lid] = st.done[lid] || {}; PG.NODES.forEach((nd) => { const old = st.done[lid][nd.id] || {}; st.done[lid][nd.id] = { stars: Math.max(r.stars || 1, old.stars || 0), best: Math.max(r.accuracy || 0, old.best || 0), at: Date.now(), part: 1, total: 1 }; }); lsSet(KEY, st); }
+  async function startNode(lid, n, skip) {
     if (S.busy) return; S.busy = true;
     try {
-      const res = await fetch(`/api/lessons/${encodeURIComponent(lid)}`); const json = await res.json();
-      if (!json.success || !json.data) throw new Error('lesson');
-      const lang = App.lang === 'VI' ? 'VI' : 'EN';
-      const items = PG.buildNode(json.data, n, { lang });
+      const data = await lessonData(lid); const lang = langNow();
+      const st0 = store(); const done0 = nodeDone(st0, lid, n); const total = PG.partsOf(data, n, { lang });
+      const part = skip || done0 ? 0 : Math.min(partsFor(st0, lid, n).part, total - 1);
+      const make = () => PG.buildNode(data, n, { lang, part });
+      const items = make();
       if (items.length < 4) { toast(T('Bài này chưa đủ câu hỏi.', 'Not enough questions for this step yet.')); return; }
-      const save = (r) => { const st = store(); st.done[lid] = st.done[lid] || {}; const old = st.done[lid][n]; st.done[lid][n] = { stars: Math.max(r.stars, (old && old.stars) || 0), best: Math.max(r.accuracy, (old && old.best) || 0), at: Date.now() }; lsSet(KEY, st); };
-      const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(PG.buildNode(json.data, n, { lang })) });
+      const save = (r) => {
+        if (skip) { if (r.accuracy >= 0.8) { markAll(lid, r); toast(T('Giỏi lắm! Bạn đã học vượt bài này.', 'Great! You skipped ahead past this lesson.')); } else toast(T('Cần đúng từ 80% để học vượt. Thử lại nhé!', 'You need 80% to skip ahead. Try again!')); return; }
+        const st = store(); st.done[lid] = st.done[lid] || {}; const old = st.done[lid][n] || {}; const wasDone = nodeDone(st, lid, n);
+        st.done[lid][n] = { stars: Math.max(r.stars, old.stars || 0), best: Math.max(r.accuracy, old.best || 0), at: Date.now(), total, part: wasDone ? total : Math.min(total, (old.part || 0) + 1) }; lsSet(KEY, st);
+      };
+      const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(make()) });
       open(items);
     } catch (e) { toast(T('Không tải được bài. Kiểm tra mạng.', 'Could not load the lesson. Check your connection.')); } finally { S.busy = false; }
   }
@@ -28763,6 +28826,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     if (a === 'sheetclose') { if (e.target === b) { S.sheet = false; paint(); } return; }
     if (a === 'menu') { S.sheet = true; paint(); return; }
     if (a === 'goto') { S.sheet = false; paint(); const el = document.getElementById('pa-' + b.dataset.l); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); return; }
+    if (a === 'skip') return startNode(b.dataset.l, PG.NODES[PG.NODES.length - 1].id, true);
     if (a === 'node') {
       if (b.classList.contains('locked')) return toast(T('Hoàn thành bước trước để mở khóa.', 'Finish the previous step to unlock this one.'));
       return startNode(b.dataset.l, Number(b.dataset.n));

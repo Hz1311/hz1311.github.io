@@ -134,8 +134,8 @@
     const si = sentenceItems(shuffle(clips.sents, rnd), rnd);
     P.ttype = si.type.filter(valid); P.ttrans = si.tr2zh.filter(valid); P.tran = si.trans.filter(valid);
     P.dlg = dialogueItems(lesson, rnd).filter(valid);
-    P.speakw = shuffle(ws, rnd).slice(0, 10).map((w) => speakItem(w.h, w.p, w.m, 'word'));
-    P.speaks = shuffle(clips.sents, rnd).slice(0, 10).map((s) => speakItem(s.zh, s.py, s.tr, 'sentence'));
+    P.speakw = shuffle(ws, rnd).map((w) => speakItem(w.h, w.p, w.m, 'word'));
+    P.speaks = shuffle(clips.sents, rnd).map((s) => speakItem(s.zh, s.py, s.tr, 'sentence'));
     return P;
   }
 
@@ -160,17 +160,43 @@
     const P = pools(lesson, lang || 'EN', () => 0.5);
     return NODES.filter((nd) => nd.key !== 'grammar' || P.gfill.length + P.gbuild.length >= 4).map((nd) => nd.id);
   }
-  function buildNode(lesson, nodeId, opts) {
-    const o = opts || {}; const rnd = o.rnd || Math.random; const nd = NODES.find((x) => x.id === nodeId); if (!nd) return [];
-    const P = pools(lesson, o.lang || 'EN', rnd); const n = o.n || nd.n;
-    const used = new Set(); const out = []; const taken = {};
-    const take = (kind) => { const list = P[kind] || []; for (let i = taken[kind] || 0; i < list.length; i++) { const it = list[i]; taken[kind] = i + 1; if (!used.has(it.key)) { used.add(it.key); return it; } } return null; };
-    for (const kind of nd.plan.slice(0, n)) {
-      let it = take(kind);
-      for (let k = 0; !it && k < FALLBACK.length; k++) it = take(FALLBACK[k]);
-      if (it) out.push(it);
+  // seeded random: the pools of a node are the same on every visit, so the sessions of a node cover its items one after the other
+  function seeded(str) { let h = 1779033703 ^ String(str).length; for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } let a = h >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const MIN_SESSION = 6; const MAX_PARTS = 6;
+  const UNITS = { 1: 5, 2: 4, 3: 4, 4: 3 }; // how many words / sentences / grammar examples a session teaches, per node
+  // the word or sentence an item is about: items of one unit go into the same session
+  const unitOf = (it) => han(it.say || (it.left && it.left[0] && it.left[0].say) || (it.prompt && it.prompt.zh) || '') || it.key;
+  const dedupe = (it) => `${it.key}|${it.type}|${(it.title && it.title[0]) || ''}`;
+  function unitsOf(P, nd) { const out = []; nd.plan.forEach((k) => (P[k] || []).forEach((it) => { const u = unitOf(it); if (u && !out.includes(u)) out.push(u); })); return out; }
+  // one session of a node from ready pools: the questions about the units of part `part` (0-based); a short last part is filled up with other questions of the node
+  function build(P, nd, n, part) {
+    const per = UNITS[nd.id]; const used = new Set(); const out = []; const taken = {};
+    let chunk = null;
+    if (per && !nd.crown) { const units = unitsOf(P, nd); chunk = new Set(units.slice(part * per, (part + 1) * per)); if (!chunk.size) chunk = new Set(units.slice(0, per)); }
+    const take = (kind, restrict) => { const list = P[kind] || []; for (let i = taken[kind + restrict] || 0; i < list.length; i++) { const it = list[i]; if (used.has(dedupe(it)) || (restrict && chunk && !chunk.has(unitOf(it)))) continue; taken[kind + restrict] = i + 1; used.add(dedupe(it)); return it; } return null; };
+    for (const restrict of chunk ? [true, false] : [false]) {
+      for (const kind of nd.plan.slice(0, n)) {
+        if (out.length >= n || (!restrict && chunk && out.length >= MIN_SESSION)) break;
+        let it = take(kind, restrict);
+        for (let k = 0; !it && k < FALLBACK.length; k++) it = take(FALLBACK[k], restrict);
+        if (it) out.push(it);
+      }
+      if (out.length >= MIN_SESSION) break;
     }
     return out;
+  }
+  const seedOf = (lesson, nodeId) => `${(lesson && lesson.id) || ''}:${nodeId}`;
+  // a node: one session (about n questions) = one part of the lesson's words / sentences. Options: { lang, part (0-based), rnd, n }
+  function buildNode(lesson, nodeId, opts) {
+    const o = opts || {}; const nd = NODES.find((x) => x.id === nodeId); if (!nd) return [];
+    const rnd = o.rnd || seeded(seedOf(lesson, nodeId));
+    return build(pools(lesson, o.lang || 'EN', rnd), nd, o.n || nd.n, o.part || 0);
+  }
+  // how many sessions the node has: the ring around a node is split in this many parts (20 words, 5 per session -> 4 parts)
+  function partsOf(lesson, nodeId, opts) {
+    const o = opts || {}; const nd = NODES.find((x) => x.id === nodeId); if (!nd || nd.crown) return 1;
+    const P = pools(lesson, o.lang || 'EN', seeded(seedOf(lesson, nodeId)));
+    return Math.max(1, Math.min(MAX_PARTS, Math.ceil(unitsOf(P, nd).length / UNITS[nd.id])));
   }
   const skillsOf = (items) => items.reduce((m, i) => { m[i.skill] = (m[i.skill] || 0) + 1; return m; }, {});
   const tilesOk = (item, chosen) => chosen.length === item.parts.length && chosen.every((c, i) => c === item.parts[i]);
@@ -183,7 +209,7 @@
     return dp[a.length][b.length] / a.length;
   };
 
-  const api = { NODES, CHEST_AFTER, buildNode, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
+  const api = { NODES, CHEST_AFTER, buildNode, partsOf, seeded, availableNodes, pools, skillsOf, tilesOk, typedOk, heardScore, han, plain, shuffle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.PathGen = api;
 })(typeof window !== 'undefined' ? window : globalThis);
