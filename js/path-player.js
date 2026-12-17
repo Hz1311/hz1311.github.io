@@ -35,6 +35,9 @@
     root = document.createElement('div'); root.id = 'pp-root'; root.className = 'pp'; root.setAttribute('data-no-i18n', '');
     document.body.appendChild(root); document.body.classList.add('pp-open');
     root.addEventListener('click', onClick); root.addEventListener('input', onInput);
+    // iPhone only opens the keyboard when focus() runs inside the tap itself, so focus the typing box explicitly on touch / click
+    const focusBox = (e) => { const t = e.target && e.target.closest && e.target.closest('.pv-input'); if (t && !t.disabled && document.activeElement !== t) t.focus(); };
+    root.addEventListener('touchend', focusBox); root.addEventListener('click', focusBox);
     document.addEventListener('keydown', onKey);
     paint(); autoplay();
   }

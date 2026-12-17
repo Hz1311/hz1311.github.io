@@ -72,7 +72,7 @@
   }
   function typed(S, q) {
     const p = q.prompt || {}; const chips = S.hint && q.hints && q.hints.length ? `<div class="pv-chips">${q.hints.map((h) => `<span>${esc(h)}</span>`).join('')}</div>` : '';
-    return `<textarea class="pv-input ${S.checked ? (S.ok ? 'ok' : 'bad') : ''}" rows="2" lang="zh-CN" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(S.T('Gõ bằng tiếng Trung…', 'Type in Chinese…'))}" ${S.checked ? 'disabled' : ''}>${esc(S.typed)}</textarea>
+    return `<textarea class="pv-input ${S.checked ? (S.ok ? 'ok' : 'bad') : ''}" rows="2" lang="zh-CN" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(S.T('Gõ bằng tiếng Trung…', 'Type in Chinese…'))}" ${S.checked ? 'disabled' : ''}>${esc(S.typed)}</textarea>
       <div class="pv-typebar">${q.hints && q.hints.length && !S.checked ? `<button type="button" class="pv-hintbtn" data-a="hint">${svg(ICON.bulb, 'pv-i amber')} ${S.T('Gợi ý', 'Hint')}</button>` : '<span></span>'}<span class="pv-tip">${S.T('Gõ bằng bàn phím pinyin', 'Type with the pinyin keyboard')}</span></div>${chips}`;
   }
   function speak(S, q) {

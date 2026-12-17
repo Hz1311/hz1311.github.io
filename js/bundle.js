@@ -28424,7 +28424,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   }
   function typed(S, q) {
     const p = q.prompt || {}; const chips = S.hint && q.hints && q.hints.length ? `<div class="pv-chips">${q.hints.map((h) => `<span>${esc(h)}</span>`).join('')}</div>` : '';
-    return `<textarea class="pv-input ${S.checked ? (S.ok ? 'ok' : 'bad') : ''}" rows="2" lang="zh-CN" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(S.T('Gõ bằng tiếng Trung…', 'Type in Chinese…'))}" ${S.checked ? 'disabled' : ''}>${esc(S.typed)}</textarea>
+    return `<textarea class="pv-input ${S.checked ? (S.ok ? 'ok' : 'bad') : ''}" rows="2" lang="zh-CN" inputmode="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(S.T('Gõ bằng tiếng Trung…', 'Type in Chinese…'))}" ${S.checked ? 'disabled' : ''}>${esc(S.typed)}</textarea>
       <div class="pv-typebar">${q.hints && q.hints.length && !S.checked ? `<button type="button" class="pv-hintbtn" data-a="hint">${svg(ICON.bulb, 'pv-i amber')} ${S.T('Gợi ý', 'Hint')}</button>` : '<span></span>'}<span class="pv-tip">${S.T('Gõ bằng bàn phím pinyin', 'Type with the pinyin keyboard')}</span></div>${chips}`;
   }
   function speak(S, q) {
@@ -28510,6 +28510,9 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     root = document.createElement('div'); root.id = 'pp-root'; root.className = 'pp'; root.setAttribute('data-no-i18n', '');
     document.body.appendChild(root); document.body.classList.add('pp-open');
     root.addEventListener('click', onClick); root.addEventListener('input', onInput);
+    // iPhone only opens the keyboard when focus() runs inside the tap itself, so focus the typing box explicitly on touch / click
+    const focusBox = (e) => { const t = e.target && e.target.closest && e.target.closest('.pv-input'); if (t && !t.disabled && document.activeElement !== t) t.focus(); };
+    root.addEventListener('touchend', focusBox); root.addEventListener('click', focusBox);
     document.addEventListener('keydown', onKey);
     paint(); autoplay();
   }
@@ -28730,9 +28733,9 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   const svg = (d, cls) => `<svg class="${cls || 'pa-svg'}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
   const CHEST = '<svg class="pa-chest" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="21" width="36" height="19" rx="3" fill="#A24B9B"/><path d="M6 23a18 13 0 0 1 36 0z" fill="#C45BA3"/><rect x="4" y="21" width="40" height="5" rx="2" fill="#FACC15"/><rect x="4" y="34" width="40" height="3" fill="#F5B800"/><rect x="20" y="22" width="8" height="11" rx="2.5" fill="#FDE047" stroke="#CA8A04" stroke-width="1.5"/><circle cx="24" cy="27" r="1.6" fill="#92400E"/></svg>';
   const STEP_H = 150; const NODE_CY = 73; const PAD = 10;
-  // light / dark theme of the path screens (kept on this device; follows the phone's setting until the learner picks one)
+  // light / dark theme of the path screens (kept on this device; light until the learner picks dark)
   const THEME_KEY = 'path_theme';
-  const isDark = () => { const v = lsGet(THEME_KEY, null); return v ? v === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); };
+  const isDark = () => lsGet(THEME_KEY, null) === 'dark';
   const applyTheme = () => document.documentElement.classList.toggle('pa-dark', isDark());
   const ICO_THEME = { moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z' };
   const CUBE = '<svg class="pa-cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 6.9v10.2L12 22l8.5-4.9V6.9z" fill="#38B6FF"/><path d="M12 2 3.5 6.9 12 12l8.5-5.1z" fill="#8AD8FF"/><path d="M12 12v10l8.5-4.9V6.9z" fill="#1B8EE6"/></svg>';
