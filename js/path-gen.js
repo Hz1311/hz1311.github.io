@@ -160,7 +160,7 @@
       const r = R(c[4]); if (r[0] === c[0]) return;
       const dist = pickOther(lessonRads, [c[4]], 2); const more = pickOther(allRad, [c[4], ...dist], 2 - dist.length); const ids = shuffle([c[4], ...dist, ...more], rnd);
       if (ids.length < 3) return;
-      P.rdwhich.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rw:' + c[0], unit: r[0], ...title('Which radical is in this character?', '这个字的部首是什么？', 'Chữ này có bộ thủ nào?'), prompt: { big: c[0], py: c[1] }, say: c[0],
+      P.rdwhich.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rw:' + c[0], unit: r[0], ...title('Which radical is in this character?', '这个字的部首是什么？', 'Chữ này có bộ thủ nào?'), prompt: { bigch: c[0], py: c[1] }, say: c[0],
         options: ids.map((n) => opt(R(n)[0], `${R(n)[1]}`)), answer: ids.indexOf(c[4]), good: `${r[0]} (${r[1]}${vi && r[3] ? ' · ' + r[3] : ''})`, explain: { char: c, rad: r } });
     });
     // guess the meaning of the character
@@ -168,7 +168,7 @@
       const m = meaning(c); if (!m || m.length > 24) return;
       const dist = pickOther(lc.filter((x) => meaning(x) && meaning(x).length <= 24 && meaning(x) !== m && !(vi ? false : false)), [c], 6).map(meaning); const uniq = [...new Set(dist)].filter((x) => x !== m).slice(0, 2);
       if (uniq.length < 2) return; const opts = shuffle([m, ...uniq], rnd);
-      P.rdguess.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rg:' + c[0], unit: R(c[4])[0], ...title('Guess the meaning of the character', '猜字义', 'Đoán nghĩa của chữ'), prompt: { big: c[0], py: c[1] }, say: c[0], options: opts.map((o) => opt(o)), answer: opts.indexOf(m), good: `${c[0]} — ${vi ? c[3] : c[2]}`, explain: { char: c, rad: R(c[4]) } });
+      P.rdguess.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rg:' + c[0], unit: R(c[4])[0], ...title('Guess the meaning of the character', '猜字义', 'Đoán nghĩa của chữ'), prompt: { bigch: c[0], py: c[1] }, say: c[0], options: opts.map((o) => opt(o)), answer: opts.indexOf(m), good: `${c[0]} — ${vi ? c[3] : c[2]}`, explain: { char: c, rad: R(c[4]) } });
     });
     if (vi) {
       // what does this radical mean? / pick the 3 characters that contain the radical / match radicals with their meaning
@@ -177,7 +177,7 @@
         const r = R(n); const g = glossOf(n); if (!g) return;
         const dist = [...new Set(pickOther([...lessonRads, ...shuffle(allRad, rnd).slice(0, 8)], [n], 8).map(glossOf).filter((x) => x && x !== g))].slice(0, 2); if (dist.length < 2) return;
         const opts = shuffle([g, ...dist], rnd);
-        P.rdmean.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rm:' + r[0], unit: r[0], ...title('What does this radical mean?', '这个部首是什么意思？', 'Bộ này nghĩa là gì?'), prompt: { big: r[0], py: r[1] }, say: r[0], options: opts.map((o) => opt(o)), answer: opts.indexOf(g), good: `${r[0]} — ${r[3]} (${r[2]})`, explain: { rad: r, radOnly: true } });
+        P.rdmean.push({ type: 'choice', skill: 'read', focus: 'word', key: 'rm:' + r[0], unit: r[0], ...title('What does this radical mean?', '这个部首是什么意思？', 'Bộ này nghĩa là gì?'), prompt: { bigch: r[0], py: r[1] }, say: r[0], options: opts.map((o) => opt(o)), answer: opts.indexOf(g), good: `${r[0]} — ${r[3]} (${r[2]})`, explain: { rad: r, radOnly: true } });
         const withIt = rad.chars.filter((c) => c[4] === n && c[0] !== r[0]); const lessonWith = withIt.filter((c) => seen.has(c[0]));
         const pool3 = [...shuffle(lessonWith, rnd), ...shuffle(withIt.filter((c) => !seen.has(c[0])), rnd)].slice(0, 3);
         const without = shuffle(lc.filter((c) => c[4] !== n && c[0] !== r[0]), rnd).slice(0, 3); const fill = shuffle(rad.chars.filter((c) => c[4] !== n), rnd).slice(0, 3 - without.length);

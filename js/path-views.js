@@ -32,7 +32,7 @@
   // ---------------------------------------------------------------- prompts
   function prompt(S, q) {
     const p = q.prompt || {};
-    if (p.big) return `<div class="pv-bigcard"><div class="pv-bigchar">${esc(p.big)}</div>${py(S, p.py)}</div>`;
+    if (p.bigch) return `<div class="pv-bigcard"><div class="pv-bigchar">${esc(p.bigch)}</div>${py(S, p.py)}</div>`;
     if (p.bubbles) {
       return `<div class="pv-chat">${p.bubbles.map((b) => `<div class="pv-msg ${b.right ? 'me' : ''}"><span class="pv-av">${esc(Array.from(b.who || '?')[0])}</span><button type="button" class="pv-say" data-a="sayline" data-t="${esc(b.zh)}"><span class="pv-sp">${svg(ICON.spk)}</span><span>${esc(b.zh)}${py(S, b.py)}</span></button></div>`).join('')}<div class="pv-msg me pv-ask"><span class="pv-av">?</span><div class="pv-say pv-empty">＿＿＿</div></div></div>`;
     }
