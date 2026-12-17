@@ -28608,10 +28608,12 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     const ready = q.type === 'choice' ? S.sel != null : q.type === 'tiles' ? S.tiles.length > 0 : !!PG.han(S.typed);
     return `<button type="button" class="pp-btn" data-a="check" ${ready ? '' : 'disabled'}>${T('KIỂM TRA', 'CHECK')}</button>`;
   }
+  // pinyin is only offered where it helps reading; listening, dictation and "write the character" questions never show it
+  const needsPy = (q) => !(q.skill === 'listen' || q.type === 'type' || (q.type === 'tiles' && q.prompt && q.prompt.audio) || (q.skill === 'write' && q.type === 'choice') || (q.type === 'pairs' && q.audioLeft));
   function questionView() {
-    const q = cur(); const th = THEME(q);
-    return `<div class="pp-in ${th}"><header class="pp-top"><button type="button" class="pp-x" data-a="close" aria-label="${T('Đóng', 'Close')}">✕</button><div class="pp-bar"><i style="width:${progressPct()}%"></i></div><span class="pp-count">${Math.min(S.i + 1, S.total)}/${S.total}</span>${heart()}<button type="button" class="pp-pyt ${S.pinyin ? 'on' : ''}" data-a="py" aria-label="Pinyin">拼</button></header>
-      ${PV.hero(q, T, loc)}<main class="pp-main">${PV.body(S, q)}</main><footer class="pp-foot ${S.checked && q.type !== 'pairs' ? (S.ok ? 'ok' : 'bad') : ''}">${footer(q)}</footer></div>`;
+    const q = cur(); const th = THEME(q); const pyShow = needsPy(q); const V = pyShow ? S : { ...S, pinyin: false };
+    return `<div class="pp-in ${th}"><header class="pp-top"><button type="button" class="pp-x" data-a="close" aria-label="${T('Đóng', 'Close')}">✕</button><div class="pp-bar"><i style="width:${progressPct()}%"></i></div><span class="pp-count">${Math.min(S.i + 1, S.total)}/${S.total}</span>${heart()}${pyShow ? `<button type="button" class="pp-pyt ${S.pinyin ? 'on' : ''}" data-a="py" aria-label="Pinyin">拼</button>` : '<span class="pp-pyt off" aria-hidden="true"></span>'}</header>
+      ${PV.hero(q, T, loc)}<main class="pp-main">${PV.body(V, q)}</main><footer class="pp-foot ${S.checked && q.type !== 'pairs' ? (S.ok ? 'ok' : 'bad') : ''}">${footer(q)}</footer></div>`;
   }
   function doneView() {
     const chips = Object.keys(S.bySkill).map((k) => `<span class="pp-chip">${vi() ? SKILL[k][1] : SKILL[k][0]} <b>${S.bySkill[k].ok}/${S.bySkill[k].n}</b></span>`).join('');

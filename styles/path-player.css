@@ -146,3 +146,4 @@ body.pp-open #mobile-tabbar { display: none !important; }
 
 /* whole exercise UI a little smaller (text, buttons, spacing) */
 .pp-in { zoom: .9; height: 100%; width: 100%; max-width: 560px; }
+.pp-pyt.off { visibility: hidden; }
