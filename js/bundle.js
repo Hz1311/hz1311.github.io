@@ -28460,6 +28460,13 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     }
     return null;
   }
+  // HSK 1 question bank (hsk1-bank.js): Q&A, choose-the-word, numbers/dates/time, grammar, sentence order. Spoken only when the prompt is a real sentence.
+  function fromBank(q) {
+    if (q.mode === 'building') return q.parts && q.parts.length >= 2 ? { free: true, type: 'tiles', skill: 'write', focus: 'grammar', key: 'bo:' + q.key, title: ['Word Order', '连词成句'], prompt: { text: (q.ex && q.ex.tr) || '', py: '', speaker: true }, say: q.say, parts: q.parts, bank: q.bank, good: q.good || (q.ex && q.ex.zh) } : null;
+    if (q.mode !== 'rchoose') return null;
+    const spoken = q.rmode === 'qa' || q.rmode === 'fillw';
+    return { free: true, type: 'choice', skill: 'read', focus: q.rmode === 'gramw' ? 'grammar' : 'sentence', key: 'b:' + q.key, title: q.title, prompt: { zh: q.zh, py: q.py, audio: spoken }, say: spoken ? q.zh.replace(/（[\s　]*）/g, '') : '', options: strOpts(q), answer: q.answer, good: q.clip && q.clip.m };
+  }
   const speakItem = (zh, py, tr, focus) => ({ type: 'speak', skill: 'speak', focus, key: 's:' + zh, title: ['Listen & Repeat', '听后跟读'], theme: 'purple', prompt: { zh, py, text: tr }, say: zh, good: zh });
 
   // matching rounds: word <-> meaning (read) or audio <-> word (listen)
@@ -28616,6 +28623,9 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     P.gfill = norm(gfill, (q) => fromGrammar(q, vocab));
     P.tmiss = gfill.map((q) => missingItem(q, vocab)).filter(Boolean);
     P.gbuild = Gm ? norm(safe(() => Gm.build('building', lesson, 12, rnd, lang, null, null)), (q) => fromGrammar(q, vocab)) : [];
+    const bank = (m) => (R ? norm(safe(() => R.build(m, lesson, 30, rnd, lang, null, null)), fromBank) : []); // [] unless the lesson is HSK 1
+    P.bqa = bank('qa'); P.bfill = bank('fillw'); P.bnum = bank('numtime'); P.bgram = bank('gramw'); P.border = bank('orderw');
+    P.breply = L ? norm(safe(() => L.build(lesson, 30, rnd, lang, null, 'reply', null)), fromListen).map((it) => ({ ...it, free: true })) : [];
     const clips = L && L.clips ? L.clips(lesson, lang) : { words: [], sents: [] };
     const si = sentenceItems(shuffle(clips.sents, rnd), rnd);
     P.ttype = si.type.filter(valid); P.ttrans = si.tr2zh.filter(valid); P.tran = si.trans.filter(valid);
@@ -28632,15 +28642,15 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     { id: 1, key: 'words', en: 'Words', vi: 'Từ vựng', zh: '词语', n: 20, stages: 3,
       plan: ['wmeaning', 'wlisten', 'pairs', 'speakw', 'wwrite', 'spairs', 'wmeaning', 'wlisten', 'speakw', 'wwrite'] },
     { id: 2, key: 'sentences', en: 'Sentences', vi: 'Câu', zh: '句子', n: 20, stages: 2,
-      plan: ['llisten', 'rchoose', 'ltype', 'speaks', 'tran', 'ttype', 'rchoose', 'llisten', 'speaks', 'ttrans'] },
+      plan: ['llisten', 'bqa', 'ltype', 'speaks', 'tran', 'breply', 'rchoose', 'bfill', 'speaks', 'ttrans'] },
     { id: 3, key: 'mix', en: 'Listen & Speak', vi: 'Nghe & nói', zh: '听说', n: 20, stages: 2,
-      plan: ['wlisten', 'dlg', 'speaks', 'spairs', 'ttype', 'passage', 'speakw', 'llisten', 'tran', 'speaks'] },
+      plan: ['wlisten', 'dlg', 'speaks', 'bnum', 'ttype', 'passage', 'speakw', 'breply', 'tran', 'bnum'] },
     { id: 4, key: 'grammar', en: 'Grammar', vi: 'Ngữ pháp', zh: '语法', n: 20, stages: 2,
-      plan: ['gfill', 'gbuild', 'dlg', 'tmiss', 'ltype', 'gbuild', 'gfill', 'tran', 'tmiss', 'speaks'] },
+      plan: ['gfill', 'bgram', 'dlg', 'tmiss', 'border', 'gbuild', 'bgram', 'tran', 'tmiss', 'border'] },
     { id: 6, key: 'radicals', en: 'Characters', vi: 'Chữ & bộ thủ', zh: '汉字', n: 20, stages: 1,
       plan: ['rdwhich', 'rdguess', 'rdmean', 'rdchars', 'rdpairs', 'rdguess', 'rdwhich', 'rdchars', 'rdmean', 'rdguess'] },
     { id: 5, key: 'review', en: 'Lesson test', vi: 'Kiểm tra bài', zh: '测验', n: 20, crown: true,
-      plan: ['wmeaning', 'llisten', 'gfill', 'pairs', 'passage', 'gbuild', 'ttype', 'dlg', 'tmiss', 'speaks', 'ttrans', 'llisten'] },
+      plan: ['wmeaning', 'llisten', 'gfill', 'pairs', 'passage', 'gbuild', 'ttype', 'dlg', 'bqa', 'speaks', 'ttrans', 'breply'] },
   ];
   const FALLBACK = ['wmeaning', 'llisten', 'rchoose', 'wlisten', 'wwrite', 'ltype', 'pairs', 'dlg', 'gfill', 'gbuild', 'tran', 'speakw', 'speaks'];
   const CHEST_AFTER = 3; // a reward chest sits on the path after node 3
@@ -28656,13 +28666,15 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   // the word or sentence an item is about: items of one unit go into the same session
   const unitOf = (it) => it.unit || han(it.say || (it.left && it.left[0] && it.left[0].say) || (it.prompt && it.prompt.zh) || '') || it.key;
   const dedupe = (it) => `${it.key}|${it.type}|${(it.title && it.title[0]) || ''}`;
-  function unitsOf(P, nd) { const out = []; nd.plan.forEach((k) => (P[k] || []).forEach((it) => { const u = unitOf(it); if (u && !out.includes(u)) out.push(u); })); return out; }
+  function unitsOf(P, nd) { const out = []; nd.plan.forEach((k) => (P[k] || []).forEach((it) => { if (it.free) return; const u = unitOf(it); if (u && !out.includes(u)) out.push(u); })); return out; }
   // one session of a node from ready pools: the questions about the units of part `part` (0-based); a short last part is filled up with other questions of the node
   function build(P, nd, n, part) {
     const per = UNITS[nd.id]; const used = new Set(); const out = []; const taken = {};
     let chunk = null;
     if (per && !nd.crown) { const units = unitsOf(P, nd); chunk = new Set(units.slice(part * per, (part + 1) * per)); if (!chunk.size) chunk = new Set(units.slice(0, per)); }
-    const take = (kind, restrict) => { const list = P[kind] || []; for (let i = taken[kind + restrict] || 0; i < list.length; i++) { const it = list[i]; if (used.has(dedupe(it)) || (restrict && chunk && !chunk.has(unitOf(it)))) continue; taken[kind + restrict] = i + 1; used.add(dedupe(it)); return it; } return null; };
+    // bank questions (free: true) belong to no word unit: they are taken in any session, rotated by `part` so sessions do not repeat them
+    const rotated = {}; const listOf = (kind) => { const l = P[kind] || []; if (!l.length || !l[0].free) return l; if (!rotated[kind]) { const c = nd.plan.filter((x) => x === kind).length * Math.ceil(n / nd.plan.length); const r = (part * c) % l.length; rotated[kind] = l.slice(r).concat(l.slice(0, r)); } return rotated[kind]; };
+    const take = (kind, restrict) => { const list = listOf(kind); for (let i = taken[kind + restrict] || 0; i < list.length; i++) { const it = list[i]; if (used.has(dedupe(it)) || (restrict && chunk && !it.free && !chunk.has(unitOf(it)))) continue; taken[kind + restrict] = i + 1; used.add(dedupe(it)); return it; } return null; };
     const kinds = Array.from({ length: n }, (_, i) => nd.plan[i % nd.plan.length]); // the plan repeats when a session has more questions than the plan
     for (const restrict of chunk ? [true, false] : [false]) {
       for (const kind of kinds) {
