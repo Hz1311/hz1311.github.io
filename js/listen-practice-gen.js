@@ -104,15 +104,15 @@
     }, rnd);
   }
   // HSK 1 bank (hsk1-bank.js): hear a question, choose the reply.
-  const isHsk1 = (lesson) => !!(lesson && /^hsk3c1\b/i.test(String(lesson.id || '')) && root.Hsk1Bank);
+  const bankOf = (lesson) => { const id = String((lesson && lesson.id) || ''); return /^hsk3c1\b/i.test(id) ? root.Hsk1Bank : /^hsk3c2\b/i.test(id) ? root.Hsk2Bank : /^hsk3c3\b/i.test(id) ? root.Hsk3Bank : null; };
   function replyQs(lesson, n, rnd, only) {
-    if (!isHsk1(lesson)) return [];
-    return shuffle(root.Hsk1Bank.listen.map((b, i) => ({ b, key: `bank:reply:${i}` })).filter((x) => !only || !only.length || only.includes(x.key)), rnd).slice(0, n).map(({ b, key }) => ({
+    const B = bankOf(lesson); if (!B) return [];
+    return shuffle(B.listen.map((b, i) => ({ b, key: `bank:reply:${i}` })).filter((x) => !only || !only.length || only.includes(x.key)), rnd).slice(0, n).map(({ b, key }) => ({
       mode: 'lchoice', kind: 'reply', key, say: b.say, options: b.opts.map((o) => opt(o.t, o.py)), answer: b.a, clip: { type: 'sentence', h: b.say, p: '', m: b.e }, title: ['Listen to the question and choose the reply', '听问句，选择合适的回答'] }));
   }
   const MIN = { choose: 4, match: 4, tone: 2, type: 1, tf: 2, dialogue: 1, reply: 1 };
   function count(mode, lesson, lang) {
-    if (mode === 'reply') return isHsk1(lesson) ? root.Hsk1Bank.listen.length : 0;
+    if (mode === 'reply') { const B = bankOf(lesson); return B ? B.listen.length : 0; }
     const c = clips(lesson, lang);
     if (mode === 'choose') return keys(lesson, lang).length; if (mode === 'match') return c.words.length; if (mode === 'tone') return tonePool(c).length; if (mode === 'type') return typeItems(c).length;
     if (mode === 'tf') return c.sents.filter((s) => s.tr).length; if (mode === 'dialogue') return c.dialogues.reduce((a, d) => a + d.lines.length, 0); return 0;

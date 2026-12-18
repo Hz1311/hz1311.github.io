@@ -65,7 +65,7 @@
   function fromBank(q) {
     if (q.mode === 'building') return q.parts && q.parts.length >= 2 ? { free: true, type: 'tiles', skill: 'write', focus: 'grammar', key: 'bo:' + q.key, title: ['Word Order', '连词成句'], prompt: { text: (q.ex && q.ex.tr) || '', py: '', speaker: true }, say: q.say, parts: q.parts, bank: q.bank, good: q.good || (q.ex && q.ex.zh) } : null;
     if (q.mode !== 'rchoose') return null;
-    const spoken = q.rmode === 'qa' || q.rmode === 'fillw';
+    const spoken = q.rmode === 'qa'; // fill-in sentences have a gap, so they are not read aloud
     return { free: true, type: 'choice', skill: 'read', focus: q.rmode === 'gramw' ? 'grammar' : 'sentence', key: 'b:' + q.key, title: q.title, prompt: { zh: q.zh, py: q.py, audio: spoken }, say: spoken ? q.zh.replace(/（[\s　]*）/g, '') : '', options: strOpts(q), answer: q.answer, good: q.clip && q.clip.m };
   }
   const speakItem = (zh, py, tr, focus) => ({ type: 'speak', skill: 'speak', focus, key: 's:' + zh, title: ['Listen & Repeat', '听后跟读'], theme: 'purple', prompt: { zh, py, text: tr }, say: zh, good: zh });

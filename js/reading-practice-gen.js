@@ -76,17 +76,17 @@
 
   // HSK 1 bank (hsk1-bank.js): original questions for HSK 1 lessons. qa = question -> answer, fillw = choose the word, numtime = numbers / dates / time.
   const BANK = { qa: 'qa', fillw: 'fill', numtime: 'num', gramw: 'gram', orderw: 'order' }; const BT = { qa: ['Choose the best answer to the question', '选择合适的回答'], fillw: ['Choose the word to fill in the blank', '选词填空'], numtime: ['Choose the correct way to say or write it', '选择正确的读法或写法'], gramw: ['Choose the sentence with correct grammar', '选择语法正确的句子'] };
-  const isHsk1 = (lesson) => !!(lesson && /^hsk3c1\b/i.test(String(lesson.id || '')) && root.Hsk1Bank);
+  const bankOf = (lesson) => { const id = String((lesson && lesson.id) || ''); return /^hsk3c1\b/i.test(id) ? root.Hsk1Bank : /^hsk3c2\b/i.test(id) ? root.Hsk2Bank : /^hsk3c3\b/i.test(id) ? root.Hsk3Bank : null; };
   function bankQs(mode, lesson, n, rnd, only, lang) {
-    if (!isHsk1(lesson)) return [];
+    const B = bankOf(lesson); if (!B) return [];
     const vi = lang === 'VI';
-    const items = root.Hsk1Bank[BANK[mode]].map((b, i) => ({ b, key: `bank:${mode}:${i}` })).filter((x) => !only || !only.length || only.includes(x.key));
+    const items = B[BANK[mode]].map((b, i) => ({ b, key: `bank:${mode}:${i}` })).filter((x) => !only || !only.length || only.includes(x.key));
     if (mode === 'orderw') return shuffle(items, rnd).slice(0, n).map(({ b, key }) => ({ mode: 'building', rmode: 'orderw', key, ex: { zh: b.zh, py: b.py, tr: vi ? b.vi : b.en }, parts: b.parts, bank: shuffle(b.parts.slice(), rnd), say: b.zh, good: b.zh }));
     return shuffle(items, rnd).slice(0, n).map(({ b, key }) => ({ mode: 'rchoose', rmode: mode, key, zh: b.zh, py: b.py, options: b.opts.map((o) => ({ text: o.t })), answer: b.a, clip: { h: b.zh, p: b.opts[b.a].py, m: (mode === 'gramw' && vi ? b.vi : b.e) }, title: BT[mode] }));
   }
   const MIN = { choose: 4, match: 3, fill: 1, order: 1, passage: 1, tf: 1, qa: 1, fillw: 1, numtime: 1, gramw: 1, orderw: 1 };
   function count(mode, lesson, lang) {
-    if (BANK[mode]) return isHsk1(lesson) ? root.Hsk1Bank[BANK[mode]].length : 0;
+    if (BANK[mode]) { const B = bankOf(lesson); return B ? B[BANK[mode]].length : 0; }
     const c = content(lesson, lang); const GG = root.GrammarPracticeGen;
     if (mode === 'choose') return distinctTr(c.sents).length >= 4 ? c.sents.length : 0; if (mode === 'match') return distinctTr(c.sents).length >= 3 ? c.sents.length : 0;
     if (mode === 'fill') return GG ? GG.sentences(lesson, lang, 'fill').length : 0; if (mode === 'order') return GG ? GG.sentences(lesson, lang, 'building').length : 0;
