@@ -608,6 +608,45 @@ const App = {
   // Sources tried in order: our own /tts proxy, then Baidu's TTS directly
   // from the browser (the Node server can be blocked from reaching Baidu by a
   // firewall while the browser can), then the OS speechSynthesis voice.
+  // Loudness normaliser for the pre-rendered clips: every clip was rendered on its own, so their levels differ.
+  // The <audio> element is routed through a gain (set from the clip's measured RMS) and a soft compressor, so all clips
+  // come out at about the same level. (audio.volume is ignored on iOS, hence WebAudio.) Any failure -> plain playback.
+  _ttsGraph() {
+    if (this._tg !== undefined) return this._tg;
+    this._tg = null;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      const ctx = new AC(); const gain = ctx.createGain(); const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+      gain.connect(comp); comp.connect(ctx.destination);
+      this._tg = { ctx, gain, attached: null };
+      const wake = () => { if (ctx.state !== 'running') ctx.resume().catch(() => {}); };
+      ['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, wake, { passive: true }));
+    } catch (e) { this._tg = null; }
+    return this._tg;
+  },
+  async _ttsLevel(blob) {
+    const g = this._ttsGraph(); if (!g) return null;
+    try {
+      const buf = await g.ctx.decodeAudioData(await blob.arrayBuffer());
+      const ch = buf.getChannelData(0); let sum = 0; let n = 0; let peak = 0;
+      for (let i = 0; i < ch.length; i += 2) { const v = Math.abs(ch[i]); if (v > peak) peak = v; if (v > 0.01) { sum += v * v; n++; } }
+      if (!n || !peak) return null;
+      const rms = Math.sqrt(sum / n);
+      return Math.max(0.35, Math.min(4, Math.min(0.2 / rms, 0.95 / peak * 1.6)));
+    } catch (e) { return null; }
+  },
+  async _ttsRoute(audioEl, blob) {
+    const g = this._ttsGraph(); if (!g) return;
+    try {
+      if (g.ctx.state !== 'running') await Promise.race([g.ctx.resume(), new Promise((r) => setTimeout(r, 400))]);
+      if (g.ctx.state !== 'running' && g.attached !== audioEl) return; // never attach to a suspended context: it would mute the clip
+      if (g.attached !== audioEl) { g.ctx.createMediaElementSource(audioEl).connect(g.gain); g.attached = audioEl; }
+      const lv = await this._ttsLevel(blob);
+      g.gain.gain.value = lv || 1;
+    } catch (e) { /* plain playback */ }
+  },
+
   playAudio(text, lang = 'zh-CN', rate = 0.9) {
     if (!text) return;
     // A bare toned-pinyin syllable (e.g. "pái") sent to TTS is read as Latin
@@ -642,7 +681,7 @@ const App = {
           audioEl._blobUrl = URL.createObjectURL(blob);
           audioEl.onplaying = null; audioEl.onerror = null;
           audioEl.src = audioEl._blobUrl; audioEl.playbackRate = rate / 0.9;
-          return audioEl.play();
+          return this._ttsRoute(audioEl, blob).then(() => (tk === this._ttsToken ? audioEl.play() : undefined));
         })
         .catch((err) => { if (tk === this._ttsToken && !(err && err.name === 'AbortError')) this._playAudioFallback(text, lang, rate); });
       return;
@@ -690,6 +729,7 @@ const App = {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     u.rate = rate;
+    u.volume = 1;
     const voices = window.speechSynthesis.getVoices();
     const hasMatchingVoice = voices.some((v) => v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase().split('-')[0]));
     if (voices.length > 0 && !hasMatchingVoice) {
