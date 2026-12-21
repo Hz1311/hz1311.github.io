@@ -66,7 +66,7 @@
   const CUBE = '<svg class="pa-cube" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 6.9v10.2L12 22l8.5-4.9V6.9z" fill="#38B6FF"/><path d="M12 2 3.5 6.9 12 12l8.5-5.1z" fill="#8AD8FF"/><path d="M12 12v10l8.5-4.9V6.9z" fill="#1B8EE6"/></svg>';
   const chip = (icon, v, cls) => `<span class="pa-chip ${cls || ''}"><i>${icon}</i><b>${v}</b></span>`;
   function topbar() {
-    const s = S.stats || {};
+    const s = S.stats || (window.App && App.progress) || {};
     return `<header class="pa-top"><div class="pa-logo"><img src="/assets/brand/pwa/icon-192.png" alt="" onerror="this.style.display='none'"><span>HanziiNextGen</span></div>
       <div class="pa-chips"><button type="button" class="pa-theme" data-a="theme" aria-label="${T('Đổi nền sáng / tối', 'Switch light / dark')}">${svg(isDark() ? ICO_THEME.sun : ICO_THEME.moon, 'pa-svg')}</button>${chip('🔥', s.streak != null ? s.streak : 0, 'fire')}${chip(CUBE, (s.xp || 0).toLocaleString('en-US'), 'xp')}</div></header>`;
   }
@@ -192,7 +192,12 @@
   }
 
   async function loadStats() {
-    try { const r = await fetch('/api/progress'); const j = await r.json(); if (j && j.success && j.data) { S.stats = j.data; if (S.root) { const c = S.root.querySelector('.pa-chips'); if (c) c.outerHTML = topbar().match(/<div class="pa-chips">[\s\S]*?<\/div>/)[0]; } } } catch (e) { /* header numbers are optional */ }
+    try {
+      // refresh the app-wide progress (same object the home page reads) so the streak / XP match everywhere
+      if (window.App && typeof App.fetchProgress === 'function') await App.fetchProgress(); else { const r = await fetch('/api/progress'); const j = await r.json(); if (j && j.success && j.data) S.stats = j.data; }
+      if (window.App && App.progress) S.stats = App.progress;
+      if (S.root) { const c = S.root.querySelector('.pa-chips'); if (c) c.outerHTML = topbar().match(/<div class="pa-chips">[\s\S]*?<\/div>/)[0]; }
+    } catch (e) { /* header numbers are optional */ }
   }
 
   App.renderPath = function (container) {
