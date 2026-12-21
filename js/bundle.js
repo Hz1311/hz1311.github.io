@@ -8302,7 +8302,7 @@ document.addEventListener('DOMContentLoaded', () => App.init());
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn-canvas-action vl-write" data-id="${esc(id)}">✍️ Practice writing</button>
         <button type="button" class="btn-canvas-action vl-print-one" data-id="${esc(id)}">🖨️ Print this word</button>
-        ${v.lessonId ? `<a class="btn-canvas-action" href="#/lesson/${encodeURIComponent(v.lessonId)}" style="text-decoration:none;">📖 Open lesson</a>` : ''}
+        ${v.lessonId && !/-extra-/.test(v.lessonId) ? `<a class="btn-canvas-action" href="#/lesson/${encodeURIComponent(v.lessonId)}" style="text-decoration:none;">📖 Open lesson</a>` : ''}
       </div>`;
     if (App.hzaMount) App.hzaMount(box.querySelector('.hza-host'), v);
   }
@@ -11708,12 +11708,15 @@ document.addEventListener('DOMContentLoaded', () => App.init());
   async function withRelated(qs, mode, only) {
     try {
       const rel = App.practiceRelated && App.practiceRelated._rel(C.ctx); if (!rel || (only && only.length) || mode === 'family' || !qs.length) return qs;
-      const own = new Set(C.chars); const ex = G.chars(rel).filter((c) => !own.has(c)).slice(0, 14); if (ex.length < 2) return qs;
+      const own = new Set(C.chars);
+      // Character Building only works for characters that split cleanly into 2-3 parts, so a lesson may have very few: top up from the related lessons.
+      const short = mode === 'building' && qs.length < 8;
+      const ex = G.chars(rel).filter((c) => !own.has(c) && (!short || G.layoutOf(c, DATA))).slice(0, short ? 40 : 14); if (ex.length < 2) return qs;
       await loadInfo(ex, rel.vocabList);
-      const k = Math.max(2, Math.round(qs.length * 0.25));
+      const k = short ? Math.min(ex.length, 8 - qs.length) : Math.max(2, Math.round(qs.length * 0.25));
       const eq = G.build(ex, C.info, DATA, k, null, null, mode, null).slice(0, k).map((q) => ({ ...q, related: 'Review · Related characters' }));
       if (!eq.length) return qs;
-      const out = qs.slice(0, Math.max(1, qs.length - eq.length));
+      const out = short ? qs.slice() : qs.slice(0, Math.max(1, qs.length - eq.length));
       eq.forEach((q, i) => out.splice(Math.min(out.length, 2 + Math.round(((i + 1) * out.length) / (eq.length + 1))), 0, q));
       return out;
     } catch (e) { return qs; }
@@ -33491,7 +33494,8 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
       ${info.hasExplain ? `<button type="button" class="pp-btn out" data-a="explain">${T('GIẢI THÍCH ĐÁP ÁN', 'EXPLAIN ANSWER')}</button>` : ''}
       <button type="button" class="pp-btn ${S.ok ? '' : 'bad'}" data-a="next">${T('TIẾP TỤC', 'CONTINUE')}</button>`;
   }
-  const tok = (t) => `<span class="px-tok"><small>${esc((t.w && t.w.py) || '')}</small><b>${esc(t.t)}</b></span>`;
+  const shortM = (m) => String(m || '').split(/[;；,，(（/]/)[0].trim();
+  const tok = (t) => `<span class="px-tok"><small>${esc((t.w && t.w.py) || '')}</small><b>${esc(t.t)}</b>${t.w && t.w.m ? `<em>${esc(shortM(t.w.m))}</em>` : ''}</span>`;
   function explain(S, x) {
     const T = S.T; let inner = '';
     if (x && x.radical) {
@@ -33501,7 +33505,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
         ${e.chars ? `<div class="px-toks">${e.chars.map((c) => `<span class="px-tok"><small>${esc(c[1])}</small><b>${esc(c[0])}</b></span>`).join('')}</div>` : ''}`;
     } else if (x) {
       inner = `<div class="px-toks">${x.tokens.map(tok).join('')}</div>
-        ${x.m ? `<div class="px-card px-main"><p><b>${esc(x.zh)}</b>${x.py ? ` <i>${esc(x.py)}</i>` : ''}</p><p>${esc(x.m)}</p></div>` : ''}
+        ${x.m ? `<div class="px-card px-main"><p><b>${esc(x.zh)}</b>${x.py ? ` <i>${esc(x.py)}</i>` : ''}</p><p class="px-mean">${esc(x.m)}</p></div>` : ''}
         ${x.isSentence && x.words.length ? `<div class="px-card">${x.words.map((w) => `<p><b class="px-zh">${esc(w.zh)}</b> <i>${esc(w.py)}</i> — ${esc(w.m)}</p>`).join('')}</div>` : ''}
         ${x.grammar ? `<div class="px-card px-gr"><b>${esc(x.grammar.name)}</b>${x.grammar.pattern ? `<i>${esc(x.grammar.pattern)}</i>` : ''}<p>${esc(x.grammar.text)}</p></div>` : ''}`;
     } else inner = `<p>${T('Chưa có giải thích cho câu này.', 'No explanation for this one yet.')}</p>`;

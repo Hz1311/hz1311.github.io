@@ -109,7 +109,8 @@
       ${info.hasExplain ? `<button type="button" class="pp-btn out" data-a="explain">${T('GIẢI THÍCH ĐÁP ÁN', 'EXPLAIN ANSWER')}</button>` : ''}
       <button type="button" class="pp-btn ${S.ok ? '' : 'bad'}" data-a="next">${T('TIẾP TỤC', 'CONTINUE')}</button>`;
   }
-  const tok = (t) => `<span class="px-tok"><small>${esc((t.w && t.w.py) || '')}</small><b>${esc(t.t)}</b></span>`;
+  const shortM = (m) => String(m || '').split(/[;；,，(（/]/)[0].trim();
+  const tok = (t) => `<span class="px-tok"><small>${esc((t.w && t.w.py) || '')}</small><b>${esc(t.t)}</b>${t.w && t.w.m ? `<em>${esc(shortM(t.w.m))}</em>` : ''}</span>`;
   function explain(S, x) {
     const T = S.T; let inner = '';
     if (x && x.radical) {
@@ -119,7 +120,7 @@
         ${e.chars ? `<div class="px-toks">${e.chars.map((c) => `<span class="px-tok"><small>${esc(c[1])}</small><b>${esc(c[0])}</b></span>`).join('')}</div>` : ''}`;
     } else if (x) {
       inner = `<div class="px-toks">${x.tokens.map(tok).join('')}</div>
-        ${x.m ? `<div class="px-card px-main"><p><b>${esc(x.zh)}</b>${x.py ? ` <i>${esc(x.py)}</i>` : ''}</p><p>${esc(x.m)}</p></div>` : ''}
+        ${x.m ? `<div class="px-card px-main"><p><b>${esc(x.zh)}</b>${x.py ? ` <i>${esc(x.py)}</i>` : ''}</p><p class="px-mean">${esc(x.m)}</p></div>` : ''}
         ${x.isSentence && x.words.length ? `<div class="px-card">${x.words.map((w) => `<p><b class="px-zh">${esc(w.zh)}</b> <i>${esc(w.py)}</i> — ${esc(w.m)}</p>`).join('')}</div>` : ''}
         ${x.grammar ? `<div class="px-card px-gr"><b>${esc(x.grammar.name)}</b>${x.grammar.pattern ? `<i>${esc(x.grammar.pattern)}</i>` : ''}<p>${esc(x.grammar.text)}</p></div>` : ''}`;
     } else inner = `<p>${T('Chưa có giải thích cho câu này.', 'No explanation for this one yet.')}</p>`;

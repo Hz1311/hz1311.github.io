@@ -203,3 +203,6 @@ body.pp-open #mobile-tabbar { display: none !important; }
 .pp-card.gold { border-color: #F5B800; } .pp-card.gold small { background: #F5B800; } .pp-card.gold b { color: #D98E00; }
 .pp-card.blue { border-color: #1CB0F6; } .pp-card.blue small { background: #1CB0F6; } .pp-card.blue b { color: #1B8FD6; }
 .pp-card.green { border-color: #58CC02; } .pp-card.green small { background: #58CC02; } .pp-card.green b { color: #3F9F00; }
+
+.px-tok em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #4C4A63; margin-top: 2px; max-width: 96px; text-align: center; line-height: 1.2; }
+.px-mean { font-size: 16px; font-weight: 700; }
