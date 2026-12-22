@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kiểm tra lưu điểm</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:16px;max-width:720px}h1{font-size:20px}pre{background:#f4f3f9;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-word}.ok{color:#2a8a00}.bad{color:#c0143c}button{font:inherit;padding:10px 16px;border-radius:10px;border:0;background:#58cc02;color:#fff;font-weight:700}</style></head>
+<body><h1>Kiểm tra lưu điểm kinh nghiệm</h1>
+<p>Trang này kiểm tra tài khoản đang đăng nhập có lưu được kết quả bài tập lên máy chủ không. Nó thêm 1 câu thử (sai, 0 XP) rồi đọc lại dữ liệu. Hãy đăng nhập ở trang chính trước.</p>
+<button id="go">Chạy kiểm tra</button><pre id="out">Chưa chạy.</pre>
+<script src="/js/hnx-config.js"></script><script src="/js/vendor/supabase.js"></script><script src="/js/practice-xp.js"></script>
+<script>
+const out = document.getElementById('out'); const log = (t, c) => { out.innerHTML += `\n<span class="${c || ''}">${String(t).replace(/</g, '&lt;')}</span>`; };
+document.getElementById('go').onclick = async () => {
+  out.textContent = '';
+  const C = window.HNX_CONFIG || {};
+  if (!C.supabaseUrl || !C.supabaseAnonKey) return log('Thiếu cấu hình Supabase (hnx-config.js).', 'bad');
+  const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { storageKey: C.storageKey || 'hnx-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  const { data: s } = await sb.auth.getSession();
+  if (!s || !s.session) return log('1. Chưa đăng nhập (không có phiên). Mở trang chính, đăng nhập rồi quay lại.', 'bad');
+  log('1. Đã đăng nhập: ' + (s.session.user.email || s.session.user.id).slice(0, 40), 'ok');
+  const id = 'gen:hsk3c1-l1:vp:diag:_x4f60_', sid = 'diag' + Date.now().toString(36);
+  const r = await sb.rpc('record_practice_attempt', { p_exercise_id: id, p_is_correct: false, p_user_answer: 'x', p_lesson_id: 'hsk3c1-l1', p_skill: 'vocab', p_prompt: 'diag', p_correct_answer: 'y', p_session_id: sid, p_session_xp: 0, p_session_seq: 1 });
+  if (r.error) log('2. Lưu một câu trả lời: LỖI → ' + [r.error.code, r.error.message, r.error.details, r.error.hint].filter(Boolean).join(' | '), 'bad'); else log('2. Lưu một câu trả lời: OK', 'ok');
+  const p = await sb.rpc('my_progress_raw');
+  if (p.error) return log('3. Đọc dữ liệu tiến độ: LỖI → ' + [p.error.code, p.error.message].filter(Boolean).join(' | '), 'bad');
+  const a = p.data.attempts || []; log('3. Đọc dữ liệu tiến độ: OK, có ' + a.length + ' câu trả lời đã lưu', 'ok');
+  const rows = a.map((x) => ({ is_correct: x[0], created_at: x[1], exercise_id: x[2], session_id: x[3], session_xp: x[4], session_seq: x[5] }));
+  log('4. XP từ các phiên luyện tập (cách tính của app): ' + window.PracticeXP.sessionsTotal(rows));
+  const withS = rows.filter((x) => x.session_id).length; log('   câu có mã phiên: ' + withS + ' / ' + rows.length);
+  log('5. 8 câu gần nhất:\n' + rows.slice(-8).map((x) => `${x.created_at} ${x.is_correct ? 'đúng' : 'sai '} phiên=${x.session_id || '-'} xp=${x.session_xp} stt=${x.session_seq} ${x.exercise_id}`).join('\n'));
+};
+</script></body></html>
