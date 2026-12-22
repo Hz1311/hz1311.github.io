@@ -25855,10 +25855,14 @@ document.addEventListener('DOMContentLoaded', () => App.init());
           <section class="tb-card"><div class="tb-card-h"><span class="tb-ic">✎</span><b>${T('Learning Notes', '学习笔记', 'Ghi chú')}</b></div>
             <textarea id="tb-note" class="tb-note-ta" placeholder="${esc(L('Write your notes here…', 'Viết ghi chú ở đây…'))} 在这里记录你的学习笔记…">${esc(note)}</textarea>
             <button class="lh-btn ghost wide" id="tb-save">💾 ${T('Save Note', '保存笔记', 'Lưu ghi chú')}</button><small id="tb-saved" class="tb-note"></small></section></aside></div>` : ''}
+      <label class="tb-done" id="tb-done-l"><input type="checkbox" id="tb-done" ${watched() ? 'checked' : ''}> <span>${T('Mark this section as completed', '标记为已完成', 'Đánh dấu đã hoàn thành phần này')}</span></label>
       ${BT ? BT.html(id) : ''}
       ${tb.navBar(c, 'bonus')}</div>`;
     const v = container.querySelector('#tb-video');
-    const mark = () => { H.add('bonus', id, 1); const w = container.querySelector('#tb-watched'); if (w) w.textContent = '✔ ' + L('Watched', 'Đã xem') + ' 已观看'; };
+    const setWatched = (on) => { const w = container.querySelector('#tb-watched'); if (w) w.textContent = on ? '✔ ' + L('Watched', 'Đã xem') + ' 已观看' : '○ ' + L('Not watched', 'Chưa xem') + ' 未观看'; const k = container.querySelector('#tb-done'); if (k) k.checked = on; };
+    const mark = () => { H.add('bonus', id, 1); setWatched(true); };
+    const doneBox = container.querySelector('#tb-done');
+    if (doneBox) doneBox.onchange = () => { if (doneBox.checked) mark(); else { H.wr('bonus', id, []); setWatched(false); } };
     if (BT) BT.wire(container, id, mark);
     if (v) {
       v.addEventListener('ended', mark);
