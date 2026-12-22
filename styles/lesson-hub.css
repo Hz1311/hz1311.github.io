@@ -312,3 +312,6 @@ a.tb-pr{text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow
 
 .tb-done{display:flex;align-items:center;gap:10px;margin:14px 0;padding:12px 16px;background:#fff;border:1.5px solid #DDD0FA;border-radius:14px;font-weight:700;color:#4B2A9A;cursor:pointer}
 .tb-done input{width:20px;height:20px;accent-color:#7C3AED;cursor:pointer}
+
+.lh-chk{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:700;color:#4B2A9A;cursor:pointer}
+.lh-chk input{width:18px;height:18px;accent-color:#7C3AED;cursor:pointer}
