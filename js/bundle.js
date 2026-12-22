@@ -26050,7 +26050,7 @@ document.addEventListener('DOMContentLoaded', () => App.init());
         <section class="tb-card ce-card"><div class="tb-card-h"><span class="tb-ic">✏️</span><b>${esc(L('Choose the proper words to fill in the blanks', 'Chọn từ thích hợp điền vào chỗ trống'))} <span class="zh">选词填空</span></b></div>
           <div class="ce-bank">${D.words.map((w, j) => `<span><i>${LET[j]}</i><b class="zh">${esc(w)}</b></span>`).join('')}</div>
           <ol class="ce-list">${D.items.map((it, i) => `<li>${sentence(it, i, done)}</li>`).join('')}</ol>
-          <div class="tb-ctrl">${done ? `<span class="ce-score ${sc === all ? 'ok' : ''}">${sc === all ? '🎉 ' : ''}${sc} / ${all} ${esc(L('correct', 'đúng'))} <span class="zh">答对</span></span><button class="lh-btn ghost" data-act="retry">⟳ ${esc(L('Try again', 'Làm lại'))}</button>` : `<button class="lh-btn solid" data-act="check" ${Object.keys(st.pick).filter((k) => st.pick[k]).length < all ? 'disabled' : ''}>${esc(L('Check', 'Kiểm tra'))} <span class="zh">检查</span></button>`}</div></section>
+          <div class="tb-ctrl">${done ? `<span class="ce-score ${sc === all ? 'ok' : ''}">${sc === all ? '🎉 ' : ''}${sc} / ${all} ${esc(L('correct', 'đúng'))} <span class="zh">答对</span></span>${st.xp ? `<span class="ce-score ok">⚡ +${st.xp} XP</span>` : ''}<button class="lh-btn ghost" data-act="retry">⟳ ${esc(L('Try again', 'Làm lại'))}</button>` : `<button class="lh-btn solid" data-act="check" ${Object.keys(st.pick).filter((k) => st.pick[k]).length < all ? 'disabled' : ''}>${esc(L('Check', 'Kiểm tra'))} <span class="zh">检查</span></button>`}</div></section>
         <section class="tb-card ce-card"><div class="tb-card-h"><span class="tb-ic">🖼️</span><b>${esc(L('Describe the pictures using the newly-learned words and language points', 'Miêu tả tranh bằng từ ngữ và điểm ngữ pháp mới học'))} <span class="zh">描述图片</span></b></div>
           <p class="tb-note">${esc(L('Fill the blanks with your own words, then open the suggestion. The book gives no key for this part, so the suggestion is only one possible answer.', 'Tự điền vào chỗ trống, rồi xem gợi ý. Sách không có đáp án cho phần này nên gợi ý chỉ là một cách trả lời.'))}</p>
           <div class="ce-pics">${D.pics.map((p, k) => picCard(p, k)).join('')}</div></section>
@@ -26058,7 +26058,11 @@ document.addEventListener('DOMContentLoaded', () => App.init());
       container.querySelectorAll('.ce-sel').forEach((s) => (s.onchange = () => { st.pick[s.dataset.k] = s.value; const b = container.querySelector('[data-act="check"]'); if (b) b.disabled = Object.keys(st.pick).filter((x) => st.pick[x]).length < all; }));
       container.querySelectorAll('.ce-in').forEach((el) => (el.oninput = () => { const k = el.dataset.pk; (st.typed[k] = st.typed[k] || [])[+el.dataset.n] = el.value; }));
       container.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => { st.shown[+b.dataset.show] = true; draw(); }));
-      const chk = container.querySelector('[data-act="check"]'); if (chk) chk.onclick = () => { st.checked = true; if (score() === all) tb.mark('ce', id, 1); draw(); };
+      const chk = container.querySelector('[data-act="check"]'); if (chk) chk.onclick = () => {
+        st.checked = true; if (score() === all) tb.mark('ce', id, 1);
+        // the graded blanks are one practice session: XP is paid with the last one (see App.tbSend in tb-quiz.js)
+        if (App.tbSend) { const words = (j) => D.words[LET.indexOf(j)] || j; st.xp = null; App.tbSend(id, 'tbc', blanks.map((b) => { const [i, n] = b.split('.').map(Number); const v = st.pick[b] || ''; return { key: b, ok: v === right(i, n), prompt: String(D.items[i].t).replace(/\n/g, ' ').slice(0, 200), correct: words(right(i, n)), user: v ? words(v) : '', options: D.words }; })).then((xp) => { st.xp = xp; draw(); }); }
+        draw(); };
       const rt = container.querySelector('[data-act="retry"]'); if (rt) rt.onclick = () => { st.pick = {}; st.checked = false; draw(); };
     };
     draw();
@@ -29722,7 +29726,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   function foot() {
     const q = M.qs[M.i]; const can = q.kind === 'mcq' ? M.picked != null : q.kind === 'insent' ? M.sel != null : M.placed.length >= Array.from(q.h).length;
     return `<div class="mx-foot"><button type="button" class="mx-btn" data-mx="back">‹ Back 返回</button>
-      ${M.locked ? '' : '<button type="button" class="mx-btn" data-mx="skip">⏭ Skip 跳过</button>'}
+      ${M.locked || isEnd() ? '' : '<button type="button" class="mx-btn" data-mx="skip">⏭ Skip 跳过</button>'}
       ${M.locked ? `<button type="button" class="mx-btn main" data-mx="next">${isEnd() ? 'See results 查看结果' : 'Next 下一题'} ›</button>` : `<button type="button" class="mx-btn main" data-mx="check" ${can ? '' : 'disabled'}>✔ Check 检查</button>`}</div>`;
   }
   function feedback(q) {
@@ -30036,9 +30040,31 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     return { qs, cover };
   }
 
+  // ---------------------------------------------------------------- XP: a finished set is one practice session (practice-xp.js rules)
+  // rows: [{ key, ok, prompt, correct, user, options }] of a completed set. Sent one after the other (the server counts the right answers
+  // of the session when it stores the last row, which carries the XP: MAX - STEP per wrong answer, 0 when 5 or more were wrong).
+  const hash = (t) => { let h = 5381; const x = String(t); for (let i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  const lidOf = () => { const m = /#\/lesson\/([\w.-]+)/.exec(location.hash || ''); return m ? m[1] : ''; };
+  App.tbSend = async function (lid, kind, rows) {
+    const X = window.PracticeXP; if (!X || !lid || !rows || !rows.length) return null;
+    const wrong = rows.filter((r) => !r.ok).length; const right = rows.length - wrong;
+    const xp = right > 0 && wrong < X.HEARTS ? X.clamp(X.MAX - X.STEP * wrong) : 0; const sid = X.newSession();
+    for (let k = 0; k < rows.length; k++) {
+      const r = rows[k];
+      try {
+        await fetch('/api/practice/generated', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+          questionId: `gen:${lid}:${kind}:${r.key}`.slice(0, 190), lessonId: lid, skill: 'reading', isCorrect: !!r.ok, prompt: String(r.prompt || '').slice(0, 200),
+          options: (r.options || []).slice(0, 6), correctAnswer: String(r.correct || '').slice(0, 200), userAnswer: String(r.user || '').slice(0, 200),
+          sessionId: sid, sessionXp: k === rows.length - 1 ? xp : 0, sessionSeq: k + 1 }) });
+      } catch (e) { /* best effort */ }
+    }
+    try { if (App.fetchProgress) await App.fetchProgress(); } catch (e) { /* optional */ }
+    return xp;
+  };
+
   // ---------------------------------------------------------------- player
   function mount(host, qs, opts) {
-    const o = opts || {}, st = { i: 0, pick: {}, res: {}, done: false };
+    const o = opts || {}, st = { i: 0, pick: {}, res: {}, done: false, rows: {}, paid: false };
     const total = qs.length;
     const draw = () => {
       if (!total) { host.innerHTML = `<p class="tbq-note">${esc(L('No questions for this part yet.', 'Phần này chưa có câu hỏi.'))}</p>`; return; }
@@ -30053,7 +30079,10 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
         ${chk ? `<div class="tbq-why ${st.res[st.i] === 'ok' ? 'ok' : 'bad'}">${st.res[st.i] === 'ok' ? '✓ ' + esc(L('Correct', 'Chính xác')) : '✗ ' + esc(L('Not quite', 'Chưa đúng'))} — <span class="zh">${esc(q.explain || '')}</span></div>` : ''}
         <div class="tbq-act">${chk ? '' : `<button type="button" class="lh-btn solid" data-check ${p == null ? 'disabled' : ''}>✔ ${esc(L('Check', 'Kiểm tra'))}</button>`}</div></div>`;
       host.querySelectorAll('.tbq-o').forEach((b) => (b.onclick = () => { st.pick[st.i] = +b.dataset.k; draw(); }));
-      const ck = host.querySelector('[data-check]'); if (ck) ck.onclick = () => { st.res[st.i] = st.pick[st.i] === q.answer ? 'ok' : 'bad'; if (o.onAnswer) o.onAnswer(q, st.res[st.i] === 'ok'); draw(); };
+      const ck = host.querySelector('[data-check]'); if (ck) ck.onclick = () => { st.res[st.i] = st.pick[st.i] === q.answer ? 'ok' : 'bad'; if (o.onAnswer) o.onAnswer(q, st.res[st.i] === 'ok');
+        st.rows[st.i] = { key: `${q.kind || 'q'}:${hash(q.prompt)}`, ok: st.res[st.i] === 'ok', prompt: String(q.prompt).replace(/<[^>]*>/g, ''), correct: q.options[q.answer], user: q.options[st.pick[st.i]], options: q.options };
+        if (!o.noXp && !st.paid && Object.keys(st.rows).length === total) { st.paid = true; st.xp = null; App.tbSend(o.lid || lidOf(), 'tbq', qs.map((_, k) => st.rows[k])).then((xp) => { st.xp = xp; if (st.done) draw(); }); }
+        draw(); };
       const pv = host.querySelector('[data-prev]'); if (pv) pv.onclick = () => { if (st.i > 0) { st.i--; draw(); } };
       const nx = host.querySelector('[data-next]'); if (nx) nx.onclick = () => { if (st.i === total - 1) { st.done = true; if (o.onDone) o.onDone(Object.values(st.res).filter((r) => r === 'ok').length, total); } else st.i++; draw(); };
       const sp = host.querySelector('[data-say]'); if (sp) sp.onclick = () => { if (App.playAudio) App.playAudio(q.say); };
@@ -30061,10 +30090,11 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     const summary = () => {
       const ok = Object.values(st.res).filter((r) => r === 'ok').length, wrong = qs.map((q, i) => (st.res[i] === 'bad' ? i : -1)).filter((i) => i >= 0);
       host.innerHTML = `<div class="tbq tbq-sum"><h3>${ok} / ${total} ${esc(L('correct', 'đúng'))} <span class="zh">答对</span></h3>
+        ${st.paid ? `<p class="tbq-xp">⚡ ${st.xp == null ? '…' : `+${st.xp} XP`}</p>` : ''}
         ${wrong.length ? `<div class="tbq-wrong"><b>${esc(L('Review these', 'Cần xem lại'))}:</b>${wrong.map((i) => `<div class="zh">${esc(qs[i].explain || '')}</div>`).join('')}</div>` : `<p class="tbq-note">🎉 ${esc(L('Perfect!', 'Hoàn hảo!'))}</p>`}
         <div class="tbq-act"><button type="button" class="lh-btn ghost" data-again>⟳ ${esc(L('Try again', 'Làm lại'))}</button>${wrong.length ? `<button type="button" class="lh-btn solid" data-wrong>${esc(L('Retry wrong ones', 'Làm lại câu sai'))}</button>` : ''}</div></div>`;
       host.querySelector('[data-again]').onclick = () => mount(host, qs, o);
-      const w = host.querySelector('[data-wrong]'); if (w) w.onclick = () => mount(host, wrong.map((i) => qs[i]), o);
+      const w = host.querySelector('[data-wrong]'); if (w) w.onclick = () => mount(host, wrong.map((i) => qs[i]), Object.assign({}, o, { noXp: true }));
     };
     draw();
   }

@@ -167,7 +167,7 @@
   function foot() {
     const q = M.qs[M.i]; const can = q.kind === 'mcq' ? M.picked != null : q.kind === 'insent' ? M.sel != null : M.placed.length >= Array.from(q.h).length;
     return `<div class="mx-foot"><button type="button" class="mx-btn" data-mx="back">‹ Back 返回</button>
-      ${M.locked ? '' : '<button type="button" class="mx-btn" data-mx="skip">⏭ Skip 跳过</button>'}
+      ${M.locked || isEnd() ? '' : '<button type="button" class="mx-btn" data-mx="skip">⏭ Skip 跳过</button>'}
       ${M.locked ? `<button type="button" class="mx-btn main" data-mx="next">${isEnd() ? 'See results 查看结果' : 'Next 下一题'} ›</button>` : `<button type="button" class="mx-btn main" data-mx="check" ${can ? '' : 'disabled'}>✔ Check 检查</button>`}</div>`;
   }
   function feedback(q) {

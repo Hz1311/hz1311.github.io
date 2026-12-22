@@ -49,7 +49,7 @@
         <section class="tb-card ce-card"><div class="tb-card-h"><span class="tb-ic">✏️</span><b>${esc(L('Choose the proper words to fill in the blanks', 'Chọn từ thích hợp điền vào chỗ trống'))} <span class="zh">选词填空</span></b></div>
           <div class="ce-bank">${D.words.map((w, j) => `<span><i>${LET[j]}</i><b class="zh">${esc(w)}</b></span>`).join('')}</div>
           <ol class="ce-list">${D.items.map((it, i) => `<li>${sentence(it, i, done)}</li>`).join('')}</ol>
-          <div class="tb-ctrl">${done ? `<span class="ce-score ${sc === all ? 'ok' : ''}">${sc === all ? '🎉 ' : ''}${sc} / ${all} ${esc(L('correct', 'đúng'))} <span class="zh">答对</span></span><button class="lh-btn ghost" data-act="retry">⟳ ${esc(L('Try again', 'Làm lại'))}</button>` : `<button class="lh-btn solid" data-act="check" ${Object.keys(st.pick).filter((k) => st.pick[k]).length < all ? 'disabled' : ''}>${esc(L('Check', 'Kiểm tra'))} <span class="zh">检查</span></button>`}</div></section>
+          <div class="tb-ctrl">${done ? `<span class="ce-score ${sc === all ? 'ok' : ''}">${sc === all ? '🎉 ' : ''}${sc} / ${all} ${esc(L('correct', 'đúng'))} <span class="zh">答对</span></span>${st.xp ? `<span class="ce-score ok">⚡ +${st.xp} XP</span>` : ''}<button class="lh-btn ghost" data-act="retry">⟳ ${esc(L('Try again', 'Làm lại'))}</button>` : `<button class="lh-btn solid" data-act="check" ${Object.keys(st.pick).filter((k) => st.pick[k]).length < all ? 'disabled' : ''}>${esc(L('Check', 'Kiểm tra'))} <span class="zh">检查</span></button>`}</div></section>
         <section class="tb-card ce-card"><div class="tb-card-h"><span class="tb-ic">🖼️</span><b>${esc(L('Describe the pictures using the newly-learned words and language points', 'Miêu tả tranh bằng từ ngữ và điểm ngữ pháp mới học'))} <span class="zh">描述图片</span></b></div>
           <p class="tb-note">${esc(L('Fill the blanks with your own words, then open the suggestion. The book gives no key for this part, so the suggestion is only one possible answer.', 'Tự điền vào chỗ trống, rồi xem gợi ý. Sách không có đáp án cho phần này nên gợi ý chỉ là một cách trả lời.'))}</p>
           <div class="ce-pics">${D.pics.map((p, k) => picCard(p, k)).join('')}</div></section>
@@ -57,7 +57,11 @@
       container.querySelectorAll('.ce-sel').forEach((s) => (s.onchange = () => { st.pick[s.dataset.k] = s.value; const b = container.querySelector('[data-act="check"]'); if (b) b.disabled = Object.keys(st.pick).filter((x) => st.pick[x]).length < all; }));
       container.querySelectorAll('.ce-in').forEach((el) => (el.oninput = () => { const k = el.dataset.pk; (st.typed[k] = st.typed[k] || [])[+el.dataset.n] = el.value; }));
       container.querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => { st.shown[+b.dataset.show] = true; draw(); }));
-      const chk = container.querySelector('[data-act="check"]'); if (chk) chk.onclick = () => { st.checked = true; if (score() === all) tb.mark('ce', id, 1); draw(); };
+      const chk = container.querySelector('[data-act="check"]'); if (chk) chk.onclick = () => {
+        st.checked = true; if (score() === all) tb.mark('ce', id, 1);
+        // the graded blanks are one practice session: XP is paid with the last one (see App.tbSend in tb-quiz.js)
+        if (App.tbSend) { const words = (j) => D.words[LET.indexOf(j)] || j; st.xp = null; App.tbSend(id, 'tbc', blanks.map((b) => { const [i, n] = b.split('.').map(Number); const v = st.pick[b] || ''; return { key: b, ok: v === right(i, n), prompt: String(D.items[i].t).replace(/\n/g, ' ').slice(0, 200), correct: words(right(i, n)), user: v ? words(v) : '', options: D.words }; })).then((xp) => { st.xp = xp; draw(); }); }
+        draw(); };
       const rt = container.querySelector('[data-act="retry"]'); if (rt) rt.onclick = () => { st.pick = {}; st.checked = false; draw(); };
     };
     draw();

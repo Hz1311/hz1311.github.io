@@ -315,3 +315,4 @@ a.tb-pr{text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow
 
 .lh-chk{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:700;color:#4B2A9A;cursor:pointer}
 .lh-chk input{width:18px;height:18px;accent-color:#7C3AED;cursor:pointer}
+.tbq-xp{display:inline-block;margin:8px 0 4px;padding:6px 14px;border-radius:999px;background:#FFF2C2;color:#8A5A00;font-weight:800;font-size:15px}
