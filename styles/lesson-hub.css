@@ -192,11 +192,11 @@ a.lh-pill{text-decoration:none}
 .ts-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}.ts-step{margin:0;text-align:center}.ts-fig{display:block;width:100%;aspect-ratio:1;border:1.5px solid #E5DEF7;border-radius:10px;background:#fff;padding:3px}.ts-step figcaption{font-size:12px;font-weight:800;color:#E11D48;margin-top:2px}
 
 /* Back button + breadcrumb on ONE line, pinned under the app bar while scrolling; not shown in full-screen mode */
-.lh-topbar{position:sticky;top:calc(var(--topbar-height,72px) + 6px);z-index:39;display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:6px 10px;margin:0;border-radius:20px;background:rgba(250,247,255,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lh-topbar{position:relative;margin-bottom:10px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:6px 10px;margin:0;border-radius:20px;background:rgba(250,247,255,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lh-topbar .lh-back{margin:0}.lh-topbar .lh-crumb,.lh-topbar .vp-crumb{margin:0;min-width:0}
 .lh-topbar .vp-crumb{background:transparent;box-shadow:none;padding:0}
 :fullscreen .lh-topbar,.pr-fs-fake .lh-topbar,:fullscreen .wp-backrow,.pr-fs-fake .wp-backrow{display:none!important}
-@media (max-width:560px){.lh-topbar{top:calc(var(--topbar-height,60px) + 4px);gap:4px 10px;padding:4px 6px}}
+@media (max-width:560px){.lh-topbar{gap:4px 10px;padding:4px 6px}}
 
 /* Vocabulary: word list (one column) | Selected Word | Stroke Order side by side */
 .tb-v3{display:grid;grid-template-columns:300px minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
