@@ -30,7 +30,7 @@
     const items = cfg.items.slice();
     // XP is paid with the LAST answer of a set, so the last item must be one that is always sent (not a skippable speaking / listening item)
     const skippable = (q) => q.type === 'speak' || !!(q.prompt && q.prompt.audio) || (q.type === 'pairs' && q.audioLeft);
-    const k = items.length - 1; if (items[k] && skippable(items[k])) { const j = items.map(skippable).findLastIndex((v) => !v); if (j >= 0) [items[k], items[j]] = [items[j], items[k]]; }
+    const k = items.length - 1; if (items[k] && skippable(items[k])) { let j = -1; for (let x = items.length - 1; x >= 0; x--) if (!skippable(items[x])) { j = x; break; } if (j >= 0) [items[k], items[j]] = [items[j], items[k]]; }
     S = { ...cfg, ...fresh(), qs: items, total: items.length, i: 0, hearts: XP.HEARTS, xp: 0, redo: new Set(), right: 0, bySkill: {}, view: 'q', pinyin: pyOn(), T, loc, combo: 0, best: 0, t0: Date.now(), exp: false, vi: vi(), pyOf: (t) => { const w = cfg.dict && cfg.dict.w && cfg.dict.w[PG.han(t)]; return w ? w.py : ''; } };
     XP.begin(S);
     root = document.createElement('div'); root.id = 'pp-root'; root.className = 'pp'; root.setAttribute('data-no-i18n', '');
