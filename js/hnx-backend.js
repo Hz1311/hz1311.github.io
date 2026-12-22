@@ -161,8 +161,11 @@
     return ok(window.HnxProgress.compute({ curriculum: curriculum || [], vocabulary: vocabulary || [], raw: must(raw), deps, now: new Date() }));
   }
 
+  // The database only accepts ids of [A-Za-z0-9:._-]; generated question ids carry the Chinese word itself (gen:<lesson>:vp:mixed:你好),
+  // so every other character becomes _x<hex>_ (stable, so the same question keeps the same id). Without this every such answer was rejected.
+  const safeId = (id) => String(id).replace(/[^A-Za-z0-9:._-]/g, (c) => `_x${c.codePointAt(0).toString(16)}_`).slice(0, 200);
   async function recordAttempt(args) {
-    return must(await sb.rpc('record_practice_attempt', args));
+    return must(await sb.rpc('record_practice_attempt', Object.assign({}, args, { p_exercise_id: safeId(args.p_exercise_id) })));
   }
   const attemptOut = (r) => ({ id: r.id, userId: r.user_id, exerciseId: r.exercise_id, isCorrect: !!r.is_correct, userAnswer: r.user_answer, createdAt: r.created_at });
 
