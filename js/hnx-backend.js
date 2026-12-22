@@ -164,8 +164,15 @@
   // The database only accepts ids of [A-Za-z0-9:._-]; generated question ids carry the Chinese word itself (gen:<lesson>:vp:mixed:你好),
   // so every other character becomes _x<hex>_ (stable, so the same question keeps the same id). Without this every such answer was rejected.
   const safeId = (id) => String(id).replace(/[^A-Za-z0-9:._-]/g, (c) => `_x${c.codePointAt(0).toString(16)}_`).slice(0, 200);
+  let lastWarn = 0;
   async function recordAttempt(args) {
-    return must(await sb.rpc('record_practice_attempt', Object.assign({}, args, { p_exercise_id: safeId(args.p_exercise_id) })));
+    try {
+      return must(await sb.rpc('record_practice_attempt', Object.assign({}, args, { p_exercise_id: safeId(args.p_exercise_id) })));
+    } catch (e) {
+      // a lost answer means lost XP: never fail silently (the pages ignore the response of this request)
+      try { console.error('record_practice_attempt failed', e); const now = Date.now(); if (now - lastWarn > 20000 && window.App && App.showToast) { lastWarn = now; App.showToast('⚠️ Không lưu được kết quả (' + String((e && (e.message || e.code)) || e).slice(0, 90) + ')'); } } catch (e2) { /* ignore */ }
+      throw e;
+    }
   }
   const attemptOut = (r) => ({ id: r.id, userId: r.user_id, exerciseId: r.exercise_id, isCorrect: !!r.is_correct, userAnswer: r.user_answer, createdAt: r.created_at });
 
