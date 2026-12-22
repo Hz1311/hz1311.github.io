@@ -125,7 +125,7 @@
   // result sheet data: the right answer, the meaning of the sentence / word, and whether there is something to explain
   function sheetInfo(q) {
     const right = q.type === 'choice' ? q.options[q.answer].text : q.type === 'multi' ? q.good : q.type === 'tiles' ? q.parts.join(q.en ? ' ' : '') : q.type === 'type' ? (q.shown || q.good) : q.type === 'pairs' ? q.good : '';
-    const x = PG.explainOf(S.dict, q); const gd = q.good && q.good !== right && q.type !== 'pairs' ? loc(q.good) : '';
+    const x = PG.explainOf(S.dict, q, S.vi); const gd = q.good && q.good !== right && q.type !== 'pairs' ? loc(q.good) : '';
     return { right, mean: (x && x.m) || (q.type === 'pairs' ? '' : gd), hasExplain: !!x };
   }
   const skipLabel = (q) => (q.type === 'speak' ? T('TẠM THỜI KHÔNG NÓI ĐƯỢC', "CAN'T SPEAK NOW") : hasAudio(q) || (q.type === 'pairs' && q.audioLeft) ? T('HIỆN KHÔNG NGHE ĐƯỢC', "CAN'T LISTEN NOW") : '');
@@ -163,7 +163,7 @@
   function paint() {
     if (!root || !S) return;
     const keep = root.querySelector('.pv-input'); const had = keep && document.activeElement === keep;
-    root.innerHTML = S.view === 'done' ? doneView() : S.view === 'fail' ? failView() : S.exp ? PV.explain(S, PG.explainOf(S.dict, cur())) : questionView();
+    root.innerHTML = S.view === 'done' ? doneView() : S.view === 'fail' ? failView() : S.exp ? PV.explain(S, PG.explainOf(S.dict, cur(), S.vi)) : questionView();
     const inp = root.querySelector('.pv-input'); if (inp && had && !S.checked) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   }
 
@@ -177,7 +177,8 @@
     if (a === 'close') { if (S.view !== 'q' || confirm(T('Thoát bài? Tiến độ của lượt này sẽ mất.', 'Quit? Progress of this round is lost.'))) { const f = S.onClose; close(); if (f) f(); } return; }
     if (a === 'finish') { const f = S.onExit; close(); if (f) f(); return; }
     if (a === 'retry') { const f = S.onRetry; close(); if (f) f(); return; }
-    if (a === 'explain') { S.exp = true; return paint(); }
+    if (a === 'explain') { S.exp = true; S.exTok = 0; return paint(); }
+    if (a === 'extok') { S.exTok = +b.dataset.i; const t = PG.explainOf(S.dict, q, S.vi); const tk = t && t.tokens && t.tokens[S.exTok]; if (tk) say(tk.t); return paint(); }
     if (a === 'unexplain') { S.exp = false; return paint(); }
     if (a === 'py') { S.pinyin = !S.pinyin; setPy(S.pinyin); return paint(); }
     if (S.view !== 'q') return;

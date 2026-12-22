@@ -33256,8 +33256,9 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
 
   // ---------------------------------------------------------------- dictionary of a lesson (explanations: word / sentence meanings, grammar notes)
   // The lesson data is already in the learner's language (en / vi copies), so meaningEn / exampleEn / line.en are the learner's own words.
-  function dictOf(lesson) {
-    const w = {}; const s = {}; const gr = []; const t = (x) => String(x == null ? '' : x).trim(); const L = lesson || {};
+  function dictOf(lesson, rad) {
+    const w = {}; const s = {}; const gr = []; const ch = {};
+    ((rad && rad.chars) || []).forEach((c) => { ch[c[0]] = { py: c[1], en: c[2], vi: c[3] }; }); const t = (x) => String(x == null ? '' : x).trim(); const L = lesson || {};
     (L.vocabList || []).forEach((v) => {
       const h = han(v.hanzi); if (h && !w[h]) w[h] = { zh: v.hanzi, py: t(v.pinyin), m: t(v.meaningEn || v.meaningVi), pos: t(v.pos) };
       const e = han(v.exampleZh); if (e && !s[e]) s[e] = { zh: v.exampleZh, py: t(v.examplePinyin), m: t(v.exampleEn || v.exampleVi) };
@@ -33267,7 +33268,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
       gr.push({ name: t(g.name), pattern: t(g.pattern || g.pointZh), text: t(g.explanationVi || g.equivalentEn) });
       (g.examples || []).forEach((e) => { const k = han(e && e.zh); if (!k) return; s[k] = s[k] || { zh: e.zh, py: t(e.pinyin), m: t(e.en || e.vi) }; if (s[k].g == null) s[k].g = gi; });
     });
-    return { w, s, gr };
+    return { w, s, gr, ch };
   }
   // split a Chinese sentence into the lesson's words (longest match first); anything else stays a single character
   function segment(d, zh) {
@@ -33276,12 +33277,21 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     return out;
   }
   // what to explain for an item: its Chinese text, the meaning, the words in it and the grammar point it uses
-  function explainOf(d, q) {
+  function explainOf(d, q, vi) {
     if (q.explain) return { radical: q.explain };
     const zh = q.say || (q.type === 'tiles' && !q.en ? (q.parts || []).join('') : '') || (q.type === 'type' ? q.good : '') || (q.good && han(q.good) ? q.good : '');
     const key = han(zh); if (!key || !d) return null;
     const sen = d.s[key]; const word = d.w[key];
     const tokens = key.length > 1 || sen ? segment(d, key) : [{ t: key, w: word }];
+    const sentences = Object.values(d.s);
+    tokens.forEach((t) => {
+      const c = d.ch || {}; const single = (h) => { const e = c[h]; return e ? { zh: h, py: e.py, m: vi ? e.vi : e.en } : null; };
+      if (!t.w && t.t.length === 1 && single(t.t)) t.w = Object.assign(single(t.t), { fromChar: true });
+      // meaning of each character of a multi-character word
+      if (t.t.length > 1) t.chars = Array.from(t.t).map(single).filter(Boolean);
+      // one more sentence of this lesson that uses the word (not the one being explained)
+      const e = sentences.find((x) => han(x.zh) !== key && han(x.zh).includes(t.t)); if (e) t.ex = e;
+    });
     const words = tokens.filter((x) => x.w).map((x) => x.w).filter((x, i, a) => a.findIndex((y) => y.zh === x.zh) === i);
     return { zh: (sen && sen.zh) || (word && word.zh) || zh, py: (sen && sen.py) || (word && word.py) || '', m: (sen && sen.m) || (word && word.m) || '', tokens, words, grammar: sen && sen.g != null ? d.gr[sen.g] : null, isSentence: !!sen || key.length > 3 };
   }
@@ -33571,7 +33581,16 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
       <button type="button" class="pp-btn ${S.ok ? '' : 'bad'}" data-a="next">${T('TIẾP TỤC', 'CONTINUE')}</button>`;
   }
   const shortM = (m) => String(m || '').split(/[;；,，(（/]/)[0].trim();
-  const tok = (t) => `<span class="px-tok"><small>${esc((t.w && t.w.py) || '')}</small><b>${esc(t.t)}</b>${t.w && t.w.m ? `<em>${esc(shortM(t.w.m))}</em>` : ''}</span>`;
+  const tok = (t, i, sel) => `<button type="button" class="px-tok ${i === sel ? 'on' : ''}" data-a="extok" data-i="${i}"><small>${esc((t.w && t.w.py) || '')}</small><b>${esc(t.t)}</b>${t.w && t.w.m ? `<em>${esc(shortM(t.w.m))}</em>` : ''}</button>`;
+  // detail of the chosen word: reading, part of speech, full meaning, each character, another sentence of the lesson that uses it
+  function wordCard(S, t) {
+    if (!t) return '';
+    const T = S.T; const w = t.w; const pos = w && w.pos ? `<span class="px-pos">${esc(w.pos)}</span>` : '';
+    const chars = t.chars && t.chars.length > 1 ? `<div class="px-chars">${t.chars.map((c) => `<span><b class="px-zh">${esc(c.zh)}</b> <i>${esc(c.py)}</i> ${esc(shortM(c.m))}</span>`).join('')}</div>` : '';
+    const ex = t.ex ? `<div class="px-ex"><small>${T('Ví dụ trong bài', 'Example from this lesson')}</small><p class="px-zh">${esc(t.ex.zh)}</p>${t.ex.py ? `<i>${esc(t.ex.py)}</i>` : ''}${t.ex.m ? `<p>${esc(t.ex.m)}</p>` : ''}</div>` : '';
+    return `<div class="px-card px-word"><p><b class="px-zh px-wz">${esc(t.t)}</b> ${w && w.py ? `<i>${esc(w.py)}</i>` : ''} ${pos}</p>
+      <p class="px-mean">${w && w.m ? esc(w.m) : esc(T('Chưa có nghĩa của từ này trong bài.', 'No meaning for this word in the lesson yet.'))}</p>${chars}${ex}</div>`;
+  }
   function explain(S, x) {
     const T = S.T; let inner = '';
     if (x && x.radical) {
@@ -33580,9 +33599,11 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
         <div class="px-card"><p>${T('Bộ thủ', 'Radical')}: <b class="px-zh">${esc(r[0])}</b> <i>${esc(r[1])}</i>${r[2] ? ` · ${esc(r[2])}` : ''}${r[3] && S.vi ? ` — ${esc(r[3])}` : ''}</p></div>
         ${e.chars ? `<div class="px-toks">${e.chars.map((c) => `<span class="px-tok"><small>${esc(c[1])}</small><b>${esc(c[0])}</b></span>`).join('')}</div>` : ''}`;
     } else if (x) {
-      inner = `<div class="px-toks">${x.tokens.map(tok).join('')}</div>
-        ${x.m ? `<div class="px-card px-main"><p><b>${esc(x.zh)}</b>${x.py ? ` <i>${esc(x.py)}</i>` : ''}</p><p class="px-mean">${esc(x.m)}</p></div>` : ''}
-        ${x.isSentence && x.words.length ? `<div class="px-card">${x.words.map((w) => `<p><b class="px-zh">${esc(w.zh)}</b> <i>${esc(w.py)}</i> — ${esc(w.m)}</p>`).join('')}</div>` : ''}
+      const sel = Math.min(S.exTok || 0, x.tokens.length - 1);
+      const multi = x.tokens.length > 1 || x.isSentence; const solo = !multi && x.tokens[0] && (x.tokens[0].chars || x.tokens[0].ex);
+      inner = `<div class="px-toks">${x.tokens.map((t, i) => tok(t, i, sel)).join('')}</div>
+        ${multi ? wordCard(S, x.tokens[sel]) : solo ? wordCard(S, x.tokens[0]) : ''}
+        ${x.m && !solo ? `<div class="px-card px-main"><p><b>${esc(x.zh)}</b>${x.py ? ` <i>${esc(x.py)}</i>` : ''}</p><p class="px-mean">${esc(x.m)}</p></div>` : ''}
         ${x.grammar ? `<div class="px-card px-gr"><b>${esc(x.grammar.name)}</b>${x.grammar.pattern ? `<i>${esc(x.grammar.pattern)}</i>` : ''}<p>${esc(x.grammar.text)}</p></div>` : ''}`;
     } else inner = `<p>${T('Chưa có giải thích cho câu này.', 'No explanation for this one yet.')}</p>`;
     return `<div class="pp-in green"><header class="pp-top"><button type="button" class="pp-x" data-a="unexplain" aria-label="Back">←</button><b class="pp-extitle">${T('Giải thích đáp án', 'Explain the answer')}</b></header><main class="pp-exmain">${inner}</main>
@@ -33746,7 +33767,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   // result sheet data: the right answer, the meaning of the sentence / word, and whether there is something to explain
   function sheetInfo(q) {
     const right = q.type === 'choice' ? q.options[q.answer].text : q.type === 'multi' ? q.good : q.type === 'tiles' ? q.parts.join(q.en ? ' ' : '') : q.type === 'type' ? (q.shown || q.good) : q.type === 'pairs' ? q.good : '';
-    const x = PG.explainOf(S.dict, q); const gd = q.good && q.good !== right && q.type !== 'pairs' ? loc(q.good) : '';
+    const x = PG.explainOf(S.dict, q, S.vi); const gd = q.good && q.good !== right && q.type !== 'pairs' ? loc(q.good) : '';
     return { right, mean: (x && x.m) || (q.type === 'pairs' ? '' : gd), hasExplain: !!x };
   }
   const skipLabel = (q) => (q.type === 'speak' ? T('TẠM THỜI KHÔNG NÓI ĐƯỢC', "CAN'T SPEAK NOW") : hasAudio(q) || (q.type === 'pairs' && q.audioLeft) ? T('HIỆN KHÔNG NGHE ĐƯỢC', "CAN'T LISTEN NOW") : '');
@@ -33784,7 +33805,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
   function paint() {
     if (!root || !S) return;
     const keep = root.querySelector('.pv-input'); const had = keep && document.activeElement === keep;
-    root.innerHTML = S.view === 'done' ? doneView() : S.view === 'fail' ? failView() : S.exp ? PV.explain(S, PG.explainOf(S.dict, cur())) : questionView();
+    root.innerHTML = S.view === 'done' ? doneView() : S.view === 'fail' ? failView() : S.exp ? PV.explain(S, PG.explainOf(S.dict, cur(), S.vi)) : questionView();
     const inp = root.querySelector('.pv-input'); if (inp && had && !S.checked) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   }
 
@@ -33798,7 +33819,8 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
     if (a === 'close') { if (S.view !== 'q' || confirm(T('Thoát bài? Tiến độ của lượt này sẽ mất.', 'Quit? Progress of this round is lost.'))) { const f = S.onClose; close(); if (f) f(); } return; }
     if (a === 'finish') { const f = S.onExit; close(); if (f) f(); return; }
     if (a === 'retry') { const f = S.onRetry; close(); if (f) f(); return; }
-    if (a === 'explain') { S.exp = true; return paint(); }
+    if (a === 'explain') { S.exp = true; S.exTok = 0; return paint(); }
+    if (a === 'extok') { S.exTok = +b.dataset.i; const t = PG.explainOf(S.dict, q, S.vi); const tk = t && t.tokens && t.tokens[S.exTok]; if (tk) say(tk.t); return paint(); }
     if (a === 'unexplain') { S.exp = false; return paint(); }
     if (a === 'py') { S.pinyin = !S.pinyin; setPy(S.pinyin); return paint(); }
     if (S.view !== 'q') return;
@@ -33996,7 +34018,7 @@ wa:瓦 wo:我 wu:五 wai:外 wei:为 wan:万 wen:问 wang:王 weng:翁`.split(/\
         const st = store(); st.done[lid] = st.done[lid] || {}; const old = st.done[lid][key] || {}; const wasDone = nodeDone(st, lid, key);
         st.done[lid][key] = { stars: Math.max(r.stars, old.stars || 0), best: Math.max(r.accuracy, old.best || 0), at: Date.now(), total, part: wasDone ? total : Math.min(total, (old.part || 0) + 1) }; lsSet(KEY, st);
       };
-      const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, dict: PG.dictOf(data), onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(make()) });
+      const open = (set) => PP.open({ lessonId: lid, node: n, items: set, lang, dict: PG.dictOf(data, rad), onDone: save, onExit: () => { paint(true); loadStats(); }, onClose: () => paint(), onRetry: () => open(make()) });
       open(items);
     } catch (e) { toast(T('Không tải được bài. Kiểm tra mạng.', 'Could not load the lesson. Check your connection.')); } finally { S.busy = false; }
   }

@@ -118,8 +118,9 @@
 
   // ---------------------------------------------------------------- dictionary of a lesson (explanations: word / sentence meanings, grammar notes)
   // The lesson data is already in the learner's language (en / vi copies), so meaningEn / exampleEn / line.en are the learner's own words.
-  function dictOf(lesson) {
-    const w = {}; const s = {}; const gr = []; const t = (x) => String(x == null ? '' : x).trim(); const L = lesson || {};
+  function dictOf(lesson, rad) {
+    const w = {}; const s = {}; const gr = []; const ch = {};
+    ((rad && rad.chars) || []).forEach((c) => { ch[c[0]] = { py: c[1], en: c[2], vi: c[3] }; }); const t = (x) => String(x == null ? '' : x).trim(); const L = lesson || {};
     (L.vocabList || []).forEach((v) => {
       const h = han(v.hanzi); if (h && !w[h]) w[h] = { zh: v.hanzi, py: t(v.pinyin), m: t(v.meaningEn || v.meaningVi), pos: t(v.pos) };
       const e = han(v.exampleZh); if (e && !s[e]) s[e] = { zh: v.exampleZh, py: t(v.examplePinyin), m: t(v.exampleEn || v.exampleVi) };
@@ -129,7 +130,7 @@
       gr.push({ name: t(g.name), pattern: t(g.pattern || g.pointZh), text: t(g.explanationVi || g.equivalentEn) });
       (g.examples || []).forEach((e) => { const k = han(e && e.zh); if (!k) return; s[k] = s[k] || { zh: e.zh, py: t(e.pinyin), m: t(e.en || e.vi) }; if (s[k].g == null) s[k].g = gi; });
     });
-    return { w, s, gr };
+    return { w, s, gr, ch };
   }
   // split a Chinese sentence into the lesson's words (longest match first); anything else stays a single character
   function segment(d, zh) {
@@ -138,12 +139,21 @@
     return out;
   }
   // what to explain for an item: its Chinese text, the meaning, the words in it and the grammar point it uses
-  function explainOf(d, q) {
+  function explainOf(d, q, vi) {
     if (q.explain) return { radical: q.explain };
     const zh = q.say || (q.type === 'tiles' && !q.en ? (q.parts || []).join('') : '') || (q.type === 'type' ? q.good : '') || (q.good && han(q.good) ? q.good : '');
     const key = han(zh); if (!key || !d) return null;
     const sen = d.s[key]; const word = d.w[key];
     const tokens = key.length > 1 || sen ? segment(d, key) : [{ t: key, w: word }];
+    const sentences = Object.values(d.s);
+    tokens.forEach((t) => {
+      const c = d.ch || {}; const single = (h) => { const e = c[h]; return e ? { zh: h, py: e.py, m: vi ? e.vi : e.en } : null; };
+      if (!t.w && t.t.length === 1 && single(t.t)) t.w = Object.assign(single(t.t), { fromChar: true });
+      // meaning of each character of a multi-character word
+      if (t.t.length > 1) t.chars = Array.from(t.t).map(single).filter(Boolean);
+      // one more sentence of this lesson that uses the word (not the one being explained)
+      const e = sentences.find((x) => han(x.zh) !== key && han(x.zh).includes(t.t)); if (e) t.ex = e;
+    });
     const words = tokens.filter((x) => x.w).map((x) => x.w).filter((x, i, a) => a.findIndex((y) => y.zh === x.zh) === i);
     return { zh: (sen && sen.zh) || (word && word.zh) || zh, py: (sen && sen.py) || (word && word.py) || '', m: (sen && sen.m) || (word && word.m) || '', tokens, words, grammar: sen && sen.g != null ? d.gr[sen.g] : null, isSentence: !!sen || key.length > 3 };
   }

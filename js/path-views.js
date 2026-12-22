@@ -110,7 +110,16 @@
       <button type="button" class="pp-btn ${S.ok ? '' : 'bad'}" data-a="next">${T('TIẾP TỤC', 'CONTINUE')}</button>`;
   }
   const shortM = (m) => String(m || '').split(/[;；,，(（/]/)[0].trim();
-  const tok = (t) => `<span class="px-tok"><small>${esc((t.w && t.w.py) || '')}</small><b>${esc(t.t)}</b>${t.w && t.w.m ? `<em>${esc(shortM(t.w.m))}</em>` : ''}</span>`;
+  const tok = (t, i, sel) => `<button type="button" class="px-tok ${i === sel ? 'on' : ''}" data-a="extok" data-i="${i}"><small>${esc((t.w && t.w.py) || '')}</small><b>${esc(t.t)}</b>${t.w && t.w.m ? `<em>${esc(shortM(t.w.m))}</em>` : ''}</button>`;
+  // detail of the chosen word: reading, part of speech, full meaning, each character, another sentence of the lesson that uses it
+  function wordCard(S, t) {
+    if (!t) return '';
+    const T = S.T; const w = t.w; const pos = w && w.pos ? `<span class="px-pos">${esc(w.pos)}</span>` : '';
+    const chars = t.chars && t.chars.length > 1 ? `<div class="px-chars">${t.chars.map((c) => `<span><b class="px-zh">${esc(c.zh)}</b> <i>${esc(c.py)}</i> ${esc(shortM(c.m))}</span>`).join('')}</div>` : '';
+    const ex = t.ex ? `<div class="px-ex"><small>${T('Ví dụ trong bài', 'Example from this lesson')}</small><p class="px-zh">${esc(t.ex.zh)}</p>${t.ex.py ? `<i>${esc(t.ex.py)}</i>` : ''}${t.ex.m ? `<p>${esc(t.ex.m)}</p>` : ''}</div>` : '';
+    return `<div class="px-card px-word"><p><b class="px-zh px-wz">${esc(t.t)}</b> ${w && w.py ? `<i>${esc(w.py)}</i>` : ''} ${pos}</p>
+      <p class="px-mean">${w && w.m ? esc(w.m) : esc(T('Chưa có nghĩa của từ này trong bài.', 'No meaning for this word in the lesson yet.'))}</p>${chars}${ex}</div>`;
+  }
   function explain(S, x) {
     const T = S.T; let inner = '';
     if (x && x.radical) {
@@ -119,9 +128,11 @@
         <div class="px-card"><p>${T('Bộ thủ', 'Radical')}: <b class="px-zh">${esc(r[0])}</b> <i>${esc(r[1])}</i>${r[2] ? ` · ${esc(r[2])}` : ''}${r[3] && S.vi ? ` — ${esc(r[3])}` : ''}</p></div>
         ${e.chars ? `<div class="px-toks">${e.chars.map((c) => `<span class="px-tok"><small>${esc(c[1])}</small><b>${esc(c[0])}</b></span>`).join('')}</div>` : ''}`;
     } else if (x) {
-      inner = `<div class="px-toks">${x.tokens.map(tok).join('')}</div>
-        ${x.m ? `<div class="px-card px-main"><p><b>${esc(x.zh)}</b>${x.py ? ` <i>${esc(x.py)}</i>` : ''}</p><p class="px-mean">${esc(x.m)}</p></div>` : ''}
-        ${x.isSentence && x.words.length ? `<div class="px-card">${x.words.map((w) => `<p><b class="px-zh">${esc(w.zh)}</b> <i>${esc(w.py)}</i> — ${esc(w.m)}</p>`).join('')}</div>` : ''}
+      const sel = Math.min(S.exTok || 0, x.tokens.length - 1);
+      const multi = x.tokens.length > 1 || x.isSentence; const solo = !multi && x.tokens[0] && (x.tokens[0].chars || x.tokens[0].ex);
+      inner = `<div class="px-toks">${x.tokens.map((t, i) => tok(t, i, sel)).join('')}</div>
+        ${multi ? wordCard(S, x.tokens[sel]) : solo ? wordCard(S, x.tokens[0]) : ''}
+        ${x.m && !solo ? `<div class="px-card px-main"><p><b>${esc(x.zh)}</b>${x.py ? ` <i>${esc(x.py)}</i>` : ''}</p><p class="px-mean">${esc(x.m)}</p></div>` : ''}
         ${x.grammar ? `<div class="px-card px-gr"><b>${esc(x.grammar.name)}</b>${x.grammar.pattern ? `<i>${esc(x.grammar.pattern)}</i>` : ''}<p>${esc(x.grammar.text)}</p></div>` : ''}`;
     } else inner = `<p>${T('Chưa có giải thích cho câu này.', 'No explanation for this one yet.')}</p>`;
     return `<div class="pp-in green"><header class="pp-top"><button type="button" class="pp-x" data-a="unexplain" aria-label="Back">←</button><b class="pp-extitle">${T('Giải thích đáp án', 'Explain the answer')}</b></header><main class="pp-exmain">${inner}</main>

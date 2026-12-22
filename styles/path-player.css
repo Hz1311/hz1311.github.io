@@ -206,3 +206,8 @@ body.pp-open #mobile-tabbar { display: none !important; }
 
 .px-tok em { font-style: normal; font-size: 11.5px; font-weight: 700; color: #4C4A63; margin-top: 2px; max-width: 96px; text-align: center; line-height: 1.2; }
 .px-mean { font-size: 16px; font-weight: 700; }
+
+.px-tok { font: inherit; cursor: pointer; color: inherit; } .px-tok.on { border-color: #58CC02; background: #E4F9CC; box-shadow: 0 3px 0 #58CC02; }
+.px-word p { margin: 4px 0; } .px-wz { font-size: 26px; } .px-pos { display: inline-block; padding: 1px 8px; border-radius: 99px; background: #EDE3FF; color: #6D28D9; font-size: 11.5px; font-weight: 800; }
+.px-chars { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 2px; font-size: 13.5px; color: #4C4A63; } .px-chars i { font-style: normal; color: #7A7790; }
+.px-ex { margin-top: 10px; padding-top: 8px; border-top: 2px dashed #E3E1EA; } .px-ex small { font-size: 10.5px; font-weight: 800; letter-spacing: .04em; color: #7A7790; text-transform: uppercase; } .px-ex p { margin: 3px 0; } .px-ex i { font-style: normal; font-size: 13px; color: #7A7790; }
