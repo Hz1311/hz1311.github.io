@@ -148,7 +148,7 @@
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="btn-canvas-action vl-write" data-id="${esc(id)}">✍️ Practice writing</button>
         <button type="button" class="btn-canvas-action vl-print-one" data-id="${esc(id)}">🖨️ Print this word</button>
-        ${v.lessonId ? `<a class="btn-canvas-action" href="#/lesson/${encodeURIComponent(v.lessonId)}" style="text-decoration:none;">📖 Open lesson</a>` : ''}
+        ${v.lessonId && !/-extra-/.test(v.lessonId) ? `<a class="btn-canvas-action" href="#/lesson/${encodeURIComponent(v.lessonId)}" style="text-decoration:none;">📖 Open lesson</a>` : ''}
       </div>`;
     if (App.hzaMount) App.hzaMount(box.querySelector('.hza-host'), v);
   }

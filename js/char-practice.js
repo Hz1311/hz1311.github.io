@@ -84,12 +84,15 @@
   async function withRelated(qs, mode, only) {
     try {
       const rel = App.practiceRelated && App.practiceRelated._rel(C.ctx); if (!rel || (only && only.length) || mode === 'family' || !qs.length) return qs;
-      const own = new Set(C.chars); const ex = G.chars(rel).filter((c) => !own.has(c)).slice(0, 14); if (ex.length < 2) return qs;
+      const own = new Set(C.chars);
+      // Character Building only works for characters that split cleanly into 2-3 parts, so a lesson may have very few: top up from the related lessons.
+      const short = mode === 'building' && qs.length < 8;
+      const ex = G.chars(rel).filter((c) => !own.has(c) && (!short || G.layoutOf(c, DATA))).slice(0, short ? 40 : 14); if (ex.length < 2) return qs;
       await loadInfo(ex, rel.vocabList);
-      const k = Math.max(2, Math.round(qs.length * 0.25));
+      const k = short ? Math.min(ex.length, 8 - qs.length) : Math.max(2, Math.round(qs.length * 0.25));
       const eq = G.build(ex, C.info, DATA, k, null, null, mode, null).slice(0, k).map((q) => ({ ...q, related: 'Review · Related characters' }));
       if (!eq.length) return qs;
-      const out = qs.slice(0, Math.max(1, qs.length - eq.length));
+      const out = short ? qs.slice() : qs.slice(0, Math.max(1, qs.length - eq.length));
       eq.forEach((q, i) => out.splice(Math.min(out.length, 2 + Math.round(((i + 1) * out.length) / (eq.length + 1))), 0, q));
       return out;
     } catch (e) { return qs; }
